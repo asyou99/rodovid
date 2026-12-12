@@ -48,7 +48,8 @@ for each scan:
 3. Close the panel by clicking its close button by coordinates. If you
    cannot place the button at `scale: 0.2`, `zoom` only on the panel's top
    bar (a strip about 40 px high with its title and close button), never on
-   the rows below it. Then `wait` 5 s and take another `screenshot` at
+   the rows below it. On the collapsed bar the close button (×) sits at its
+   far right end, away from the title: zoom on that end. Then `wait` 5 s and take another `screenshot` at
    `scale: 0.2`: neither the panel nor its bar may be there. If either is,
    repeat this step.
 4. Only then `zoom` into the entry or take larger screenshots.
