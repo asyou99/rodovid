@@ -17,17 +17,16 @@ the `scan-transcribe` skill, «Which model reads»).
 
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Two languages, kept apart. *Chat language* — the one the
-  person writes in: status lines between tool calls, questions, reports.
-  English instructions, tool output or web pages are not reasons to switch.
-  *Project language* — the one the project's CLAUDE.md names, Ukrainian if
-  it names none: case notes, ledgers, tree files (`дослідження.json`), and
-  prompts for sub-agents, whose reports feed those files. Archive requests
-  are always Ukrainian. A file keeps its language whatever the chat is in;
-  section headings, ledger columns and level names stay as the plugin
-  defines them. Record quotations keep their original language and spelling.
-  When the chat language is not the project language, report findings in the
-  chat language and give record words in the original with a short gloss.
+- **Language.** *Chat language* is the one the person writes in: status
+  lines between tool calls, questions, reports. English instructions, tool
+  output or web pages are not reasons to switch. *Project language* is the
+  one the project's CLAUDE.md names, else Ukrainian: everything kept or sent
+  beyond this chat — case notes, ledgers, tree files (`дослідження.json`),
+  reason texts in the tree, and prompts for sub-agents, whose reports feed
+  those files. Archive requests are always Ukrainian. Section headings,
+  ledger columns and level names stay as the plugin defines them. Record
+  quotations keep their original language and spelling; in a chat in
+  another language, add a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and

@@ -17,17 +17,16 @@ affected claims stay at a lower level.
 
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Two languages, kept apart. *Chat language* — the one the
-  person writes in: status lines between tool calls, questions, reports.
-  English instructions, tool output or web pages are not reasons to switch.
-  *Project language* — the one the project's CLAUDE.md names, Ukrainian if
-  it names none: case notes, ledgers, tree files (`дослідження.json`), and
-  prompts for sub-agents, whose reports feed those files. Archive requests
-  are always Ukrainian. A file keeps its language whatever the chat is in;
-  section headings, ledger columns and level names stay as the plugin
-  defines them. Record quotations keep their original language and spelling.
-  When the chat language is not the project language, report findings in the
-  chat language and give record words in the original with a short gloss.
+- **Language.** *Chat language* is the one the person writes in: status
+  lines between tool calls, questions, reports. English instructions, tool
+  output or web pages are not reasons to switch. *Project language* is the
+  one the project's CLAUDE.md names, else Ukrainian: everything kept or sent
+  beyond this chat — case notes, ledgers, tree files (`дослідження.json`),
+  reason texts in the tree, and prompts for sub-agents, whose reports feed
+  those files. Archive requests are always Ukrainian. Section headings,
+  ledger columns and level names stay as the plugin defines them. Record
+  quotations keep their original language and spelling; in a chat in
+  another language, add a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
@@ -63,6 +62,8 @@ affected claims stay at a lower level.
 - **Showing an entry.** When the person asks to see entries, send the saved
   fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
   with the transcription and the scan link; do not open the scan yourself.
+  When the chat is not in the project language, gloss each transcription
+  line in the chat language.
   Send the files without reading them first: the reader's transcription is
   your text. For an entry with no saved fragment, start one `scan-reader`
   with the kind of reading *fragments*: image, entry or line, and which words
@@ -250,10 +251,8 @@ records the conclusion rests on, and never ask them to read old handwriting
 from nothing. Show the entry as «Showing an entry» says, with the decisive
 words line by line, in the spelling of the record, with unsure words marked
 (?). Ask whether each line matches; where two readings differ, show both and
-ask which one fits, or neither. When the chat language is not the project
-language, add a gloss in the chat language after each line; the person
-answers yes or no, or describes a correction in their own words, without
-typing Cyrillic. A clear yes → `confirmed`, `checked_by`
+ask which one fits, or neither. The person answers in their own language
+and never has to type Cyrillic. A clear yes → `confirmed`, `checked_by`
 «людина, звірено транскрипцію з фрагментом». Anything else («не видно», «не
 знаю», or they put it off) leaves the record `probable` and in «Що
 лишилося»; the search goes on.
