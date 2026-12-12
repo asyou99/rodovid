@@ -2,7 +2,7 @@
 name: scan-transcribe
 description: "This skill should be used when reading or transcribing scans of Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — from photos, PDFs, FamilySearch, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", or when scan images are attached.\n"
 metadata:
-  version: "0.6.1-kvas.2"
+  version: "0.6.1-kvas.3"
 ---
 
 # Transcribing record scans
@@ -118,13 +118,14 @@ handwritten scan, by you or by a sub-agent:
 ## Building or extending an index workbook
 
 Use `scripts/index_writer.py` (next to this file; locate it with
-`find / -name index_writer.py 2>/dev/null | head -1`):
+`find / -name index_writer.py 2>/dev/null | head -1`; without uv, `python3`
+with openpyxl installed):
 
 ```
-python3 index_writer.py init "<Повіт> <рік> рік метрики.xlsx"
-python3 index_writer.py add  "<file>" --sheet birth    --from rows.json
-python3 index_writer.py add  "<file>" --sheet marriage --from rows.json
-python3 index_writer.py add  "<file>" --sheet death    --from rows.json
+uv run index_writer.py init "<Повіт> <рік> рік метрики.xlsx"
+uv run index_writer.py add  "<file>" --sheet birth    --from rows.json
+uv run index_writer.py add  "<file>" --sheet marriage --from rows.json
+uv run index_writer.py add  "<file>" --sheet death    --from rows.json
 ```
 
 Rows are JSON objects with the schema's column names; the writer rejects

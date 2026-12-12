@@ -2,7 +2,7 @@
 name: metric-index-search
 description: "This skill should be used when searching transcribed metric-book indexes (Excel workbooks with sheets Рождения / Браки / Смерти) for a person, surname or family, reconstructing sibships, checking which churches and months a set of indexes covers, or QA-checking a transcription workbook. Trigger on \"знайди в метриках\", \"пошукай прізвище\", \"хто з Третяків\", \"всі записи про\", \"діти Якова\", \"хрещені\", \"поручителі\", \"чи повний рік\", \"покриття метрик\", \"перевір транскрипцію\", \"search the metric index\", or when xlsx files named like \"Борзнянський повіт 1890 рік метрики.xlsx\" are attached.\n"
 metadata:
-  version: "0.6.1-kvas.2"
+  version: "0.6.1-kvas.3"
 ---
 
 # Searching metric-book indexes
@@ -61,8 +61,10 @@ and patronymic forms (Николаев/Николаевна → Николай).
 
 Locate the scripts first (plugin paths differ by host):
 `find / -name search_index.py -path "*metric-index-search*" 2>/dev/null | head -1`
-Run them with `python3 <script>` (they import `rodovid_common.py` from the
-same folder), passing the folder or files as arguments. Requires openpyxl.
+Run them with `uv run <script>` (they import `rodovid_common.py` from the
+same folder), passing the folder or files as arguments; uv installs
+openpyxl from the script header. Without uv: `python3 <script>`, with
+openpyxl installed.
 
 ## Scripts
 

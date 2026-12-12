@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["openpyxl>=3.1"]
+# ///
 """Reconstruct families (sibships) for a surname from metric-book indexes.
 
 Births are grouped by father (given name + patronymic + surname, with name

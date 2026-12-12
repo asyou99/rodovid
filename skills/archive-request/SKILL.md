@@ -2,7 +2,7 @@
 name: archive-request
 description: "This skill should be used when records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that covers the place, e.g. ДАЧО, ДАКО, ДАПО; or ЦДІАК / ЦДІАЛ) — drafting a request (запит) for a genealogical search or for copies of specific cases. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАЧО\", \"запит до ЦДІАК\", \"як замовити в архіві\", \"archive request\".\n"
 metadata:
-  version: "0.6.1-kvas.2"
+  version: "0.6.1-kvas.3"
 ---
 
 # Archive request (запит до архіву)

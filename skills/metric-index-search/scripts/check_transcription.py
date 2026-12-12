@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["openpyxl>=3.1"]
+# ///
 """QA report for a metric-book transcription workbook.
 
 Treats a transcription like any other test artefact: schema, numbering,

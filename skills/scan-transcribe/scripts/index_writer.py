@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["openpyxl>=3.1"]
+# ///
 """Create or extend a metric-book index workbook in the standard schema.
 
   index_writer.py init  "Борзнянський повіт 1893 рік метрики.xlsx"
