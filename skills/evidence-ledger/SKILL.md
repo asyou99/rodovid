@@ -2,7 +2,7 @@
 name: evidence-ledger
 description: "This skill should be used whenever a genealogical finding is recorded, graded or reviewed: deciding whether a parent–child link is confirmed, probable or a hypothesis, keeping a colour-coded evidence table, or checking what a family-tree claim rests on. Trigger on \"наскільки це певно\", \"це доведено?\", \"рівень достовірності\", \"запиши знахідку\", \"таблиця доказів\", \"реєстр доказів\", \"на чому це тримається\", \"evidence\", \"confidence level\", \"is this proven\".\n"
 metadata:
-  version: "0.6.1-kvas.2"
+  version: "0.6.1-kvas.3"
 ---
 
 # Evidence ledger
@@ -77,14 +77,15 @@ cannot run in this session, say so in the report and leave the claim at
 ## Using the script
 
 `scripts/ledger.py` next to this file (locate with
-`find / -name ledger.py -path "*evidence-ledger*" 2>/dev/null | head -1`):
+`find / -name ledger.py -path "*evidence-ledger*" 2>/dev/null | head -1`;
+without uv, `python3` with openpyxl installed):
 
 ```
-python3 ledger.py init  <case>-докази.xlsx
-python3 ledger.py add   <file> --from claims.json        # list of claims
-python3 ledger.py set   <file> --id E007 --level confirmed --checked-by "evidence-verifier"
-python3 ledger.py summary <file>                           # what still waits for the verifier
-python3 ledger.py export-md <file>                         # table for the case note
+uv run ledger.py init  <case>-докази.xlsx
+uv run ledger.py add   <file> --from claims.json        # list of claims
+uv run ledger.py set   <file> --id E007 --level confirmed --checked-by "evidence-verifier"
+uv run ledger.py summary <file>                           # what still waits for the verifier
+uv run ledger.py export-md <file>                         # table for the case note
 ```
 
 Claim fields: person, claim, event, date, place, source (archive +

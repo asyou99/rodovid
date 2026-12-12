@@ -31,7 +31,13 @@
 | agent `scan-reader` | Читає блок зображень (до 20) і повертає лише збіги; блоки йдуть по черзі |
 | agent `evidence-verifier` | Сліпе перечитування і рев'ю висновків |
 
-## Скрипти (Python 3 + openpyxl)
+## Скрипти (Python 3.10+ і openpyxl)
+
+Скрипти запускаються через [uv](https://docs.astral.sh/uv/):
+`uv run <шлях до скрипта> ...`. Потрібні залежності записано в заголовку
+кожного скрипта, тож uv сам ставить Python і openpyxl з будь-якої теки, а
+окреме середовище налаштовувати не треба. Якщо uv немає, працює й
+`python3 <скрипт>` з openpyxl, установленим для цього Python.
 
 ```
 search_index.py   DIR --surname Третьяк [--mode exact|prefix|fuzzy] [--given] [--patronymic] [--role]
@@ -68,6 +74,27 @@ ledger.py         init|add|set|summary FILE
 
 Для роботи з FamilySearch потрібен ваш акаунт і браузер (Claude in Chrome
 або вбудований браузер Claude). Паролі агент не вводить.
+
+### Python для скриптів і хука
+
+Встановіть uv
+(`powershell -c "irm https://astral.sh/uv/install.ps1 | iex"` у Windows,
+`curl -LsSf https://astral.sh/uv/install.sh | sh` у macOS і Linux). Більше
+нічого не треба: скрипти й хук плагіна запускаються через `uv run`, і uv
+сам бере Python потрібної версії. Без uv хук і скрипти викликають
+`python3`, тоді для нього потрібен `python3 -m pip install openpyxl`.
+
+### Розробка плагіна
+
+У клоні репозиторію:
+
+```
+uv sync          # .venv з openpyxl і pytest за uv.lock
+uv run pytest    # тести
+```
+
+Версія Python і залежності — у `pyproject.toml`; заголовки скриптів
+(`# /// script`) мають збігатися з ним.
 
 ## Обмеження
 
@@ -109,7 +136,7 @@ ledger.py         init|add|set|summary FILE
 
 ## Версії
 
-Поточна версія — **0.6.1-kvas.2**: пошук, читання й перевірку ведуть агенти з
+Поточна версія — **0.6.1-kvas.3**: пошук, читання й перевірку ведуть агенти з
 малим контекстом і межами, а головна сесія координує; новий агент
 `index-searcher`; сліпа перевірка не бачить індексу; два читання тією самою
 моделлю не дають «підтверджено». Файли агентів починаються зі збігів, і

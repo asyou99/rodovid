@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 """PostToolUse hook: remind a session or a reading agent to hand its work over.
 
 Every screenshot stays in the context and makes each later step dearer. The
