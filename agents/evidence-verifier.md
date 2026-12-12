@@ -32,19 +32,30 @@ for each scan:
    `scale: 0.2`: enough to see the panel docked at the bottom and its close
    button, too small to read the rows. Never use a larger scale until the
    panel is closed.
-2. No panel on that screenshot does not mean there is none: `wait` 5 s and
-   take another `screenshot` at `scale: 0.2`. Only after two screenshots
-   without it, at least 10 s after `navigate`, go to step 4.
+   - A film link (`/search/film/<DGS>?i=<n-1>`) can open a grid of
+     thumbnails instead of the scan. The grid shows no index, so you may
+     look at it at any scale. Double-click the thumbnail of image n (check
+     its number), and start this step again from `wait` 5 s: the scan opens
+     like a new page load.
+2. The panel can be open with its table or collapsed into a bar along the
+   bottom edge with its title («Image Index», «Information») and a close
+   button. A collapsed bar is the panel: close it too (step 3). Until it is
+   closed, do not click, double-click or scroll on the scan: that can open
+   the table. No panel and no bar on the screenshot does not mean there is
+   none: `wait` 5 s and take another `screenshot` at `scale: 0.2`. Only
+   after two screenshots with neither, at least 10 s after the scan opened,
+   go to step 4.
 3. Close the panel by clicking its close button by coordinates. If you
    cannot place the button at `scale: 0.2`, `zoom` only on the panel's top
    bar (a strip about 40 px high with its title and close button), never on
    the rows below it. Then `wait` 5 s and take another `screenshot` at
-   `scale: 0.2`: the panel must be gone and must not have come back. If it
-   is there, repeat this step.
-4. Only then `zoom` into the entry.
+   `scale: 0.2`: neither the panel nor its bar may be there. If either is,
+   repeat this step.
+4. Only then `zoom` into the entry or take larger screenshots.
 
 Each step is a separate `browser_batch`: `navigate`, `wait` and the
-screenshot in the first; the second check, if needed, in the next; the
+screenshot in the first; the thumbnail double-click, `wait` and screenshot
+next, if the grid opened; the second check, if needed, in the next; the
 click, `wait` and check screenshot in the next; all the zooms of the entry in
 the last. Decide the next batch from the screenshot of the previous one.
 
