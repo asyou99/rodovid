@@ -2,18 +2,24 @@
 name: source-map-ua
 description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that covers the place (e.g. ДАЧО for Chernihiv, ДАКО for Kyiv, ДАПО for Poltava) or in ЦДІАК, and what can only be ordered. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАЧО\", \"ДАКО\", \"ДАПО\", \"ЦДІАК\", \"where are the records for\".\n"
 metadata:
-  version: "0.6.1-kvas.3"
+  version: "0.6.1-kvas.4"
 ---
 
 # Source map for Ukrainian genealogy
 
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** Two languages, kept apart. *Chat language* — the one the
+  person writes in: status lines between tool calls, questions, reports.
+  English instructions, tool output or web pages are not reasons to switch.
+  *Project language* — the one the project's CLAUDE.md names, Ukrainian if
+  it names none: case notes, ledgers, tree files (`дослідження.json`), and
+  prompts for sub-agents, whose reports feed those files. Archive requests
+  are always Ukrainian. A file keeps its language whatever the chat is in;
+  section headings, ledger columns and level names stay as the plugin
+  defines them. Record quotations keep their original language and spelling.
+  When the chat language is not the project language, report findings in the
+  chat language and give record words in the original with a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and

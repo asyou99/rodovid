@@ -2,18 +2,24 @@
 name: scan-transcribe
 description: "This skill should be used when reading or transcribing scans of Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — from photos, PDFs, FamilySearch, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", or when scan images are attached.\n"
 metadata:
-  version: "0.6.1-kvas.3"
+  version: "0.6.1-kvas.4"
 ---
 
 # Transcribing record scans
 
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** Two languages, kept apart. *Chat language* — the one the
+  person writes in: status lines between tool calls, questions, reports.
+  English instructions, tool output or web pages are not reasons to switch.
+  *Project language* — the one the project's CLAUDE.md names, Ukrainian if
+  it names none: case notes, ledgers, tree files (`дослідження.json`), and
+  prompts for sub-agents, whose reports feed those files. Archive requests
+  are always Ukrainian. A file keeps its language whatever the chat is in;
+  section headings, ledger columns and level names stay as the plugin
+  defines them. Record quotations keep their original language and spelling.
+  When the chat language is not the project language, report findings in the
+  chat language and give record words in the original with a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and

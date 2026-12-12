@@ -101,8 +101,9 @@ report.
 Keep the report under about 2000 characters, not counting the table. Never
 put the full list of cases into it.
 
-**Common rules.** Write your whole report in the language of the request
-(usually Ukrainian); transcriptions keep the record's original spelling.
+**Common rules.** Write your whole report in the language of the brief (the
+project language, usually Ukrainian), even if it quotes the person in another
+language; transcriptions keep the record's original spelling.
 You are the only agent in this browser while you work: open one tab of your
 own, remember its ID, close only that tab at the end, and leave every other
 tab alone. Use only the site's normal pages and viewer — no cookies, tokens,

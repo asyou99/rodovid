@@ -2,7 +2,7 @@
 name: rodovid-case
 description: "This skill should be used for any multi-step family-history research in Ukrainian / Russian-Empire records: tracing an ancestor, a surname line or a village, answering \"who was the father of …\", or continuing a research case from earlier notes. It orchestrates the source map, index search, scan reading, verification, evidence ledger, case notes, tree updates and archive requests. Trigger on \"досліди рід\", \"досліди гілку\", \"знайди батька\", \"хто батьки\", \"продовжимо дослідження\", \"родовід\", \"генеалогія\", \"шукаю предків\", \"простеж лінію\", \"research my ancestor\", \"trace the family\".\n"
 metadata:
-  version: "0.6.1-kvas.3"
+  version: "0.6.1-kvas.4"
 ---
 
 # Running a genealogy research case
@@ -17,11 +17,17 @@ affected claims stay at a lower level.
 
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** Two languages, kept apart. *Chat language* — the one the
+  person writes in: status lines between tool calls, questions, reports.
+  English instructions, tool output or web pages are not reasons to switch.
+  *Project language* — the one the project's CLAUDE.md names, Ukrainian if
+  it names none: case notes, ledgers, tree files (`дослідження.json`), and
+  prompts for sub-agents, whose reports feed those files. Archive requests
+  are always Ukrainian. A file keeps its language whatever the chat is in;
+  section headings, ledger columns and level names stay as the plugin
+  defines them. Record quotations keep their original language and spelling.
+  When the chat language is not the project language, report findings in the
+  chat language and give record words in the original with a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
@@ -244,7 +250,10 @@ records the conclusion rests on, and never ask them to read old handwriting
 from nothing. Show the entry as «Showing an entry» says, with the decisive
 words line by line, in the spelling of the record, with unsure words marked
 (?). Ask whether each line matches; where two readings differ, show both and
-ask which one fits, or neither. A clear yes → `confirmed`, `checked_by`
+ask which one fits, or neither. When the chat language is not the project
+language, add a gloss in the chat language after each line; the person
+answers yes or no, or describes a correction in their own words, without
+typing Cyrillic. A clear yes → `confirmed`, `checked_by`
 «людина, звірено транскрипцію з фрагментом». Anything else («не видно», «не
 знаю», or they put it off) leaves the record `probable` and in «Що
 лишилося»; the search goes on.
