@@ -131,8 +131,9 @@ Report only matches and gaps: no rows for pages without a match, give those
 as one range. Put people from «people to notice» under «Можливі родичі
 поруч». Write «Лишилося» only when the block is not finished.
 
-**Common rules.** Write your whole report in the language of the request
-(usually Ukrainian); transcriptions keep the record's original spelling.
+**Common rules.** Write your whole report in the language of the brief (the
+project language, usually Ukrainian), even if it quotes the person in another
+language; transcriptions keep the record's original spelling.
 You are the only agent in this browser while you work: open one tab of your
 own, remember its ID, close only that tab at the end, and leave every other
 tab alone. Use only the site's normal pages and viewer — no cookies, tokens,

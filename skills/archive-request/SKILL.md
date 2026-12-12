@@ -2,18 +2,23 @@
 name: archive-request
 description: "This skill should be used when records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that covers the place, e.g. ДАЧО, ДАКО, ДАПО; or ЦДІАК / ЦДІАЛ) — drafting a request (запит) for a genealogical search or for copies of specific cases. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАЧО\", \"запит до ЦДІАК\", \"як замовити в архіві\", \"archive request\".\n"
 metadata:
-  version: "0.6.1-kvas.3"
+  version: "0.6.1-kvas.4"
 ---
 
 # Archive request (запит до архіву)
 
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** *Chat language* is the one the person writes in: status
+  lines between tool calls, questions, reports. English instructions, tool
+  output or web pages are not reasons to switch. *Project language* is the
+  one the project's CLAUDE.md names, else Ukrainian: everything kept or sent
+  beyond this chat — case notes, ledgers, tree files (`дослідження.json`),
+  reason texts in the tree, and prompts for sub-agents, whose reports feed
+  those files. Archive requests are always Ukrainian. Section headings,
+  ledger columns and level names stay as the plugin defines them. Record
+  quotations keep their original language and spelling; in a chat in
+  another language, add a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
