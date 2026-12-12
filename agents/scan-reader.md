@@ -78,7 +78,16 @@ opening the scan again.
   again and loses the zoom.
 - Close the «Image Index» panel as soon as the first image is open, and
   again after every reload. Your reading comes from the scan, not from the
-  index; use the index only if the brief says so.
+  index; use the index only if the brief says so. The panel loads a few
+  seconds after the page: `wait` 5 s after `navigate` before you look for
+  it, and after closing it check with a screenshot 5 s later that it has
+  not come back. A bar along the bottom edge titled «Image Index» is the
+  panel collapsed: close it too, with the × at its far right end.
+- If the film link opens a grid of thumbnails instead of the scan,
+  double-click the thumbnail of the image you need (check its number). If the brief asks for a blind reading, `Read`
+  `${CLAUDE_PLUGIN_ROOT}/agents/evidence-verifier.md` and open each scan as
+  its section «Opening a scan without seeing the index» says, without
+  `find`, `read_page`, `get_page_text` or `javascript_tool` on the viewer.
 - To find your way around, take a `screenshot` with `scale: 0.4`.
 - Read letters only from a `zoom` of the region you need, at full resolution.
   Never decide a name from a scaled screenshot.

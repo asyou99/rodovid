@@ -24,21 +24,45 @@ reading. For a reasoning review the ledger comes as text in the brief (the
 output of `ledger.py export-md`); do not open the xlsx.
 
 **Opening a scan without seeing the index.** The viewer opens its «Image
-Index» panel on every page load, and that panel shows a reading. So, for
-each scan:
-1. `navigate` to the scan;
-2. take a `screenshot` with `scale: 0.4` — enough to find the panel's close
-   button, too small to read the index;
-3. close the panel by clicking its coordinates, and check with another
-   `screenshot` at `scale: 0.4` that it is gone;
-4. only then `zoom` into the entry.
+Index» panel on every page load, and that panel shows a reading. It loads
+a few seconds after the page: a screenshot taken right after `navigate` can
+show the scan without it. At `scale: 0.4` its rows are still readable. So,
+for each scan:
+1. `navigate` to the scan, `wait` 5 s, then take a `screenshot` with
+   `scale: 0.2`: enough to see the panel docked at the bottom and its close
+   button, too small to read the rows. Never use a larger scale until the
+   panel is closed.
+   - A film link (`/search/film/<DGS>?i=<n-1>`) can open a grid of
+     thumbnails instead of the scan. The grid shows no index, so you may
+     look at it at any scale. Double-click the thumbnail of image n (check
+     its number), and start this step again from `wait` 5 s: the scan opens
+     like a new page load.
+2. The panel can be open with its table or collapsed into a bar along the
+   bottom edge with its title («Image Index», «Information») and a close
+   button. A collapsed bar is the panel: close it too (step 3). Until it is
+   closed, do not click, double-click or scroll on the scan: that can open
+   the table. No panel and no bar on the screenshot does not mean there is
+   none: `wait` 5 s and take another `screenshot` at `scale: 0.2`. Only
+   after two screenshots with neither, at least 10 s after the scan opened,
+   go to step 4.
+3. Close the panel by clicking its close button by coordinates. If you
+   cannot place the button at `scale: 0.2`, `zoom` only on the panel's top
+   bar (a strip about 40 px high with its title and close button), never on
+   the rows below it. On the collapsed bar the close button (×) sits at its
+   far right end, away from the title: zoom on that end. Then `wait` 5 s and take another `screenshot` at
+   `scale: 0.2`: neither the panel nor its bar may be there. If either is,
+   repeat this step.
+4. Only then `zoom` into the entry or take larger screenshots.
 
-Put steps 1–2 into one `browser_batch`, step 3 into a second one and all the
-zooms of the entry into a third.
+Each step is a separate `browser_batch`: `navigate`, `wait` and the
+screenshot in the first; the thumbnail double-click, `wait` and screenshot
+next, if the grid opened; the second check, if needed, in the next; the
+click, `wait` and check screenshot in the next; all the zooms of the entry in
+the last. Decide the next batch from the screenshot of the previous one.
 
 The panel stays closed while you page with the viewer's buttons in the same
 tab, and opens again after every `navigate` or reload: repeat the steps then.
-If you did read letters of the index, the check is not blind — say so.
+If you did read letters of the index, the check is not blind: say so.
 
 Never call `find`, `read_page`, `get_page_text` or `javascript_tool`, also
 not as items inside `browser_batch`: they return the index text even when
