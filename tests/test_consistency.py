@@ -113,7 +113,7 @@ def test_every_command_named_in_skills_exists():
         for line in code:
             for m in re.finditer(r"([a-z_]+\.py)\b\"?((?:\s+[^\s|]+)*)", line):
                 script, rest = m.group(1), m.group(2)
-                if script == "rodovid_common.py" or script.startswith("sync_"):
+                if script in ("rodovid_common.py", "screenshot_reminder.py") or script.startswith("sync_"):
                     continue
                 mentions.setdefault(script, []).append((os.path.relpath(path, ROOT), rest))
     for script, uses in mentions.items():

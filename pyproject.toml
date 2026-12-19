@@ -1,6 +1,6 @@
 [project]
 name = "rodovid-agent"
-version = "0.6.1+kvas.3"
+version = "0.7.0"
 description = "Scripts and tests of the rodovid-agent Claude plugin"
 requires-python = ">=3.9"
 dependencies = ["openpyxl>=3.0"]
