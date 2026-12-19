@@ -100,10 +100,11 @@ read this file directly — no other format, and no copying into chat.
 - Книга: народження | шлюби | смерті | двори
 
 ## Знімки
-| Знімок | Стан | Знайдено |
-|---|---|---|
-| 121 | прочитано | — |
-| 122 | частково | нижня половина затерта |
+| Знімок | Стан | Знайдено | Фрагмент |
+|---|---|---|---|
+| 121 | прочитано | — | — |
+| 122 | частково | нижня половина затерта | — |
+| 123 | прочитано | 1 запис Шульги | <path of the saved crop> |
 <!-- end -->
 
 ## Поля
@@ -121,7 +122,9 @@ read this file directly — no other format, and no copying into chat.
   model it passed, not the agent's own claim).
 - **«Знімки».** One row per image in the order read. `Стан` is exactly one
   of `прочитано` / `частково` / `не прочитано`. `Знімок` is the viewer's
-  image number («Снимок N»).
+  image number («Снимок N»). `Фрагмент` (optional column) is the path of
+  the crop saved for a matching entry: the person compares the
+  transcription with it, and the ledger keeps it as `fragment`.
 - **«Поля».** One row per field read: `Знімок`, `Запис` (entry number,
   household or line), `Поле`, `Прочитання` (the record's letters, `(?)`
   after an uncertain word), `Що заважало читати` (stain, fold, faded ink,

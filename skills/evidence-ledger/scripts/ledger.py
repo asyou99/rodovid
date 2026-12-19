@@ -53,7 +53,9 @@ Gate for `confirmed`:
     readings written by scan-transcribe/scripts/compare_readings.py --out,
     without disagreements, uncertain or missing decisive fields, and with the
     same models as read_model / checked_model (taken from it when empty);
-  * a check by the person or a printed edition needs no model.
+  * a check by the person or a printed edition needs no model; a check by
+    the person needs `fragment` (the saved crop the person compared the
+    transcription with) or --no-fragment "<reason>", which is kept in the row.
 If the gate fails, the claim is refused with the reason; record it as
 `probable` and run the verifier.
 
@@ -137,6 +139,7 @@ COLUMNS = [
     ("read_by", "Прочитав", 16), ("read_model", "Модель читання", 14),
     ("checked_by", "Перевірив (незалежно)", 18), ("checked_model", "Модель перевірки", 14),
     ("checked_kind", "Вид перевірки", 14), ("compare_file", "Файл звірки", 24),
+    ("fragment", "Фрагмент", 24),
     ("checked_on", "Дата перевірки", 12), ("tree", "У дереві", 14),
 ]
 KEYS = [c[0] for c in COLUMNS]
@@ -150,9 +153,10 @@ UA_KEYS = {"особа": "person", "твердження": "claim", "подія"
            "транскрипція": "transcript", "рівень": "level", "обґрунтування": "reasoning",
            "прочитав": "read_by", "перевірив": "checked_by", "дерево": "tree",
            "модель читання": "read_model", "модель перевірки": "checked_model",
-           "вид перевірки": "checked_kind", "файл звірки": "compare_file", "дата події": "date",
+           "вид перевірки": "checked_kind", "файл звірки": "compare_file", "фрагмент": "fragment", "дата події": "date",
            "дата перевірки": "checked_on"}
-ALLOWED_KEYS = set(KEYS) | set(UA_KEYS)
+ALLOWED_KEYS = set(KEYS) | set(UA_KEYS) | {"no_fragment", "без фрагмента"}
+NO_FRAGMENT = "без фрагмента: "
 CHECK_KINDS = {"агент": "агент", "agent": "агент", "людина": "людина", "person": "людина",
                "human": "людина", "друковане видання": "друковане видання",
                "видання": "друковане видання", "edition": "друковане видання",
@@ -307,6 +311,10 @@ def gate(c: dict, base_dir=None):
             raise GateError(f"Не видно, хто перевіряв: вкажіть checked_kind (агент / людина / "
                             f"друковане видання): {c.get('claim')}")
         c["checked_kind"] = kind
+        if kind == "людина" and not str(c.get("fragment") or "").strip():
+            raise GateError(f"Звірка людиною без фрагмента: вкажіть fragment — шлях до збереженого "
+                            f"кадру, з яким людина звіряла транскрипцію, — або --no-fragment "
+                            f"\"<чому без нього>\": {c.get('claim')}")
         if kind == "агент":
             cmp = None
             rm = c.get("read_model") or _model_in_brackets(c.get("read_by"))
@@ -468,6 +476,9 @@ def _norm_claim(obj):
     out = {UA_KEYS.get(str(k).strip().lower(), str(k).strip().lower()): v for k, v in obj.items()}
     if out.get("link"):
         out["link"] = full_links(out["link"])
+    reason = out.pop("no_fragment", None) or out.pop("без фрагмента", None)
+    if reason and not out.get("fragment"):
+        out["fragment"] = NO_FRAGMENT + str(reason).strip()
     out["level"] = canon_level(out.get("level", "hypothesis"))
     if out.get("checked_by"):
         out.setdefault("checked_on", dt.date.today().isoformat())
@@ -593,7 +604,7 @@ def set_level(path, cid, level, checked_by, extra=None):
 
 # fields the gate looks at: changing one of them re-checks the row strictly
 GATE_FIELDS = {"level", "image", "link", "read_by", "read_model", "checked_by", "checked_model",
-               "checked_kind", "source", "compare_file"}
+               "checked_kind", "source", "compare_file", "fragment"}
 
 
 def update(path, cid, changes: dict):
@@ -682,6 +693,12 @@ def summary(path):
               "транскрипцію з фрагментом скана):")
         for r in same:
             print(f"  {r['id']} {r['person']}: {r['claim']}  [{r.get('image') or r.get('link')}]")
+    nofrag = [r for r in rows if r["level"] == "підтверджено" and str(r.get("checked_kind") or "") == "людина"
+              and not _has_fragment(r)]
+    if nofrag:
+        print("\nПідтверджено людиною без фрагмента (звірка не з кадром скана):")
+        for r in nofrag:
+            print(f"  {r['id']} {r['person']}: {r['claim']}  [{r.get('fragment') or 'фрагмента немає'}]")
     idx = [r for r in rows if _index_only(r)]
     if idx:
         print("\nЛише індекс — скан ще не відкривали (щонайбільше «ймовірно»; відкрийте скан і "
@@ -691,6 +708,11 @@ def summary(path):
     bad = [(r, why) for r in rows for why in [_gate_problem(r, os.path.dirname(os.path.abspath(path)))] if why]
     if bad:
         print(f"\n⚠ Не проходять гейт ({len(bad)}) — `ledger.py check` покаже причини.")
+
+
+def _has_fragment(r) -> bool:
+    f = str(r.get("fragment") or "").strip()
+    return bool(f) and not f.startswith(NO_FRAGMENT.strip())
 
 
 def _index_only(r) -> bool:
@@ -775,6 +797,9 @@ def done(path) -> int:
                               f"(«У дереві»: {r.get('tree')})")
     for cid in _duplicate_ids(rows):
         open_items.append(f"{cid} — ID використано двічі або більше: дайте одному з рядків новий ID")
+    nofrag = [r for r in rows if str(r.get("level") or "").strip().lower() == "підтверджено"
+              and str(r.get("checked_kind") or "") == "людина" and not _has_fragment(r)
+              and str(r.get("fragment") or "").startswith(NO_FRAGMENT.strip())]
     waiting = [r for r in rows if str(r.get("level") or "").strip().lower() == "ймовірно"
                and r.get("read_by") and not r.get("checked_by")]
     if open_items:
@@ -783,6 +808,10 @@ def done(path) -> int:
             print(f"  - {line}")
     else:
         print(f"Реєстр: усі {len(rows)} тверджень проходять перевірки Definition of done.")
+    if nofrag:
+        print(f"\nПідтверджено людиною без фрагмента ({len(nofrag)}) — назвіть це у звіті:")
+        for r in nofrag:
+            print(f"  - {r.get('id')} {r.get('person')}: {r.get('claim')} — {r.get('fragment')}")
     if waiting:
         print(f"\nЧекають сліпої перевірки ({len(waiting)}) — запропонуйте її першим наступним кроком:")
         for r in waiting:
@@ -819,11 +848,15 @@ def main(argv=None):
     p.add_argument("--level", required=True); p.add_argument("--checked-by")
     p.add_argument("--checked-model"); p.add_argument("--checked-kind"); p.add_argument("--read-model")
     p.add_argument("--compare-file", help="comparison of the two readings (compare_readings.py --out)")
+    p.add_argument("--fragment", help="saved crop the person compared the transcription with")
+    p.add_argument("--no-fragment", metavar="REASON", help="person check without a crop: why")
     p = sub.add_parser("update", help="change any fields of one row; the gate runs again")
     p.add_argument("file"); p.add_argument("--id", required=True)
     for key in KEYS:
         if key not in ("id", "checked_on"):
             p.add_argument("--" + key.replace("_", "-"), dest="u_" + key, metavar="TEXT")
+    p.add_argument("--no-fragment", dest="u_no_fragment", metavar="REASON",
+                   help="person check without a crop: why")
     p = sub.add_parser("summary"); p.add_argument("file")
     p = sub.add_parser("export-md"); p.add_argument("file")
     p = sub.add_parser("repaint", help="paint every row by its level and update the legend")
@@ -845,9 +878,14 @@ def main(argv=None):
     elif a.cmd == "set":
         set_level(a.file, a.id, a.level, a.checked_by,
                   {"checked_model": a.checked_model, "checked_kind": a.checked_kind,
-                   "read_model": a.read_model, "compare_file": a.compare_file})
+                   "read_model": a.read_model, "compare_file": a.compare_file,
+                   "fragment": a.fragment or (NO_FRAGMENT + a.no_fragment if a.no_fragment else None)})
     elif a.cmd == "update":
-        update(a.file, a.id, {k[2:]: v for k, v in vars(a).items() if k.startswith("u_")})
+        changes = {k[2:]: v for k, v in vars(a).items() if k.startswith("u_")}
+        reason = changes.pop("no_fragment", None)
+        if reason:
+            changes["fragment"] = NO_FRAGMENT + reason
+        update(a.file, a.id, changes)
     elif a.cmd == "repaint":
         repaint(a.file)
     elif a.cmd == "check":

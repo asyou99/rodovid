@@ -283,10 +283,13 @@ from nothing. Show the entry as «Showing an entry» says, with the decisive
 words line by line, in the spelling of the record, with unsure words marked
 (?). Ask whether each line matches; where two readings differ, show both and
 ask which one fits, or neither. The person answers in their own language
-and never has to type Cyrillic. A clear yes → `confirmed`, `checked_by`
-«людина, звірено транскрипцію з фрагментом». Anything else («не видно», «не
-знаю», or they put it off) leaves the record `probable` and in «Що
-лишилося»; the search goes on.
+and never has to type Cyrillic. A clear yes → `confirmed`, `checked_kind`
+`людина`, `checked_by` «людина, звірено транскрипцію з фрагментом» and
+`fragment` = the path of the crop shown (`ledger.py set … --checked-kind
+людина --fragment <path>`; if the person checked without a crop, e.g. on
+paper in the archive, `--no-fragment "<how they checked>"`). Anything else
+(«не видно», «не знаю», or they put it off) leaves the record `probable`
+and in «Що лишилося»; the search goes on.
 
 ## 5. Reason and grade
 Apply `references/reasoning-patterns.md`. Record each claim in the ledger

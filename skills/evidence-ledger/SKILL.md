@@ -136,7 +136,9 @@ Claim fields: person, claim, event, date, place, source (archive +
 letters — `scan-transcribe/references/schema.md`, «Spelling»), level,
 reasoning, read_by, read_model, checked_by, checked_model, checked_kind
 (агент / людина / друковане видання), compare_file (the comparison of the
-two readings, `scan-transcribe/scripts/compare_readings.py --out`), tree. `read_model` and
+two readings, `scan-transcribe/scripts/compare_readings.py --out`), fragment
+(the saved crop of the scan the person compared the transcription with),
+tree. `read_model` and
 `checked_model` are the models you passed when starting the readers — not
 what an agent says about itself.
 
@@ -151,6 +153,10 @@ breaks it:
   be different models, and a `compare_file` without disagreements,
   «(?)» or fields read by only one reader; a check by the person or a
   printed edition (`checked_kind`) needs no model and no comparison file;
+  a check by the person needs `fragment` (or `--no-fragment "<reason>"`,
+  kept in the row and listed by `summary` and `done`). The person is never
+  asked to read old handwriting from nothing: show the crop with the
+  transcription line by line and ask whether each line matches — yes or no;
 - unknown level names and unknown claim fields are rejected (nothing is
   added, so a typo cannot drop data);
 - the same person + claim + link as an existing row is refused: change the

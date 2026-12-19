@@ -95,8 +95,38 @@ def test_models_must_match_the_comparison_file(tmp_path):
                                       ("друковане видання 1902 р.", "друковане видання"),
                                       ("Олена", "людина")])
 def test_person_or_edition_needs_no_model(tmp_path, who, kind):
-    p = add(tmp_path, claim(checked_by=who, checked_kind=kind))
+    extra = {"fragment": "фрагменти/E001-293.png"} if kind == "людина" else {}
+    p = add(tmp_path, claim(checked_by=who, checked_kind=kind, **extra))
     assert p.returncode == 0, p.err
+
+
+def test_person_check_needs_a_fragment_or_a_reason(tmp_path):
+    p = add(tmp_path, claim(checked_by="Олена", checked_kind="людина"))
+    assert p.returncode != 0 and "фрагмент" in p.err
+    p = add(tmp_path, claim(checked_by="Олена", checked_kind="людина",
+                            no_fragment="людина звіряла з паперовою копією в архіві"))
+    assert p.returncode == 0, p.err
+
+
+def test_person_rows_without_fragment_are_listed(tmp_path):
+    add(tmp_path, claim(checked_by="Олена", checked_kind="людина", no_fragment="звірено в читальній залі"))
+    f = tmp_path / "led.xlsx"
+    for cmd in ("summary", "done"):
+        p = run("ledger.py", cmd, f)
+        assert "без фрагмента" in p.out and "E001" in p.out, (cmd, p.out)
+
+
+def test_set_and_update_take_a_fragment(tmp_path):
+    f = tmp_path / "led.xlsx"
+    assert run("ledger.py", "add", f, "--json", json.dumps(claim(level="probable"), ensure_ascii=False)).returncode == 0
+    p = run("ledger.py", "set", f, "--id", "E001", "--level", "confirmed", "--checked-by", "Олена",
+            "--checked-kind", "людина")
+    assert p.returncode != 0
+    p = run("ledger.py", "set", f, "--id", "E001", "--level", "confirmed", "--checked-by", "Олена",
+            "--checked-kind", "людина", "--fragment", "фрагменти/E001.png")
+    assert p.returncode == 0, p.err
+    p = run("ledger.py", "update", f, "--id", "E001", "--fragment", "")
+    assert p.returncode != 0
 
 
 def test_unknown_checker_kind_must_be_named(tmp_path):

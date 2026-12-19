@@ -24,7 +24,7 @@ def test_ledger_add_and_update_make_links_full(tmp_path):
 def test_short_index_link_is_still_not_a_scan(tmp_path):
     p = run("ledger.py", "add", tmp_path / "led.xlsx", "--json", json.dumps(
         {"person": "Анна", "claim": "дочка", "source": "x", "link": "1:1:ABCD-123", "image": "індекс",
-         "level": "confirmed", "read_by": "scan-reader", "checked_by": "Олена", "checked_kind": "людина"},
+         "level": "confirmed", "read_by": "scan-reader", "checked_by": "Олена", "checked_kind": "людина", "fragment": "ф.png"},
         ensure_ascii=False))
     assert p.returncode != 0 and "індекс" in p.err
 

@@ -47,3 +47,10 @@ def test_modern_spelling_keeps_ukrainian():
     assert agent_notes.modern_spelling("Матвѣева") == "Матвеева"
     assert agent_notes.modern_spelling("Іоаннъ") == "Иоанн"
     assert agent_notes.modern_spelling("Марія Іванівна") == "Марія Іванівна"
+
+
+def test_fragment_column(tmp_path):
+    text = FIRST.replace("| Знімок | Стан | Знайдено |\n|---|---|---|", "| Знімок | Стан | Знайдено | Фрагмент |\n|---|---|---|---|")
+    text = text.replace("| 293 | прочитано | 2 записи Шульги |", "| 293 | прочитано | 2 записи Шульги | фрагменти/293-5.png |")
+    n = agent_notes.read_notes(write(tmp_path / "n.md", text))
+    assert n.images[3]["fragment"] == "фрагменти/293-5.png"

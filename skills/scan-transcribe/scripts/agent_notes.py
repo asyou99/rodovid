@@ -47,6 +47,7 @@ COLS = {
     "поле": "field", "field": "field",
     "прочитання": "value", "reading": "value", "value": "value",
     "що заважало читати": "obstacle", "obstacle": "obstacle", "що заважало": "obstacle",
+    "фрагмент": "fragment", "fragment": "fragment",
 }
 
 
@@ -162,7 +163,8 @@ def read_notes(path) -> Notes:
                 raise NotesError(f"{path}: стан знімка «{row.get('status')}» не з переліку "
                                  "(прочитано / частково / не прочитано)")
             notes.images.append({"image": row.get("image", ""), "number": image_number(row.get("image")),
-                                 "status": status, "found": row.get("found", "")})
+                                 "status": status, "found": row.get("found", ""),
+                                 "fragment": row.get("fragment", "")})
         else:
             notes.fields.append({"image": row.get("image", ""), "number": image_number(row.get("image")),
                                  "entry": row.get("entry", ""), "field": row.get("field", ""),

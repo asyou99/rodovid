@@ -35,7 +35,7 @@ def test_same_model_reading_cannot_confirm(book, mark):
 
 def test_person_reading_replaces_the_mark(book):
     ledger.set_level(book, "E001", "confirmed", "людина, звірено транскрипцію з фрагментом",
-                     {"checked_kind": "людина"})
+                     {"checked_kind": "людина", "fragment": "фрагменти/E001.png"})
     assert level(book) == "підтверджено"
 
 
@@ -45,7 +45,8 @@ ARK = "https://www.familysearch.org/ark:/61903/"
 def test_short_scan_link_is_saved_full_and_counts_as_scan(tmp_path):
     path = str(tmp_path / "ledger.xlsx")
     ledger.add(path, [{"claim": "хрещений 1880", "link": "3:1:S3HY-6X", "read_by": "scan-reader",
-                       "checked_by": "людина", "checked_kind": "людина", "level": "confirmed"}])
+                       "checked_by": "людина", "checked_kind": "людина", "fragment": "ф.png",
+                       "level": "confirmed"}])
     row = ledger._rows(path)[0]
     assert (row["link"], row["level"]) == (f"{ARK}3:1:S3HY-6X", "підтверджено")
 
