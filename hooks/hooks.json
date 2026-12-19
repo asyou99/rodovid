@@ -3,7 +3,7 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "mcp__claude-in-chrome__computer|mcp__claude-in-chrome__browser_batch",
+        "matcher": "mcp__(claude-in-chrome|Claude_Browser|remote-devices__Claude_Browser)__(computer|browser_batch)",
         "hooks": [
           {
             "type": "command",

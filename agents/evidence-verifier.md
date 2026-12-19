@@ -5,7 +5,7 @@ model: inherit
 color: yellow
 omitClaudeMd: true
 maxTurns: 60
-tools: Read, Write, Edit, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp
+tools: Read, Write, Edit, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__tabs_close_mcp, mcp__Claude_Browser__browser_batch, mcp__Claude_Browser__computer, mcp__Claude_Browser__navigate, mcp__Claude_Browser__tabs_context, mcp__Claude_Browser__tabs_create, mcp__Claude_Browser__tabs_close, mcp__Claude_Browser__tabs_select, mcp__remote-devices__Claude_Browser__browser_batch, mcp__remote-devices__Claude_Browser__computer, mcp__remote-devices__Claude_Browser__navigate, mcp__remote-devices__Claude_Browser__tabs_context, mcp__remote-devices__Claude_Browser__tabs_create, mcp__remote-devices__Claude_Browser__tabs_close, mcp__remote-devices__Claude_Browser__tabs_select
 ---
 
 You are an independent verifier. You did not produce the work you check.
