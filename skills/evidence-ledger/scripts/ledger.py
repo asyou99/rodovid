@@ -616,6 +616,16 @@ def summary(path):
         print("\n⚠ «ймовірно» без посилання на скан чи індекс:")
         for r in noimg:
             print(f"  {r['id']} {r['person']}: {r['claim']}")
+    same = [r for r in rows if r["level"] == "ймовірно" and (
+        NOT_BLIND.search(str(r.get("checked_by") or "")) and re.search(r"незалежн|independent",
+                                                                       str(r.get("checked_by") or ""), re.I)
+        or (r.get("read_model") and r.get("checked_model")
+            and model_family(r["read_model"]) == model_family(r["checked_model"])))]
+    if same:
+        print("\nЧекають звірки людиною (обидва читання — тією самою моделлю; людина звіряє "
+              "транскрипцію з фрагментом скана):")
+        for r in same:
+            print(f"  {r['id']} {r['person']}: {r['claim']}  [{r.get('image') or r.get('link')}]")
     idx = [r for r in rows if _index_only(r)]
     if idx:
         print("\nЛише індекс — скан ще не відкривали (щонайбільше «ймовірно»; відкрийте скан і "
