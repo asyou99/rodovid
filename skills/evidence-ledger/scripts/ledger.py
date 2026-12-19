@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["openpyxl>=3.0"]
+# ///
 """Evidence ledger: one row per claim, colour-coded by confidence.
 
   ledger.py init    ledger.xlsx

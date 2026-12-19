@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = []
+# ///
 """Compare two readings of the same entries, field by field.
 
   compare_readings.py first-121-140.md second-293.md

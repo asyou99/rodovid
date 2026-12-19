@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = []
+# ///
 """Reading log built from agent notes files, and the size of a planned run.
 
   readlog.py summary notes-121-140.md notes-141-160.md notes-293-verify.md

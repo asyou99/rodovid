@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["openpyxl>=3.0"]
+# ///
 """Which church / book / month is actually covered by the indexes?
 
 Run before concluding that a person is "not there": a missing month or a

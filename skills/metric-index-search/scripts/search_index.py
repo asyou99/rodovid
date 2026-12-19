@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["openpyxl>=3.0"]
+# ///
 """Search metric-book index workbooks for a person or a surname.
 
 Examples

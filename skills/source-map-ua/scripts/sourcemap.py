@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["openpyxl>=3.0"]
+# ///
 """Source map as data: one row per record series, with its status.
 
   sourcemap.py init           <case>-карта-джерел.xlsx

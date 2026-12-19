@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.10"
+# requires-python = ">=3.9"
 # dependencies = []
 # ///
 """PostToolUse hook: remind a session or a reading agent to hand its work over.
@@ -9,6 +9,8 @@ hook counts screenshots and zooms per session and per agent and adds a short
 reminder when a threshold is crossed. It never blocks anything: on any error
 it prints nothing and exits with 0.
 """
+from __future__ import annotations
+
 import json
 import os
 import re

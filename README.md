@@ -31,13 +31,13 @@
 | agent `scan-reader` | Читає один блок зображень (10–20 знімків) з чекпоінтом; блоки — по черзі, один читач на браузер |
 | agent `evidence-verifier` | Два окремі запуски: сліпе перечитування (`blind-read`) і рев'ю висновків (`review`) |
 
-## Скрипти (Python 3.10+ і openpyxl)
+## Скрипти (Python 3.9+ і openpyxl)
 
-Скрипти запускаються через [uv](https://docs.astral.sh/uv/):
-`uv run <шлях до скрипта> ...`. Потрібні залежності записано в заголовку
-кожного скрипта, тож uv сам ставить Python і openpyxl з будь-якої теки, а
-окреме середовище налаштовувати не треба. Якщо uv немає, працює й
-`python3 <скрипт>` з openpyxl, установленим для цього Python.
+Навички запускають скрипти як `python3 <шлях до скрипта> …`; для цього
+потрібен openpyxl (`python3 -m pip install openpyxl`). Можна й через
+[uv](https://docs.astral.sh/uv/): `uv run <шлях до скрипта> …` — залежності
+записано в заголовку кожного скрипта (`# /// script`), тож uv сам поставить
+openpyxl.
 
 ```
 search_index.py   DIR --surname Третьяк [--mode exact|prefix|fuzzy] [--given] [--patronymic] [--role]
@@ -83,26 +83,18 @@ sourcemap.py      init|add|update|summary|archive-request|export-md FILE
 Для роботи з FamilySearch потрібен ваш акаунт і браузер (Claude in Chrome
 або вбудований браузер Claude). Паролі агент не вводить.
 
-### Python для скриптів і хука
-
-Встановіть uv
-(`powershell -c "irm https://astral.sh/uv/install.ps1 | iex"` у Windows,
-`curl -LsSf https://astral.sh/uv/install.sh | sh` у macOS і Linux). Більше
-нічого не треба: скрипти й хук плагіна запускаються через `uv run`, і uv
-сам бере Python потрібної версії. Без uv хук і скрипти викликають
-`python3`, тоді для нього потрібен `python3 -m pip install openpyxl`.
-
 ### Розробка плагіна
 
 У клоні репозиторію:
 
 ```
-uv sync          # .venv з openpyxl і pytest за uv.lock
-uv run pytest    # тести
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest
 ```
 
-Версія Python і залежності — у `pyproject.toml`; заголовки скриптів
-(`# /// script`) мають збігатися з ним.
+або з uv: `uv run --with openpyxl --with pytest pytest`. Мінімальна версія
+Python — 3.9; заголовки скриптів (`# /// script`) і `pyproject.toml` кажуть
+те саме.
 
 ## Обмеження
 
