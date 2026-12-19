@@ -19,11 +19,16 @@ the handwritten scan (see the `scan-transcribe` skill, «Which model reads»).
 <!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** *Chat language* is the one the person writes in: status
+  lines between tool calls, questions, reports. English instructions, tool
+  output or web pages are not reasons to switch. *Project language* is the
+  one the project's own instructions or notes name, else Ukrainian:
+  everything kept or sent beyond this chat — case notes, ledgers, files the
+  plugin writes, reason texts in the tree, and prompts for sub-agents, whose
+  reports feed those files. Archive requests are always Ukrainian. Section
+  headings, ledger columns and level names stay as the plugin defines them.
+  Record quotations keep their original language and spelling; in a chat
+  in another language, add a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
@@ -41,12 +46,29 @@ the handwritten scan (see the `scan-transcribe` skill, «Which model reads»).
   not open may belong to the person or to another chat — leave them open.
 - **One reader per browser.** At most one agent works in a given browser at
   a time — you or one sub-agent. Several agents in one Chrome caused repeated
-  disconnects. Read long ranges as sequential blocks with a checkpoint list
+  disconnects. Read long ranges as sequential blocks, each with a notes file
   (images done / not done / only partly legible). Parallel sub-agents are
   fine only for sources that need no browser (Commons PDFs, attached files,
   xlsx indexes). While a sub-agent works in the browser, tell the person not
-  to use FamilySearch there; if they mention another research chat running in
-  the same browser, warn that both will be slower and may disconnect.
+  to use FamilySearch there, to keep the browser window open (not minimised)
+  and the screen on: otherwise screenshots hang. If they mention another
+  research chat running in the same browser, warn that both will be slower
+  and may disconnect.
+- **The main session coordinates.** Searching online indexes, reading scans
+  and verifying are done by agents: `index-searcher`, `scan-reader`,
+  `evidence-verifier`. Every click in the main session costs as much as its
+  whole context; an agent starts with an almost empty one. The main session
+  plans, briefs the agents, reasons, and writes the ledger and the note. It
+  opens the browser itself only for approved changes in the tree, and when
+  the person asks to look at one place together, live.
+- **Showing an entry.** When the person asks to see entries, send the saved
+  fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
+  with the transcription and the scan link; do not open the scan yourself.
+  When the chat is not in the project language, gloss each transcription
+  line in the chat language. For an entry with no saved fragment, start one
+  `scan-reader` with the kind of reading *fragments*: image, entry or line,
+  and which words to show. In one session, cropping three scans in the main
+  session cost about 40 thousand tokens of context.
 - **Models.** A handwritten record a conclusion rests on is read by two
   different models: the first reading by the model that
   `scan-transcribe/references/model-choice.md` names as first reader, the
@@ -58,9 +80,11 @@ the handwritten scan (see the `scan-transcribe` skill, «Which model reads»).
   another model cannot be started here, say so: a second reading by the
   same model is «не незалежне», and the claim stays at most «ймовірно».
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading (evidence-verifier or the
-  person). One reading, however clear, is at most «ймовірно» — in reports
-  and in proposals for the tree alike.
+  «Підтверджено» needs a blind second reading by a different model than the
+  first (evidence-verifier), or the person comparing the transcription with
+  a saved fragment of the scan. One reading, however clear, or two by the
+  same model, is at most «ймовірно» — in reports and in proposals for the
+  tree alike.
 <!-- common-rules:end -->
 
 

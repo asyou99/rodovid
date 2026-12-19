@@ -10,11 +10,16 @@ metadata:
 <!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** *Chat language* is the one the person writes in: status
+  lines between tool calls, questions, reports. English instructions, tool
+  output or web pages are not reasons to switch. *Project language* is the
+  one the project's own instructions or notes name, else Ukrainian:
+  everything kept or sent beyond this chat — case notes, ledgers, files the
+  plugin writes, reason texts in the tree, and prompts for sub-agents, whose
+  reports feed those files. Archive requests are always Ukrainian. Section
+  headings, ledger columns and level names stay as the plugin defines them.
+  Record quotations keep their original language and spelling; in a chat
+  in another language, add a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
@@ -32,12 +37,29 @@ metadata:
   not open may belong to the person or to another chat — leave them open.
 - **One reader per browser.** At most one agent works in a given browser at
   a time — you or one sub-agent. Several agents in one Chrome caused repeated
-  disconnects. Read long ranges as sequential blocks with a checkpoint list
+  disconnects. Read long ranges as sequential blocks, each with a notes file
   (images done / not done / only partly legible). Parallel sub-agents are
   fine only for sources that need no browser (Commons PDFs, attached files,
   xlsx indexes). While a sub-agent works in the browser, tell the person not
-  to use FamilySearch there; if they mention another research chat running in
-  the same browser, warn that both will be slower and may disconnect.
+  to use FamilySearch there, to keep the browser window open (not minimised)
+  and the screen on: otherwise screenshots hang. If they mention another
+  research chat running in the same browser, warn that both will be slower
+  and may disconnect.
+- **The main session coordinates.** Searching online indexes, reading scans
+  and verifying are done by agents: `index-searcher`, `scan-reader`,
+  `evidence-verifier`. Every click in the main session costs as much as its
+  whole context; an agent starts with an almost empty one. The main session
+  plans, briefs the agents, reasons, and writes the ledger and the note. It
+  opens the browser itself only for approved changes in the tree, and when
+  the person asks to look at one place together, live.
+- **Showing an entry.** When the person asks to see entries, send the saved
+  fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
+  with the transcription and the scan link; do not open the scan yourself.
+  When the chat is not in the project language, gloss each transcription
+  line in the chat language. For an entry with no saved fragment, start one
+  `scan-reader` with the kind of reading *fragments*: image, entry or line,
+  and which words to show. In one session, cropping three scans in the main
+  session cost about 40 thousand tokens of context.
 - **Models.** A handwritten record a conclusion rests on is read by two
   different models: the first reading by the model that
   `scan-transcribe/references/model-choice.md` names as first reader, the
@@ -49,9 +71,11 @@ metadata:
   another model cannot be started here, say so: a second reading by the
   same model is «не незалежне», and the claim stays at most «ймовірно».
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading (evidence-verifier or the
-  person). One reading, however clear, is at most «ймовірно» — in reports
-  and in proposals for the tree alike.
+  «Підтверджено» needs a blind second reading by a different model than the
+  first (evidence-verifier), or the person comparing the transcription with
+  a saved fragment of the scan. One reading, however clear, or two by the
+  same model, is at most «ймовірно» — in reports and in proposals for the
+  tree alike.
 <!-- common-rules:end -->
 
 
@@ -111,9 +135,8 @@ Apply it to every reading of a handwritten scan, by you or by a sub-agent:
   the same model, add «не незалежне». When no second reading was done for
   an entry a conclusion depends on, offer it as the next step.
 - **The main conversation is not switched.** Only sub-agents get another
-  model. When you read a handwritten scan yourself and this conversation
-  is not on the first-reader model, tell the person once and hand the
-  reading to a `scan-reader` started on that model.
+  model. The main conversation does not read handwritten ranges itself: it
+  hands them to a `scan-reader`.
 - A field both models read the same way is still one line of evidence from
   one source: the level rules above are unchanged.
 
@@ -213,10 +236,9 @@ where most of the cost went into reading that could not change the answer.
 - **Targeted second reading.** The blind second reader gets the image and
   the line numbers (or «all surnames beginning with Т, Б, С on this
   page»), not «transcribe the page again».
-- **One block, one agent.** 10–20 images per agent for entry reading, up
-  to 50 for heading-only mapping. Every zoomed image stays in the agent's
-  context and makes each later step dearer, so a fresh agent per block with
-  a notes file is cheaper than one long agent. One task per agent.
+- **One block, one agent.** Every zoomed image stays in the agent's context
+  and makes each later step dearer, so a fresh agent per block is cheaper
+  than one long agent. One task per agent. See «Long ranges».
 - **Running text last.** Deeds, wills and court extracts cost the most per
   image and rarely name a father. Look for the case's own register of
   documents first; read continuously only with the person's approval.
@@ -225,25 +247,25 @@ where most of the cost went into reading that could not change the answer.
 
 ## Long ranges
 
-Every reader gets, in its brief, the path of its own notes file and the
-model it was started with; the file follows `references/schema.md`,
-«Agent notes file», and is the checkpoint list. Before a run, size it with
+Read long ranges (dozens to hundreds of images) as **sequential blocks**, one
+`scan-reader` at a time in the background (or a general-purpose agent with
+the instructions from the plugin's `agents/scan-reader.md`), a new one for
+each block. The block sizes are in that agent's description; never run
+several readers in the same browser. Every reader gets, in its brief, the
+path of its own notes file and the model it was started with; the file
+follows `references/schema.md`, «Agent notes file», and the reader updates
+it after every scan (images read, records found, images only partly
+legible), so a dropped connection costs one scan, not the block. Before a
+run, size it with
 `python3 "${CLAUDE_SKILL_DIR}/scripts/readlog.py" plan --from <a> --to <b>`
-(`--kind headings` for mapping): it gives the blocks and says when the run
+(`--kind census` for confession registers, revisions and скоропис,
+`--kind headings` for mapping): it gives the blocks and says when the run
 is over 30 images and needs the person's yes. After each block,
 `readlog.py summary <notes files>` shows what was read, what only partly
-(for «Що лишилося») and what is left.
-
-Read long ranges (dozens to hundreds of images) as **sequential blocks** of
-10–20 images (up to 50 for heading-only mapping), one reader at a time in the browser: you, or one `scan-reader`
-agent in the background (or a general-purpose agent with the instructions
-from the plugin's `agents/scan-reader.md`). Do not run several readers in the
-same Chrome — in practice that caused disconnects and lost tabs. After each
-block, record the checkpoint: images read, records found, images only
-partly legible. A dropped connection then costs one block, not the whole
-range. Readers may run in parallel only on sources that need no browser
-(attached files, Commons PDFs, saved tiles). Send every finding a conclusion depends on
-to the `evidence-verifier` for an independent second reading.
+(for «Що лишилося») and what is left. Readers may run in parallel only on
+sources that need no browser (attached files, Commons PDFs, saved tiles).
+Send every finding a conclusion depends on to the `evidence-verifier` for
+an independent second reading.
 
 ## Getting enough resolution
 
@@ -260,7 +282,7 @@ to the `evidence-verifier` for an independent second reading.
   then give all readers the same tile files. Readers of saved tiles may run
   in parallel; the one-reader-per-browser rule applies only to capturing.
 - If letters still merge, mark the page «частково читається» in the
-  checkpoint list and the case note, and do not draw conclusions from it;
+  notes file and the case note, and do not draw conclusions from it;
   the verifier or the person can re-read it later.
 
 ## Copying citations

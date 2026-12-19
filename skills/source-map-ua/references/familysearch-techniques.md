@@ -38,9 +38,10 @@ image number field) and pressing the page's own buttons (e.g. «Следующи
 - Film viewer: `https://www.familysearch.org/search/film/<DGS>?i=<n-1>`;
   the image-number field accepts a number + Enter; next/previous buttons
   step through images. Zoom with the viewer and screenshot regions.
-- Read long ranges as sequential blocks of 10–20 images (up to 50 for
-  headings only), one reader at a time in the browser, and record exactly
-  which images each block finished; browser connections drop. Several
+- Long ranges are read by `scan-reader`, one block per agent and a new
+  agent for each block, one reader at a time in the browser; block sizes
+  and navigation rules are in that agent. Each block's notes file records
+  exactly which images it finished; browser connections drop. Several
   readers at once only for attached files and saved tiles, never in one
   browser.
 

@@ -10,11 +10,16 @@ metadata:
 <!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
 ## Common rules (all rodovid-agent skills)
 
-- **Language.** Talk to the person in the language they use in this
-  conversation (usually Ukrainian): status lines between tool calls,
-  questions, reports, case notes, and prompts for sub-agents. English
-  instructions, tool output or web pages are not reasons to switch. Record
-  quotations keep their original language and spelling.
+- **Language.** *Chat language* is the one the person writes in: status
+  lines between tool calls, questions, reports. English instructions, tool
+  output or web pages are not reasons to switch. *Project language* is the
+  one the project's own instructions or notes name, else Ukrainian:
+  everything kept or sent beyond this chat — case notes, ledgers, files the
+  plugin writes, reason texts in the tree, and prompts for sub-agents, whose
+  reports feed those files. Archive requests are always Ukrainian. Section
+  headings, ledger columns and level names stay as the plugin defines them.
+  Record quotations keep their original language and spelling; in a chat
+  in another language, add a short gloss.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
@@ -32,12 +37,29 @@ metadata:
   not open may belong to the person or to another chat — leave them open.
 - **One reader per browser.** At most one agent works in a given browser at
   a time — you or one sub-agent. Several agents in one Chrome caused repeated
-  disconnects. Read long ranges as sequential blocks with a checkpoint list
+  disconnects. Read long ranges as sequential blocks, each with a notes file
   (images done / not done / only partly legible). Parallel sub-agents are
   fine only for sources that need no browser (Commons PDFs, attached files,
   xlsx indexes). While a sub-agent works in the browser, tell the person not
-  to use FamilySearch there; if they mention another research chat running in
-  the same browser, warn that both will be slower and may disconnect.
+  to use FamilySearch there, to keep the browser window open (not minimised)
+  and the screen on: otherwise screenshots hang. If they mention another
+  research chat running in the same browser, warn that both will be slower
+  and may disconnect.
+- **The main session coordinates.** Searching online indexes, reading scans
+  and verifying are done by agents: `index-searcher`, `scan-reader`,
+  `evidence-verifier`. Every click in the main session costs as much as its
+  whole context; an agent starts with an almost empty one. The main session
+  plans, briefs the agents, reasons, and writes the ledger and the note. It
+  opens the browser itself only for approved changes in the tree, and when
+  the person asks to look at one place together, live.
+- **Showing an entry.** When the person asks to see entries, send the saved
+  fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
+  with the transcription and the scan link; do not open the scan yourself.
+  When the chat is not in the project language, gloss each transcription
+  line in the chat language. For an entry with no saved fragment, start one
+  `scan-reader` with the kind of reading *fragments*: image, entry or line,
+  and which words to show. In one session, cropping three scans in the main
+  session cost about 40 thousand tokens of context.
 - **Models.** A handwritten record a conclusion rests on is read by two
   different models: the first reading by the model that
   `scan-transcribe/references/model-choice.md` names as first reader, the
@@ -49,9 +71,11 @@ metadata:
   another model cannot be started here, say so: a second reading by the
   same model is «не незалежне», and the claim stays at most «ймовірно».
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading (evidence-verifier or the
-  person). One reading, however clear, is at most «ймовірно» — in reports
-  and in proposals for the tree alike.
+  «Підтверджено» needs a blind second reading by a different model than the
+  first (evidence-verifier), or the person comparing the transcription with
+  a saved fragment of the scan. One reading, however clear, or two by the
+  same model, is at most «ймовірно» — in reports and in proposals for the
+  tree alike.
 <!-- common-rules:end -->
 
 
@@ -65,9 +89,9 @@ not enough.
 
 | Level | Colour | Use when |
 |---|---|---|
-| `confirmed` · підтверджено | green E2EFDA | Read on the original scan **and** independently re-read by someone other than the first reader (evidence-verifier agent or the person) |
-| `probable` · ймовірно | yellow FFF2CC | Scan read by one reader; or a key word is uncertain (?); or identity rests on several independent indirect matches; or **index only** (ceiling for index-only claims) |
-| `hypothesis` · гіпотеза | orange FCE4D6 | Inference by elimination or from a single match; **records that contradict each other** (state both in the reasoning) |
+| `confirmed` · підтверджено | green E2EFDA | Read on the original scan **and** independently re-read: blind, by a different model than the first (evidence-verifier agent), or the person compared the transcription with the scan and agreed |
+| `probable` · ймовірно | blue DDEBF7 | Scan read by one reader, or twice by the same model; or a key word is uncertain (?); or identity rests on several independent indirect matches; or **index only** (ceiling for index-only claims) |
+| `hypothesis` · гіпотеза | yellow FFF2CC | Inference by elimination or from a single match; **records that contradict each other** (state both in the reasoning) |
 | `not_found` · не знайдено | red F4CCCC | Searched and not found — state where, and whether that source is complete |
 
 Do not invent other labels ("доведено", "невідомо", "суперечить",
@@ -77,9 +101,13 @@ reasoning; an unknown with no record is `not_found` with the list of places
 searched.
 
 A claim read on a scan by one agent stays `probable` until the verifier
-re-reads it blind. If the verifier cannot run in this session, say so in
-the report and leave the claim at `probable` — never upgrade on a single
-reading, however clear the scan looks.
+re-reads it blind on a different model, or the person compares the
+transcription of the decisive words with the scan and agrees. When the
+verifier ran on the same model as the first reader and agreed, the claim
+stays `probable` with `checked_by` «друге читання: Opus, не незалежне» (name
+the model that read; the script recognises «не незалежне»). If the verifier
+cannot run in this session, say so in the report and leave the claim at
+`probable` — never upgrade on a single reading, however clear the scan looks.
 
 ## Using the script
 
@@ -116,7 +144,8 @@ breaks it:
 - `confirmed` needs a scan (an image number, or a FamilySearch `3:1:`
   link — a `1:1:` index link is not a scan, and with it `image` must be a
   real image number, not «індекс»), `read_by`, and `checked_by` different
-  from `read_by`;
+  from `read_by` that does not say the check was not blind or «не
+  незалежне» (both readings by the same model);
 - a check by an agent needs `read_model` and `checked_model`, and they must
   be different models, and a `compare_file` without disagreements,
   «(?)» or fields read by only one reader; a check by the person or a
@@ -141,8 +170,9 @@ in Excel is not trusted until `check` passes it (exit code 1 otherwise).
 Files from older versions open as they are; the new columns are added on
 the first write, and columns are found by their header, not position.
 
-`summary` lists claims waiting for the verifier, hypotheses already in the
-tree, probable claims with no link, and «лише індекс» claims whose scan has
+`summary` lists claims waiting for the verifier, claims waiting for the
+person (both readings by the same model, marked «не незалежне»),
+hypotheses already in the tree, probable claims with no link, and «лише індекс» claims whose scan has
 not been opened yet. Put the `export-md` table into the
 case note and attach or save the xlsx next to it.
 
