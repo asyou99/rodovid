@@ -28,6 +28,16 @@ comparison files of two readings (JSON), markdown case notes, and request
 drafts. The user can delete these files at any time. The plugin keeps no
 other copy, and its scripts make no network connections.
 
+## The hook
+
+The plugin has one hook (`hooks/screenshot_reminder.py`). After each
+screenshot or zoom in the browser it counts screenshots per conversation and
+per agent and, past a threshold, adds a short reminder to hand work over. It
+blocks nothing and makes no network connections. Its counters are small
+files holding one number each, in the system's temporary folder
+(`<temp>/rodovid-agent-hooks/`), named after the conversation and agent IDs.
+It does not see or keep page content or screenshots.
+
 ## External services
 
 The plugin works through the user's own browser (Claude in Chrome or
