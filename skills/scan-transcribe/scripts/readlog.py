@@ -7,6 +7,7 @@
 
   readlog.py summary notes-121-140.md notes-141-160.md notes-293-verify.md
   readlog.py plan --from 121 --to 320                 # entries: blocks of 20
+  readlog.py plan --from 121 --to 320 --kind census   # confession registers, revisions: 10
   readlog.py plan --from 121 --to 320 --kind headings # mapping: blocks of 50
 
 `summary` reads the agent notes files (references/schema.md, «Agent notes
@@ -45,7 +46,9 @@ setup_console()
 
 import agent_notes  # noqa: E402  (same folder)
 
-BLOCK = {"entries": 20, "headings": 50}
+# block sizes of agents/scan-reader.md: metric books, confession registers /
+# revisions / скоропис, headings only
+BLOCK = {"entries": 20, "census": 10, "headings": 50}
 LIMIT = 30
 
 
@@ -88,12 +91,16 @@ def file_summary(n: agent_notes.Notes) -> dict:
 
 
 def summary(paths) -> dict:
-    files = []
+    files, search = [], []
     for p in paths:
         try:
-            files.append(file_summary(agent_notes.read_notes(p)))
+            n = agent_notes.read_notes(p)
         except agent_notes.NotesError as e:
             fail(str(e))
+        if n.layout == "search" and not n.images and not n.fields:
+            search.append(n.path)          # index-searcher / source-scout: not a reading
+            continue
+        files.append(file_summary(n))
     by_source = OrderedDict()
     for f in files:
         s = by_source.setdefault(" ".join((f["source"] or "?").split()),
@@ -124,7 +131,7 @@ def summary(paths) -> dict:
                                                          for m in second_models) or "не робилось")
                            + (" — не незалежне" if same else ""),
         })
-    return {"files": files, "sources": sources}
+    return {"files": files, "sources": sources, "search_files": search}
 
 
 def render_summary(res, out):
@@ -133,6 +140,8 @@ def render_summary(res, out):
     for f in res["files"]:
         out.write(f"| {f['file']} | {f['kind']} | {f['model'] or '—'} | {ranges(f['read'])} | "
                   f"{ranges(f['partly'])} | {ranges(f['not_read'])} | {ranges(f['left'])} |\n")
+    for path in res.get("search_files", []):
+        out.write(f"| {path} | файл пошуку (index-searcher / source-scout), не читання | — | — | — | — | — |\n")
     for s in res["sources"]:
         out.write(f"\n## {s['source']}\n\n{s['line_first']}\n{s['line_second']}\n")
         if s["partly"]:
@@ -174,7 +183,8 @@ def main(argv=None):
     p.add_argument("--from", dest="first", type=int, required=True)
     p.add_argument("--to", dest="last", type=int, required=True)
     p.add_argument("--kind", choices=list(BLOCK), default="entries",
-                   help="entries (blocks of 20) or headings (mapping, blocks of 50)")
+                   help="entries: metric books, blocks of 20; census: confession registers, "
+                        "revisions, скоропис, blocks of 10; headings: mapping, blocks of 50")
     p.add_argument("--block", type=int, help="block size, if not the default")
     p.add_argument("--format", choices=["md", "json"], default="md")
     a = ap.parse_args(argv)

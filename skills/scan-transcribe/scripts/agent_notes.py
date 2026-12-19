@@ -62,6 +62,7 @@ class Notes:
     images: list = field(default_factory=list)     # dicts: image, number, status, found
     fields: list = field(default_factory=list)     # dicts: image, number, entry, field, value, obstacle
     left: str = ""                                 # «Лишилося: …»
+    layout: str = "reader"                         # "search": index-searcher / source-scout file
 
     @property
     def model(self) -> str:
@@ -135,6 +136,8 @@ def read_notes(path) -> Notes:
             notes.left = m.group(1).strip()
             continue
         if line.startswith("## "):
+            if line[3:].strip().lower() in ("збіги", "уся таблиця", "запити"):
+                notes.layout = "search"
             in_header, table_cols, table_kind = False, None, None
             continue
         if line.startswith("# "):

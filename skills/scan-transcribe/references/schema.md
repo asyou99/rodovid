@@ -136,3 +136,29 @@ read this file directly — no other format, and no copying into chat.
 - **«Лишилося: …»** — the images of the brief not yet read, when the block
   stops early. No line means the whole range was read.
 - Add new rows above `<!-- end -->`; never rewrite earlier rows.
+
+### Search agents' file (`index-searcher`, `source-scout`)
+
+The agents that search typed text (online indexes, catalogs) keep a
+different file, in three parts, because the main session reads only the
+first two:
+
+```
+## Збіги
+<table header of the agent>
+<!-- matches -->
+
+## Запити
+<one line per query or catalog: result, or not run>
+
+## Уся таблиця
+<table header of the agent>
+<!-- rows -->
+```
+
+Rows that fit the brief go above `<!-- matches -->`, all others above
+`<!-- rows -->`; links are written short (`1:1:XXXX-XXX`, `3:1:XXXX-…`) and
+the scripts store them in full. Read such a file only up to
+`## Уся таблиця` and search the rest. It is not a reading: `readlog.py`
+lists it as «файл пошуку», and `compare_readings.py` and
+`index_writer.py --from-agent-file` refuse it with a one-line message.

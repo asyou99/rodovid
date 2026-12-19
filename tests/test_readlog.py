@@ -46,3 +46,22 @@ def test_plan_small_run(tmp_path):
 def test_missing_file_is_a_clear_error(tmp_path):
     p = run("readlog.py", "summary", tmp_path / "немає.md")
     assert p.returncode == 2 and "Traceback" not in p.err
+
+
+def test_search_agent_files_do_not_break_the_reader_tools(tmp_path):
+    from notes_fixtures import SEARCHER
+    s = write(tmp_path / "s.md", SEARCHER)
+    a = write(tmp_path / "a.md", FIRST)
+    p = run("readlog.py", "summary", a, s)
+    assert p.returncode == 0, p.err
+    assert "файл пошуку" in p.out
+    p = run("compare_readings.py", a, s)
+    assert p.returncode == 2 and "Traceback" not in p.err
+    p = run("index_writer.py", "add", tmp_path / "x.xlsx", "--sheet", "birth", "--from-agent-file", s)
+    assert p.returncode == 2 and "Traceback" not in p.err
+
+
+def test_plan_census_blocks_of_ten():
+    res = json.loads(run("readlog.py", "plan", "--from", "121", "--to", "160", "--kind", "census",
+                         "--format", "json").out)
+    assert res["block"] == 10 and res["blocks"] == 4
