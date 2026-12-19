@@ -104,7 +104,7 @@ A claim read on a scan by one agent stays `probable` until the verifier
 re-reads it blind on a different model, or the person compares the
 transcription of the decisive words with the scan and agrees. When the
 verifier ran on the same model as the first reader and agreed, the claim
-stays `probable` with `checked_by` «друге читання: Opus, не незалежне» (name
+stays `probable` with `checked_by` «друге читання: <модель>, не незалежне» (name
 the model that read; the script recognises «не незалежне»). If the verifier
 cannot run in this session, say so in the report and leave the claim at
 `probable` — never upgrade on a single reading, however clear the scan looks.
