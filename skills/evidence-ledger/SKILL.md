@@ -127,6 +127,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" update <file> --id E007 --tree "
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" summary <file>                           # what still waits for the verifier
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" export-md <file>                         # table for the case note
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" check <file>                             # the gate over every row
+python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" repaint <file>                           # colours of the levels and the legend
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" done <file>                              # Definition of done: what is open
 ```
 
@@ -168,7 +169,11 @@ done): it prints the open items and exits with 1 while any remain.
 by hand, or on a ledger from an older version: a row set to «підтверджено»
 in Excel is not trusted until `check` passes it (exit code 1 otherwise).
 Files from older versions open as they are; the new columns are added on
-the first write, and columns are found by their header, not position.
+the first write, and columns are found by their header, not position. The
+level is always read from the text of «Рівень», never from the colour; on
+the first write an older file is repainted (probable blue, hypothesis
+yellow) and its «Легенда» sheet updated, so yellow never means two levels in
+one file. `repaint` does the same without changing anything else.
 
 `summary` lists claims waiting for the verifier, claims waiting for the
 person (both readings by the same model, marked «не незалежне»),

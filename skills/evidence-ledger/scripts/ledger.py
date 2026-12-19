@@ -13,6 +13,7 @@
   ledger.py update  ledger.xlsx --id E012 --tree "так, LXXX-123" [--link …] [--any-field …]
   ledger.py summary ledger.xlsx
   ledger.py export-md ledger.xlsx > table.md              # for the case note
+  ledger.py repaint ledger.xlsx                           # level colours and legend of 0.7.0
   ledger.py check   ledger.xlsx                           # gate over every row (after Excel edits)
   ledger.py done    ledger.xlsx                           # Definition of done: what is open
 
@@ -56,7 +57,9 @@ Gate for `confirmed`:
 If the gate fails, the claim is refused with the reason; record it as
 `probable` and run the verifier.
 
-Colours: confirmed E2EFDA, probable FFF2CC, hypothesis FCE4D6, not_found F4CCCC.
+Colours: confirmed E2EFDA, probable DDEBF7, hypothesis FFF2CC, not_found F4CCCC.
+A ledger made by an older version is repainted (rows by their level text,
+and the «Легенда» sheet) on its first write, or with `repaint`.
 """
 from __future__ import annotations
 
@@ -154,8 +157,21 @@ CHECK_KINDS = {"агент": "агент", "agent": "агент", "людина"
                "human": "людина", "друковане видання": "друковане видання",
                "видання": "друковане видання", "edition": "друковане видання",
                "printed edition": "друковане видання"}
-LEVELS = {"confirmed": ("підтверджено", "E2EFDA"), "probable": ("ймовірно", "FFF2CC"),
-          "hypothesis": ("гіпотеза", "FCE4D6"), "not_found": ("не знайдено", "F4CCCC")}
+# probable blue, hypothesis yellow (since 0.7.0; 0.6.0 had probable yellow and
+# hypothesis orange — old files are repainted on the first write)
+LEVELS = {"confirmed": ("підтверджено", "E2EFDA"), "probable": ("ймовірно", "DDEBF7"),
+          "hypothesis": ("гіпотеза", "FFF2CC"), "not_found": ("не знайдено", "F4CCCC")}
+LEGEND = [
+    ("підтверджено", "Прочитано на скані першоджерела; вирішальні слова наосліп перечитала інша "
+                     "модель (evidence-verifier, звірка без розбіжностей) або людина звірила "
+                     "транскрипцію з фрагментом скана. Без цього — «ймовірно»."),
+    ("ймовірно", "Скан прочитав один читач або двічі та сама модель, або є невпевнене слово (?), "
+                 "або тотожність особи спирається на кілька незалежних непрямих збігів. Лише "
+                 "індекс — максимум «ймовірно»."),
+    ("гіпотеза", "Висновок методом виключення, за одним збігом або коли записи суперечать одне "
+                 "одному. У дерево — лише з позначкою «гіпотеза»."),
+    ("не знайдено", "Шукали — не знайшли. Записати, де саме і чи джерело повне."),
+]
 ALIASES = {"підтверджено": "confirmed", "доведено": "confirmed", "proven": "confirmed",
            "ймовірно": "probable", "likely": "probable",
            "гіпотеза": "hypothesis", "не знайдено": "not_found", "not found": "not_found"}
@@ -339,25 +355,59 @@ def init(path):
         _style_header(ws.cell(row=1, column=i, value=title), width)
     ws.freeze_panes = "C2"
     ws.auto_filter.ref = f"A1:{ws.cell(row=1, column=len(COLUMNS)).column_letter}1"
+    _write_legend(wb)
+    wb.save(path)
+
+
+def _write_legend(wb):
+    if "Легенда" in wb.sheetnames:
+        del wb["Легенда"]
     legend = wb.create_sheet("Легенда")
     legend.append(["Рівень", "Коли ставити"])
-    rules = [
-        ("підтверджено", "Прочитано на скані першоджерела; прочитання незалежно перевірив "
-                         "інший читач (evidence-verifier або людина). Без цього — «ймовірно»."),
-        ("ймовірно", "Скан прочитав один читач, або є невпевнене слово (?), або тотожність "
-                     "особи спирається на кілька незалежних непрямих збігів. Лише індекс — "
-                     "максимум «ймовірно»."),
-        ("гіпотеза", "Висновок методом виключення, за одним збігом або коли записи "
-                     "суперечать одне одному. У дерево — лише з позначкою «гіпотеза»."),
-        ("не знайдено", "Шукали — не знайшли. Записати, де саме і чи джерело повне."),
-    ]
-    for name, rule in rules:
+    for name, rule in LEGEND:
         legend.append([name, rule])
         legend.cell(row=legend.max_row, column=1).fill = PatternFill(
             "solid", fgColor=LEVELS[LABEL_TO_LEVEL[name]][1])
     legend.column_dimensions["A"].width = 16
     legend.column_dimensions["B"].width = 100
+
+
+def _rgb(cell) -> str:
+    return str(cell.fill.fgColor.rgb or "")[-6:].upper() if cell.fill and cell.fill.fgColor else ""
+
+
+def _repaint(wb, ws, cmap) -> tuple:
+    """Paint every row by its level text and rewrite the legend if its colours
+    are not the current ones. Returns (rows repainted, rows with an unknown level)."""
+    changed, unknown = 0, []
+    for row in range(2, ws.max_row + 1):
+        cid = ws.cell(row=row, column=cmap["id"]).value
+        if not cid:
+            continue
+        label = str(ws.cell(row=row, column=cmap["level"]).value or "").strip().lower()
+        level = LABEL_TO_LEVEL.get(label) or ALIASES.get(label)
+        if level not in LEVELS:
+            unknown.append(str(cid))
+            continue
+        if _rgb(ws.cell(row=row, column=1)) != LEVELS[level][1]:
+            _paint(ws, row, level, cmap)
+            changed += 1
+    legend_ok = "Легенда" in wb.sheetnames and {
+        str(r[0].value): _rgb(r[0]) for r in wb["Легенда"].iter_rows(min_row=2)} == {
+        LEVELS[k][0]: LEVELS[k][1] for k in LEVELS}
+    if not legend_ok:
+        _write_legend(wb)
+    return changed, unknown
+
+
+def repaint(path):
+    wb, ws, cmap = _open(path)
+    changed, unknown = _repaint(wb, ws, cmap)
     wb.save(path)
+    print(f"Перефарбовано рядків: {changed}; легенда оновлена.")
+    if unknown:
+        print(f"⚠ Рівень не з чотирьох дозволених — рядки не пофарбовано: {', '.join(unknown)} "
+              "(`ledger.py check` покаже їх).")
 
 
 def _header_map(ws) -> dict:
@@ -395,7 +445,9 @@ def _open(path):
     if SHEET not in wb.sheetnames:
         fail(f"У файлі {path} немає аркуша «{SHEET}» — це не реєстр доказів.")
     ws = wb[SHEET]
-    return wb, ws, _ensure_columns(ws)
+    cmap = _ensure_columns(ws)
+    _repaint(wb, ws, cmap)          # an older file never keeps the old colours
+    return wb, ws, cmap
 
 
 def _load(path, **kw):
@@ -774,6 +826,8 @@ def main(argv=None):
             p.add_argument("--" + key.replace("_", "-"), dest="u_" + key, metavar="TEXT")
     p = sub.add_parser("summary"); p.add_argument("file")
     p = sub.add_parser("export-md"); p.add_argument("file")
+    p = sub.add_parser("repaint", help="paint every row by its level and update the legend")
+    p.add_argument("file")
     p = sub.add_parser("check", help="run the gate over every row, e.g. after edits in Excel (exit 1 if any fails)")
     p.add_argument("file")
     p = sub.add_parser("done", help="Definition of done: list what is still open (exit 1 if any)")
@@ -794,6 +848,8 @@ def main(argv=None):
                    "read_model": a.read_model, "compare_file": a.compare_file})
     elif a.cmd == "update":
         update(a.file, a.id, {k[2:]: v for k, v in vars(a).items() if k.startswith("u_")})
+    elif a.cmd == "repaint":
+        repaint(a.file)
     elif a.cmd == "check":
         raise SystemExit(check(a.file))
     elif a.cmd == "done":
