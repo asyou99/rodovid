@@ -94,13 +94,14 @@ affected claims stay at a lower level.
 - **Read only the notes the question is about.** Notes are read in full
   at every start, so each extra note costs its whole length for the rest of
   the session. If the project has a folder per place or branch, read the
-  top-level notes of the one named, once each; look into other notes with
-  `grep` for a name or a year, not whole. If the question names no place or
-  branch («що далі?», «як швидше виростити дерево?»), do not read every
-  note: read only the «Що лишилося» section of all of them in one command
-  (`awk 'FNR==1{p=0; print "== " FILENAME} /^## /{p=/^## Що лишилося/} p' <notes>`)
-  and the open issues, propose
-  the next steps, and read a full note once the person picks one. In one
+  top-level notes of the one named, once each; look into other notes for a
+  name or a year (with `grep` where you can run commands), not whole. If the
+  question names no place or branch («що далі?», «як швидше виростити
+  дерево?»), do not read every note: read only the «Що лишилося» section of
+  each (where you can run commands, in one go:
+  `awk 'FNR==1{p=0; print "== " FILENAME} /^## /{p=/^## Що лишилося/} p' <notes>`)
+  and the project's list of open questions if it keeps one, propose the
+  next steps, and read a full note once the person picks one. In one
   session, reading every village's notes at the start cost about 35 thousand
   tokens.
 - Restate the research question in one line: who, what link, which
@@ -202,8 +203,8 @@ older note; earlier notes have contained wrong image numbers.
 - kind of reading: mapping, surname pass or full transcription;
 - surnames with variants;
 - people to notice, from the case note: godparents, in-laws, neighbours;
-- notes file path: a new file per block in the scratchpad, not in the
-  project.
+- notes file path: a new file per block in a scratch or working folder
+  (the session's scratchpad where there is one), not among the case notes.
 
 **Between blocks** write the person one line: what was read, what was found,
 what comes next. They can stop or redirect the search there. The next block
@@ -307,9 +308,11 @@ records are `гіпотеза` with both readings; index-only claims are at most
   project document once per finished step, not after every agent report:
   each rewrite re-sends the whole document. Interim progress goes into the
   conversation and the agents' note files.
-- When the step is written down and committed (or saved, if the project has
-  no git), suggest `/clear` before the next one: the state is in the note,
-  and an empty context makes the next step cheaper.
+- When the step is written down and saved (committed, if the project is a
+  git repository), suggest going on in a fresh conversation (in Claude Code
+  `/clear`, in the Claude app a new chat in the same project): the state is
+  in the note, and an empty context makes the next step cheaper. Say this
+  once per step; it is a suggestion, not a requirement.
 - If some decisive readings were not verified, the **first** next step you
   offer is the verification itself, with the number of records ("Запустити
   сліпу перевірку 4 записів?") — before any new search.
