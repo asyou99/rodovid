@@ -23,7 +23,8 @@ Claim keys (Ukrainian or English accepted):
   printed edition), checked_model / модель перевірки, checked_kind / вид
   перевірки (агент / людина / друковане видання), tree / дерево
 
-Unknown keys are rejected (a typo such as "imgae" would otherwise drop the
+Short FamilySearch links (1:1:XXXX-XXX, 3:1:XXXX-…, as agent files write
+them) are stored in full. Unknown keys are rejected (a typo such as "imgae" would otherwise drop the
 image silently); a claim with the same person + claim + link as an existing
 row is refused unless --allow-duplicates (change the row with `update`).
 IDs continue from the largest existing one. The check date is written only
@@ -160,6 +161,19 @@ SHEET = "Докази"
 NOT_BLIND = re.compile(
     r"не\s*сліп|не\s*слеп|not\s*blind|бачив\s*індекс|бачила\s*індекс|saw\s*the\s*index|"
     r"знав\s*попереднє|знала\s*попереднє|не\s*незалежн|not\s*independent", re.I)
+
+
+# agent files write FamilySearch links short (1:1:XXXX-XXX, 3:1:XXXX-…); the
+# scripts recognise a scan or an index by "/3:1:" and "/1:1:", so links are
+# stored in full
+FS_ARK = "https://www.familysearch.org/ark:/61903/"
+_SHORT_LINK = re.compile(r"(?<![\w/:])(?=[13]:1:\w)")
+
+
+def full_links(text):
+    if text is None or not isinstance(text, str):
+        return text
+    return _SHORT_LINK.sub(FS_ARK, text)
 
 
 class GateError(SystemExit):
@@ -396,6 +410,8 @@ def _norm_claim(obj):
                         f"загубила дані. Дозволено: {', '.join(KEYS)} (або українські назви: "
                         f"{', '.join(sorted(UA_KEYS))})")
     out = {UA_KEYS.get(str(k).strip().lower(), str(k).strip().lower()): v for k, v in obj.items()}
+    if out.get("link"):
+        out["link"] = full_links(out["link"])
     out["level"] = canon_level(out.get("level", "hypothesis"))
     if out.get("checked_by"):
         out.setdefault("checked_on", dt.date.today().isoformat())
@@ -527,6 +543,8 @@ GATE_FIELDS = {"level", "image", "link", "read_by", "read_model", "checked_by", 
 def update(path, cid, changes: dict):
     """Change any fields of one row; the row must pass the gate again."""
     changes = {k: v for k, v in changes.items() if v is not None}
+    if changes.get("link"):
+        changes["link"] = full_links(changes["link"])
     if not changes:
         raise GateError("Нічого змінювати: вкажіть хоча б одне поле (--tree, --link, …)")
     wb, ws, cmap = _open(path)

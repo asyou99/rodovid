@@ -13,7 +13,8 @@ Rows are JSON objects keyed by the column names below (Russian, as in the
 metric books; Ukrainian for the household sheet «Двори», which is added to
 a workbook when its first rows are written). Unknown keys are rejected so a typo cannot silently drop data.
 Dates are YYYY-MM-DD (YYYY-MM or YYYY when the day or month is not known),
-sex is М or Ж. A row already in the sheet (same place, church, numbers,
+sex is М or Ж. Short FamilySearch links in «Файл» (1:1:XXXX-XXX,
+3:1:XXXX-…, as agent files write them) are stored in full. A row already in the sheet (same place, church, numbers,
 date and names) is refused unless --allow-duplicates; change an existing
 row with `update` instead — e.g. put the scan link into «Файл» once the
 scan has been opened. Uncertain readings stay in the text with "(?)";
@@ -123,6 +124,19 @@ NUMBER_COLUMNS = ("№ (м)", "№ (ж)", "№")
 NAME_COLUMNS = ("Имя", "Отец", "Мать", "Жених", "Невеста", "Умерший")
 UNCERTAIN_FILL = PatternFill("solid", fgColor="FFF2CC")
 DATE_RE = re.compile(r"(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?")
+
+
+# agent files write FamilySearch links short (1:1:XXXX-XXX, 3:1:XXXX-…); the
+# scripts recognise a scan or an index by "/3:1:" and "/1:1:", so links are
+# stored in full
+FS_ARK = "https://www.familysearch.org/ark:/61903/"
+_SHORT_LINK = re.compile(r"(?<![\w/:])(?=[13]:1:\w)")
+
+
+def full_links(text):
+    if text is None or not isinstance(text, str):
+        return text
+    return _SHORT_LINK.sub(FS_ARK, text)
 
 
 class WriterError(SystemExit):
@@ -269,6 +283,8 @@ def add(path, kind, rows, allow_duplicates=False):
                               "справжній другий запис — з --allow-duplicates.")
     for r in rows:
         row = ws.max_row + 1
+        if r.get("Файл"):
+            r["Файл"] = full_links(r["Файл"])
         for name, val in r.items():
             ws.cell(row=row, column=header[name], value=val)
         _mark_uncertain(ws, row, header)
@@ -329,6 +345,8 @@ def update(path, kind, changes, **where):
         raise WriterError(f"Під умову {crit} підходить {len(rows)} рядків — уточніть "
                           f"(--number, --name, --year):\n- {found}")
     row = rows[0]
+    if changes.get("Файл"):
+        changes["Файл"] = full_links(changes["Файл"])
     for name, val in changes.items():
         ws.cell(row=row, column=header[name]).value = val if val != "" else None
     _mark_uncertain(ws, row, header)
