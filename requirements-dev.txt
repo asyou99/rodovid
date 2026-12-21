@@ -1,3 +1,7 @@
-# Only for running the test suite; the plugin itself needs Python 3.9+ and openpyxl.
+# Only for running the test suite; the plugin itself needs Python 3.9+ and openpyxl,
+# and reportlab when the family report is wanted as PDF.
 openpyxl>=3.0
 pytest>=7
+reportlab>=4.0; python_version >= "3.10"
+reportlab>=4.0,<5; python_version < "3.10"
+pillow>=9

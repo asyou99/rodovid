@@ -24,8 +24,11 @@ Only in files on the user's own machine or in the user's project: xlsx
 indexes (including household lists, sheet «Двори»), the evidence ledger,
 the source map (xlsx), the reading agents' notes files (markdown: what was
 read on which image, by which model — the reading log is built from them),
-comparison files of two readings (JSON), markdown case notes, and request
-drafts. The user can delete these files at any time. The plugin keeps no
+comparison files of two readings (JSON), markdown case notes, request
+drafts, the family-report workbook (xlsx) and the PDF and HTML files built from
+it. In the report, people who are or may be living are shown by name only
+unless the user asks otherwise; the HTML page contains everything it shows and
+loads nothing from the network. The user can delete these files at any time. The plugin keeps no
 other copy, and its scripts make no network connections.
 
 ## The hook
@@ -50,6 +53,7 @@ Claude's built-in browser), using the sites' normal pages:
 | Archive websites (the oblast state archive for the place, e.g. ДАПО, ДАСО, ДАХО, ДАЧО, ДАКО; ЦДІАК, ЦДІАЛ), Wikisource, Wikimedia Commons | Search terms and page views | Building the source inventory |
 | Databases of the repressed («Український мартиролог ХХ ст.» on archives.gov.ua, reabit.org.ua, base.memo.ru, openlist.wiki) and the Archive of National Memory's site (hdauinp.org.ua) | Search terms (names, places, years) and page views; request forms are filled in and sent by the user | Finding case files of repressed people |
 | Arolsen Archives (collections.arolsen-archives.org) | Search terms (names) and page views | Finding forced-labour and DP records |
+| Inter-archive search portal (searcharchives.net.ua) | Search terms (places, institutions, surnames) and page views | Finding fonds and cases in 13 archives |
 | Duck Inspector (inspector.duckarchive.com) | Archive reference codes (archive, fond, опис, case) — no names of people | Checking which cases have online copies |
 | Library catalogues and genealogy forums (e.g. resource.history.org.ua, genoua.name, forum.vgd.ru) | Search terms and page views | Finding printed editions and volunteer transcriptions |
 

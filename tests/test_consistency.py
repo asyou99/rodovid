@@ -18,7 +18,7 @@ def test_common_rules_identical_in_all_skills():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import sync_common
     src = sync_common.source_block()
-    assert len(SKILLS) == 7
+    assert len(SKILLS) == 8
     for path in SKILLS:
         assert sync_common.copy_in(read(path)) == src, path
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync_common.py"), "--check"],
