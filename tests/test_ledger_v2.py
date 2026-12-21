@@ -3,7 +3,7 @@ import json
 
 import openpyxl
 
-from conftest import make_compare, run
+from conftest import KIN, make_compare, run
 
 SCAN = "https://www.familysearch.org/ark:/61903/3:1:TEST-SCAN"
 INDEX = "https://www.familysearch.org/ark:/61903/1:1:TEST-IDX"
@@ -15,7 +15,7 @@ def make(tmp_path):
     p = run("ledger.py", "add", f, "--json", json.dumps([
         {"person": "Тихон", "claim": "син Николая", "source": "книга", "image": "зн. 1", "link": SCAN,
          "level": "confirmed", "read_by": "scan-reader", "read_model": "Alpha",
-         "checked_by": "evidence-verifier", "checked_model": "Beta", "compare_file": "cmp.json"},
+         "checked_by": "evidence-verifier", "checked_model": "Beta", "compare_file": "cmp.json", **KIN},
         {"person": "Анна", "claim": "дочка Николая", "source": "індекс FS", "link": INDEX,
          "level": "probable"},
         {"person": "Петро", "claim": "син Тихона", "source": "індекс", "image": "індекс", "level": "probable"},
@@ -58,7 +58,8 @@ def test_columns_found_by_header_not_position(tmp_path):
     wb.save(f)
     p = run("ledger.py", "export-md", f)
     assert p.returncode == 0 and "Тихон: син Николая" in p.out, p.out
-    p = run("ledger.py", "update", f, "--id", "E002", "--person", "Анна Шульга")
+    p = run("ledger.py", "update", f, "--id", "E002", "--person", "Анна Шульга",
+            "--reason", "дописано прізвище", "--wording-only")
     assert p.returncode == 0, p.err
     assert "Анна Шульга: дочка Николая" in run("ledger.py", "export-md", f).out
 

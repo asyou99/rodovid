@@ -26,7 +26,8 @@ def assert_painted(f):
         if row[0].value:
             assert colour(row[0]) == NEW[row[lvl].value], (row[0].value, row[lvl].value, colour(row[0]))
     legend = {r[0].value: colour(r[0]) for r in wb["Легенда"].iter_rows(min_row=2)}
-    assert legend == NEW, legend
+    assert {k: v for k, v in legend.items() if k in NEW} == NEW, legend
+    assert "Тотожність" in legend and "Спорідненість" in legend      # the ratings are explained there too
 
 
 @pytest.fixture

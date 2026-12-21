@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from conftest import make_compare, run
+from conftest import KIN, make_compare, run
 
 SCAN = "https://www.familysearch.org/ark:/61903/3:1:TEST-SCAN"
 INDEX = "https://www.familysearch.org/ark:/61903/1:1:TEST-IDX"
@@ -13,7 +13,7 @@ INDEX = "https://www.familysearch.org/ark:/61903/1:1:TEST-IDX"
 def claim(**kw):
     c = {"person": "Тихон Шульга", "claim": "син Николая Прокофьевича", "source": "тестова книга 1888",
          "image": "зн. 293", "link": SCAN, "level": "confirmed", "read_by": "scan-reader",
-         "transcript": "Тихон Николаев Шульга"}
+         "transcript": "Тихон Николаев Шульга", **KIN}
     c.update(kw)
     return c
 

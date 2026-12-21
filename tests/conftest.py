@@ -22,6 +22,11 @@ for _p in (MIS, SCAN, LEDGER, SOURCEMAP):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+# what a kinship claim needs, besides the reading, to be «підтверджено» (0.9.0)
+KIN = {"identity": "підтверджено", "kinship": "підтверджено", "origin": "оригінал",
+       "candidates": "єдиний із цим іменем і по батькові в парафії за 1860–1890 (індекс, повний)",
+       "reasoning": "батька названо в самому записі"}
+
 SCRIPTS = {}
 for _d in (MIS, SCAN, LEDGER, SOURCEMAP):
     if os.path.isdir(_d):

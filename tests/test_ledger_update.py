@@ -3,7 +3,7 @@ import json
 
 import openpyxl
 
-from conftest import make_compare, run
+from conftest import KIN, make_compare, run
 
 SCAN = "https://www.familysearch.org/ark:/61903/3:1:TEST-SCAN"
 INDEX = "https://www.familysearch.org/ark:/61903/1:1:TEST-IDX"
@@ -15,7 +15,7 @@ def make(tmp_path):
     rows = [
         {"person": "Тихон Шульга", "claim": "син Николая", "source": "книга 1888", "image": "зн. 293",
          "link": SCAN, "level": "confirmed", "read_by": "scan-reader", "read_model": "Alpha",
-         "checked_by": "evidence-verifier", "checked_model": "Beta", "compare_file": "cmp.json"},
+         "checked_by": "evidence-verifier", "checked_model": "Beta", "compare_file": "cmp.json", **KIN},
         {"person": "Анна Шульга", "claim": "дочка Николая", "source": "індекс FS", "link": INDEX,
          "level": "probable"},
     ]
@@ -61,6 +61,8 @@ def test_update_level_goes_through_the_gate(tmp_path):
     p = run("ledger.py", "update", f, "--id", "E002", "--level", "confirmed")
     assert p.returncode != 0
     p = run("ledger.py", "update", f, "--id", "E001", "--level", "гіпотеза")
+    assert p.returncode != 0 and "--reason" in p.err          # taking «підтверджено» off needs a reason
+    p = run("ledger.py", "update", f, "--id", "E001", "--level", "гіпотеза", "--reason", "знайшовся тезка")
     assert p.returncode == 0, p.err
     assert row(f, "E001")["Рівень"] == "гіпотеза"
 
