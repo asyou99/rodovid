@@ -76,7 +76,10 @@ report.
    archives.gov.ua; mind border changes: Kotelva was in the Kharkiv
    governorate, so ДАСО or ДАХО, not ДАПО, for its pre-1920s records;
    check each neighbouring village on its own), then check its catalogs and описи online; check ЦДІАК
-   archium search. For 1917–1950s questions read the matching section of
+   archium search. When the brief asks what of an archive is not on
+   FamilySearch (ДАПО), write both case lists to files and compare them
+   with `sourcemap.py reconcile` («What of ДАПО is not on FamilySearch
+   yet» in archives.md); report the archive-only cases. For 1917–1950s questions read the matching section of
    archives.md (repressions, dekulakization, ЗАГС, ostarbeiters).
    Archives of other regions (ДАЧО, ДАКО, ЦДІАЛ) come last, only when the
    place lay there. Do not assume one archive or reuse the Poltava or

@@ -2,7 +2,7 @@
 name: source-map-ua
 description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv, ДАКО for Kyiv) or in ЦДІАК, and what can only be ordered; also for 20th-century sources: repression case files, dekulakization, Soviet ЗАГС, ostarbeiter and filtration files. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАПО\", \"ДАЧО\", \"ДАКО\", \"ЦДІАК\", \"репресований\", \"розкуркулили\", \"спецпоселенці\", \"ЗАГС\", \"остарбайтер\", \"фільтраційна справа\", \"where are the records for\".\n"
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Source map for Ukrainian genealogy
@@ -106,7 +106,11 @@ before reading scans, and update it as reading progresses.
      example in `references/archives.md`): its catalog of metric books
      and the volume of the consolidated catalog («Зведений каталог
      метричних книг») for that oblast — which years survive at all —, its
-     описи and own scans, where they are online;
+     описи and own scans, where they are online; where FamilySearch holds
+     most of the archive's scans (ДАПО), reconcile the FamilySearch list
+     of its cases with the archive's own описи case by case to find what
+     is not on FamilySearch yet («What of ДАПО is not on FamilySearch
+     yet»);
    - ЦДІАК archium search (18th-century Hetmanate and Sloboda Ukraine
      records);
    - **Duck Inspector** by reference code, for every case not yet known
@@ -127,6 +131,7 @@ before reading scans, and update it as reading progresses.
    python3 "${CLAUDE_SKILL_DIR}/scripts/sourcemap.py" update <file> --ref "679-1-10" --status "прочитано"
    python3 "${CLAUDE_SKILL_DIR}/scripts/sourcemap.py" summary <file> --older-than 30
    python3 "${CLAUDE_SKILL_DIR}/scripts/sourcemap.py" export-md <file>     # table for the case note
+   python3 "${CLAUDE_SKILL_DIR}/scripts/sourcemap.py" reconcile fs-list.txt archive-list.txt --archive-name ДАПО --json-out new.json
    ```
 
    Row keys: record, years, archive, ref, online, our_place, status,
@@ -151,7 +156,7 @@ before reading scans, and update it as reading progresses.
   (exists, order it) and "not checked yet". Never collapse them.
 - **«Онлайн немає → запит» only after three checks:** FamilySearch catalog,
   Duck Inspector, and the oblast archive's own scans (for ДАПО they are on
-  FamilySearch plus the archive's site; for ДАХО ф. 40 on
+  FamilySearch plus its e-resource `e-resource.poltava.archives.gov.ua`; for ДАХО ф. 40 on
   archives.kh.gov.ua; for ДАЧО the cloud folder «оцифровані ДАЧО»). Write which of the three were checked and
   when: `sourcemap.py` accepts this status only with all three dates
   (`fs_checked`, `duck_checked`, `archive_checked`), and `summary` lists

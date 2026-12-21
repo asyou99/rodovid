@@ -158,6 +158,22 @@ governorate):
   village. An automatic reader got only the letters А–Д of the PDF:
   open the rest in the browser. Compare with т. 4 of the consolidated
   catalog and with the FamilySearch catalog.
+- **e-resource (the archive's electronic finding aids):**
+  `e-resource.poltava.archives.gov.ua`, on the same ARCHIUM platform as
+  ЦДІАК's archium. Guide by period: `/guide/1/` pre-Soviet fonds,
+  `/guide/2/` Soviet, `/guide/3/` Nazi occupation, `/guide/4/` the former
+  Party archive, `/guide/5/` independent Ukraine; list of fonds `/fonds/`.
+  A fond page `/fonds/<id>/` and an опис page `/inventories/<id>/` (with
+  its list of cases) use the site's own ids, not fond numbers (ф. 21 is
+  `/fonds/3626/`): open them from the lists. Indexes of names, places and
+  subjects (`/tags-type/1/`, `/2/`, `/3/`). Search: general, «Пошук в
+  оцифрованих справах» (in digitized cases) and fonds by number, at least
+  2 characters. The personal account (`/login/`) is the person's; the
+  agent does not sign in. On 21.12.2026 an automated reader saw only 5
+  fonds (ф. 13, 21, 50, 76, 79), no metric-book or Soviet fonds and no
+  mark of digitized cases: the lists are built in the browser, so open
+  them there and do not conclude that a fond is missing from what a
+  fetch shows.
 - **Filtration files** of repatriates (ostarbeiters, POWs): ДАПО holds a
   large part of those of the oblast; they are in the FamilySearch
   collection 5000364 (see «Ostarbeiters, filtration files…»).
@@ -177,6 +193,40 @@ governorate):
   (treasury chamber and district treasuries for revision lists) are not
   recorded here yet: read them from the FamilySearch catalog items for
   the place.
+
+**What of ДАПО is not on FamilySearch yet: reconcile the two lists.**
+FamilySearch has most of ДАПО's genealogical records, but not every fond,
+опис or case, and the archive goes on describing and scanning. To find the
+places not yet covered, compare case by case, never by fond title:
+1. Fix the fonds to compare for the place and period: the metric-book
+   fonds of the ДАПО catalog and т. 4 of the consolidated catalog (706,
+   801, 1011, 1072), then other fonds of the e-resource guide that may
+   name the village (revision lists, confession registers, Soviet village
+   councils, ЗАГС, courts).
+2. **FamilySearch list first.** In the FamilySearch catalog list every
+   item whose source is ДАПО (search by the place and by «Державний архів
+   Полтавської області» or the fond number; see «Long lists» in the
+   source-scout agent for long result lists). Write one case per line of a
+   text file: ф.-оп.-спр. or a range of cases, then years and DGS. An item
+   often holds several cases: take the ф.-оп.-спр. from its notes, not
+   from the title, which names only the first church.
+3. **The archive's list.** On e-resource open the same fond → опис →
+   list of cases, and search «Пошук в оцифрованих справах» and the
+   geographic index by the village and its khutirs. Write the cases for
+   the place to a second file the same way, with the title and the
+   e-resource address.
+4. Compare with `sourcemap.py reconcile <fs-list> <archive-list>
+   --archive-name ДАПО --json-out <file>`. It prints the cases on both
+   lists, those only in the archive's list (the leads: scanned on
+   e-resource → read there; not scanned → a request candidate after the
+   three checks), those only on FamilySearch (the опис page may be
+   incomplete), and pairs that match only without the fond letter Р, П or
+   Н (old and new fond numbers after 2025: confirm which it is).
+   `add --from <file>` puts the archive-only cases into the source map as
+   «не відкривали», with the date of the comparison in the note.
+5. Run each archive-only case through Duck Inspector before calling it
+   offline, and record in the map which lists were compared and when: a
+   comparison made months ago is not a reason to order a case today.
 
 ## ЦДІАК — Central State Historical Archive, Kyiv
 

@@ -90,3 +90,29 @@ def test_archive_request_lists_cases_and_flags_old_checks(tmp_path):
     assert p.returncode == 0 and "2-2-2" in p.out and "1-1-1" not in p.out, p.out
     p = run("sourcemap.py", "archive-request", f, "--older-than", "1")
     assert p.returncode == 1 and "повторіть" in p.out
+
+
+def test_reconcile_lists(tmp_path):
+    fs = tmp_path / "fs.txt"
+    fs.write_text("# FamilySearch\n1011-1-10\tМетрики DGS 1\nф. 1011, оп. 1, спр. 11–12 | DGS 2\n"
+                  "Р-2020-1-5 суд\n745-1-063\n", encoding="utf-8")
+    ar = tmp_path / "ar.txt"
+    ar.write_text("ф.1011 оп.1 спр.10 Метрична книга\n1011/1/12\n"
+                  "1011-1-13 Метрична книга, 1890 https://example.org/inventories/1/\n"
+                  "2020-1-5\n745-1-63\nбез шифру\n1011-1-20..15\n", encoding="utf-8")
+    out = tmp_path / "new.json"
+    p = run("sourcemap.py", "reconcile", fs, ar, "--archive-name", "ТЕСТ-архів", "--json-out", out)
+    assert p.returncode == 0, p.err
+    assert "Є в обох: 3." in p.out, p.out
+    only_ar = p.out.split("Лише в архіві")[1].split("Лише у FamilySearch")[0]
+    assert "1011-1-13" in only_ar and "1011-1-12" not in only_ar, p.out
+    assert "1011-1-11 — DGS 2" in p.out.split("Лише у FamilySearch")[1], p.out
+    assert "архів 2020-1-5 = FamilySearch Р-2020-1-5" in p.out, p.out
+    assert "без шифру" in p.out and "Незрозумілий діапазон" in p.out, p.out
+    rows = json.loads(out.read_text(encoding="utf-8"))
+    assert rows == [{"record": "Метрична книга, 1890", "ref": "1011-1-13", "status": "не відкривали",
+                     "note": f"немає у списку FamilySearch (звірка {TODAY.isoformat()})",
+                     "archive": "ТЕСТ-архів", "online": "https://example.org/inventories/1/"}]
+    f = tmp_path / "map.xlsx"
+    p = run("sourcemap.py", "add", f, "--from", out)
+    assert p.returncode == 0, p.err

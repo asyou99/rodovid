@@ -12,6 +12,8 @@
   sourcemap.py summary        <file> [--older-than 30]
   sourcemap.py archive-request <file> [--older-than 30]  # cases to order, with their checks
   sourcemap.py export-md      <file>                     # table for the case note
+  sourcemap.py reconcile      <fs-list.txt> <archive-list.txt> [--archive-name ДАПО] [--json-out new.json]
+                              # cases of the archive's own list that the FamilySearch list lacks
 
 Row keys (English or Ukrainian): record / джерело, years / роки,
 archive / архів, ref / шифр (ф.-оп.-спр.), online / онлайн (DGS / URL),
@@ -28,6 +30,16 @@ row for the same archive + reference is refused (change it with `update`).
 `summary` shows checks older than N days; `archive-request` lists the cases
 for the request and marks every check older than N days: re-run those
 checks before the request is sent.
+
+`reconcile` compares two plain-text lists, one case per line: the cases of
+an archive found in the FamilySearch catalog, and the cases of the same
+fonds in the archive's own описи or e-resource. A line starts with or
+contains the reference («1011-1-123», «ф. 1011, оп. 1, спр. 123», «Р-2020-1-5»,
+a range «спр. 63–65»); the rest of the line is kept as its description
+(title, years, DGS or URL). It prints the cases on both lists, those only
+in the archive's list, those only on FamilySearch, and pairs that match
+only without the fond letter (Р, П, Н). `--json-out` writes the cases only
+in the archive's list as rows «не відкривали» for `add --from`.
 """
 from __future__ import annotations
 
@@ -376,6 +388,133 @@ def export_md(path):
         print("| " + " | ".join(str(c or "—").replace("|", "/").replace("\n", " ") for c in cells) + " |")
 
 
+# --- reconcile: the FamilySearch list of an archive's cases against the archive's own list ---
+
+_LETTER = r"(?:-?[а-яіїєґa-z](?!\w))?"
+_LONG = re.compile(
+    r"ф(?:онд)?\.?\s*(?P<pre>[РПНPH]\s*-?\s*)?(?P<f>\d+)\s*[,;]?\s*"
+    r"оп(?:ис)?\.?\s*(?P<o>\d+" + _LETTER + r")\s*[,;]?\s*"
+    r"спр(?:ава)?\.?\s*(?P<c>\d+" + _LETTER + r")(?:\s*(?:–|—|-|\.\.)\s*(?P<c2>\d+)(?![\w-]))?",
+    re.I)
+_SHORT = re.compile(
+    r"(?<![\w-])(?P<pre>[РПНPHрпн]-?)?(?P<f>\d+)[-/](?P<o>\d+" + _LETTER + r")[-/]"
+    r"(?P<c>\d+" + _LETTER + r")(?:\s*(?:–|—|\.\.)\s*(?P<c2>\d+))?(?![\w])")
+_LATIN = str.maketrans({"P": "Р", "H": "Н", "р": "Р", "п": "П", "н": "Н"})
+_URL = re.compile(r"https?://\S+")
+
+
+def _part(s: str) -> str:
+    """'0012-а' → '12а': no leading zeros, no hyphen before a letter suffix."""
+    m = re.fullmatch(r"0*(\d+)-?(\D?)", s.strip().lower())
+    return (m.group(1) or "0") + m.group(2) if m else s.strip().lower()
+
+
+def parse_ref_line(line: str):
+    """One line of a case list → (refs, description) or None when it has no reference.
+
+    Reference forms: «1011-1-123», «1011/1/123», «Р-2020-1-5», «ф. 1011, оп. 1, спр. 123»;
+    a range of cases: «спр. 63–65», «1011-1-63–65» or «1011-1-63..65»."""
+    found = [m for m in (_LONG.search(line), _SHORT.search(line)) if m]
+    if not found:
+        return None
+    m = min(found, key=lambda x: x.start())
+    pre = re.sub(r"[\s-]", "", m.group("pre") or "").translate(_LATIN).upper()
+    fond, opys, case = str(int(m.group("f"))), _part(m.group("o")), _part(m.group("c"))
+    cases = [case]
+    if m.group("c2"):
+        if not case.isdigit() or not int(case) < int(m.group("c2")) <= int(case) + 1000:
+            raise MapError(f"Незрозумілий діапазон справ: «{m.group(0)}».")
+        cases = [str(n) for n in range(int(case), int(m.group("c2")) + 1)]
+    desc = (line[:m.start()] + " " + line[m.end():]).strip(" \t|;,—–-")
+    return [(pre, fond, opys, c) for c in cases], " ".join(desc.split())
+
+
+def _ref(key) -> str:
+    pre, fond, opys, case = key
+    return f"{pre + '-' if pre else ''}{fond}-{opys}-{case}"
+
+
+def read_case_list(path):
+    """{key: description}, skipped lines. Blank lines and lines starting with # are ignored."""
+    require_file(path)
+    with open(path, encoding="utf-8-sig") as fh:
+        lines = fh.read().splitlines()
+    cases, skipped = {}, []
+    for n, line in enumerate(lines, start=1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        try:
+            parsed = parse_ref_line(line)
+        except MapError as e:
+            skipped.append(f"{path}:{n}: {e}")
+            continue
+        if parsed is None:
+            skipped.append(f"{path}:{n}: {line.strip()[:80]}")
+            continue
+        keys, desc = parsed
+        for k in keys:
+            cases.setdefault(k, desc)
+    return cases, skipped
+
+
+def reconcile(fs_path, archive_path, archive_name=None, json_out=None, today=None):
+    today = today or dt.date.today()
+    fs, skipped_fs = read_case_list(fs_path)
+    ar, skipped_ar = read_case_list(archive_path)
+    both = sorted(set(fs) & set(ar), key=_sort_key)
+    only_ar = {k: v for k, v in ar.items() if k not in fs}
+    only_fs = {k: v for k, v in fs.items() if k not in ar}
+    by_number = {}
+    for k in only_fs:
+        by_number.setdefault(k[1:], []).append(k)
+    letter = []
+    for k in sorted(only_ar, key=_sort_key):
+        twins = [t for t in by_number.get(k[1:], []) if t in only_fs]
+        if twins:
+            letter.append((k, twins[0]))
+            del only_ar[k], only_fs[twins[0]]
+    print(f"Звірка: у списку FamilySearch {len(fs)} справ, у списку архіву {len(ar)}.")
+    print(f"Є в обох: {len(both)}.")
+
+    def show(title, items):
+        print(f"\n{title}: {len(items)}")
+        for k in sorted(items, key=_sort_key):
+            print(f"  {_ref(k)}" + (f" — {items[k]}" if items[k] else ""))
+
+    show("Лише в архіві, немає у списку FamilySearch (кандидати: скани архіву або запит)", only_ar)
+    show("Лише у FamilySearch, немає у списку архіву (опис неповний чи інший номер?)", only_fs)
+    if letter:
+        print(f"\nЗбіг лише без літери фонду (Р/П/Н) — перевірте номер фонду: {len(letter)}")
+        for a, f in letter:
+            print(f"  архів {_ref(a)} = FamilySearch {_ref(f)}")
+    if skipped_fs or skipped_ar:
+        print(f"\nРядки без шифру ф.-оп.-спр., пропущено: {len(skipped_fs) + len(skipped_ar)}")
+        for s in skipped_fs + skipped_ar:
+            print(f"  {s}")
+    if json_out:
+        rows = []
+        for k in sorted(only_ar, key=_sort_key):
+            url = _URL.search(only_ar[k] or "")
+            title = " ".join(_URL.sub("", only_ar[k] or "").split()).strip(" ,;|")
+            r = {"record": title or f"справа {_ref(k)}", "ref": _ref(k), "status": "не відкривали",
+                 "note": f"немає у списку FamilySearch (звірка {today.isoformat()})"}
+            if archive_name:
+                r["archive"] = archive_name
+            if url:
+                r["online"] = url.group(0)
+            rows.append(r)
+        with open(json_out, "w", encoding="utf-8") as fh:
+            json.dump(rows, fh, ensure_ascii=False, indent=1)
+        print(f"\nРядків для `add --from {json_out}`: {len(rows)}.")
+
+
+def _sort_key(k):
+    def num(s):
+        m = re.match(r"(\d+)(.*)", s)
+        return (int(m.group(1)), m.group(2)) if m else (0, s)
+    return (k[0], num(k[1]), num(k[2]), num(k[3]))
+
+
 def read_json_arg(text=None, path=None):
     try:
         if path:
@@ -410,6 +549,11 @@ def main(argv=None):
     p.add_argument("file"); p.add_argument("--older-than", type=int, default=30, metavar="DAYS")
     p = sub.add_parser("export-md", help="the source-map table for the case note")
     p.add_argument("file")
+    p = sub.add_parser("reconcile", help="which cases of the archive's own list the FamilySearch list lacks")
+    p.add_argument("fs_list", help="text file: the archive's cases found in the FamilySearch catalog")
+    p.add_argument("archive_list", help="text file: the cases of the same fonds in the archive's описи")
+    p.add_argument("--archive-name", help="archive for the rows of --json-out, e.g. ДАПО")
+    p.add_argument("--json-out", metavar="FILE", help="write the cases only in the archive's list as rows")
     a = ap.parse_args(argv)
     if a.cmd == "init":
         init(a.file)
@@ -424,6 +568,8 @@ def main(argv=None):
         summary(a.file, a.older_than)
     elif a.cmd == "archive-request":
         raise SystemExit(archive_request(a.file, a.older_than))
+    elif a.cmd == "reconcile":
+        reconcile(a.fs_list, a.archive_list, a.archive_name, a.json_out)
     else:
         export_md(a.file)
 
