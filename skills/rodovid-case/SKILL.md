@@ -421,6 +421,11 @@ the person which people in the tree are concerned.
   with the number of records ("Запустити сліпу перевірку 4 записів?") next to
   the next search, and say which of the two you would do first and why: the
   check, when a whole branch hangs on it; otherwise the search.
+- **«Чи можна вносити в дерево?»** Answer in this order: what may go in now and
+  with which mark; that you add it only after their yes; and, **first among the
+  next steps**, the blind check of the entries the link rests on, by number —
+  a tree is where a wrong reading does lasting harm. A search for a better
+  record comes after it.
 - When a branch or a case has reached a stage worth showing to the family,
   offer the `family-report` skill (PDF, large tree, HTML from the ledger, and
   a GEDCOM file for a genealogy program).
