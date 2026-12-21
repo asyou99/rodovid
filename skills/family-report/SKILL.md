@@ -2,7 +2,7 @@
 name: family-report
 description: "This skill should be used when research results are to be shown to the family: a PDF report with stories, people by generation and documents, a large family tree for printing, and an interactive HTML tree where every link opens its evidence and the scan fragment — all built from the evidence ledger and the transcription workbooks (xlsx). Trigger on \"зроби звіт для родини\", \"родинний звіт\", \"намалюй дерево\", \"велике дерево для друку\", \"книга роду\", \"інтерактивне дерево\", \"покажи дерево\", \"дерево в PDF\", \"родинне видання\", \"family report\", \"print the family tree\", \"family book\".\n"
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Family report
@@ -153,6 +153,32 @@ Noto Serif, Liberation, Times New Roman or DejaVu are found by themselves).
    people, the fragments show the right entry. Give the person the files and
    say what is confirmed, what is not, and who is shown by name only.
 
+## A file for a genealogy program
+
+`${CLAUDE_SKILL_DIR}/scripts/gedcom_export.py` writes the same workbook as
+GEDCOM 5.5.1, which Gramps, MyHeritage, Ancestry, Geni and others open:
+
+```
+python3 "${CLAUDE_SKILL_DIR}/scripts/gedcom_export.py" build <рід>-звіт.xlsx --out <рід>.ged [--only-confirmed] [--living hide]
+python3 "${CLAUDE_SKILL_DIR}/scripts/gedcom_export.py" check <рід>.ged
+```
+
+- Links «підтверджено» and «ймовірно» go in, with their level in a note;
+  `--only-confirmed` leaves only the first. Hypotheses never go in: a program
+  would show them as facts. The script lists what it left out, and the person
+  should see that list.
+- A date without evidence is left out unless `--with-unsourced` is given; then
+  the file says that it has none.
+- Every fact and link carries its source: archive reference, page, the words
+  of the record, and the ledger row.
+- Living and possibly living people have only a name, without dates or
+  sources; `--living hide` takes the name away too.
+- Dates stay as in the record, before February 1918 in the old style, with a
+  note; `--julian` marks them as Julian for programs that understand it.
+- The file is written to the computer and sent nowhere. Uploading it to a
+  site makes the tree available to that site: that is the person's decision,
+  and for a public tree take `--living hide`.
+
 ## Living people
 
 A person with «Жива людина: так», or with no death recorded and a birth less
@@ -169,8 +195,8 @@ the files; the person decides who gets them.
 - The report repeats the ledger. If something in it looks wrong, correct the
   ledger (`ledger.py update … --reason`) and build again; do not edit levels in
   the report.
-- After corrections in the ledger the old files are out of date: say so and
-  offer to rebuild.
+- After corrections in the ledger the old files are out of date, the GEDCOM
+  among them: say so and offer to rebuild.
 - Do not reproduce copyrighted pages; fragments of archive scans and the
   family's own papers are fine.
 - Hypotheses stay visible as dotted lines. If the person wants a copy without

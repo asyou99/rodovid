@@ -6,6 +6,7 @@
 # with `git archive`, which leaves these out.
 tests/ export-ignore
 tools/ export-ignore
+evals/ export-ignore
 .github/ export-ignore
 requirements-dev.txt export-ignore
 pytest.ini export-ignore

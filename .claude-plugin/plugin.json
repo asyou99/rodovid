@@ -1,7 +1,7 @@
 {
   "name": "rodovid-agent",
-  "version": "0.9.0",
-  "description": "Multi-agent assistant for Ukrainian genealogy: source maps across FamilySearch, ЦДІАК and Ukrainian oblast archives, metric-book index search and family reconstruction, scan transcription with QA, independent verification, evidence ledger, family reports (PDF, large tree, interactive HTML), FamilySearch tree updates with approval, and archive requests.",
+  "version": "0.10.0",
+  "description": "Multi-agent assistant for Ukrainian genealogy: source maps across FamilySearch, ЦДІАК and Ukrainian oblast archives, metric-book index search and family reconstruction, scan transcription with QA, independent verification, evidence ledger, search log, questions for relatives, family reports (PDF, large tree, interactive HTML, GEDCOM), FamilySearch tree updates with approval, and archive requests.",
   "author": {
     "name": "Alisa Petivotova"
   },

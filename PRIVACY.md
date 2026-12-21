@@ -13,6 +13,9 @@ publisher receives no data from the plugin or its users.
   censuses). These are overwhelmingly people who died long ago.
 - Files the user gives it: transcribed xlsx indexes, scans, earlier case
   notes.
+- What relatives told the user, if the user has it written down with the
+  plugin. It may concern living people: it stays in the user's own files, and
+  the copy of the questions made for a relative holds no answers of others.
 - For archive-request drafts only: the user's own name and contact details,
   as the user provides them.
 
@@ -25,11 +28,14 @@ indexes (including household lists, sheet «Двори»), the evidence ledger,
 the source map (xlsx), the reading agents' notes files (markdown: what was
 read on which image, by which model — the reading log is built from them),
 comparison files of two readings (JSON), markdown case notes, request
-drafts, the family-report workbook (xlsx) and the PDF and HTML files built from
-it. In the report, people who are or may be living are shown by name only
+drafts, the search log, the list of questions for relatives with their answers
+(xlsx), saved scan pages, the family-report workbook (xlsx) and the PDF, HTML
+and GEDCOM files built from it. In the report and the GEDCOM file, people who are or may be living are shown by name only
 unless the user asks otherwise; the HTML page contains everything it shows and
 loads nothing from the network. The user can delete these files at any time. The plugin keeps no
-other copy, and its scripts make no network connections.
+other copy. Its scripts make no network connections, with one exception:
+`commons_pages.py` saves pages of public files from commons.wikimedia.org and
+connects to nothing else.
 
 ## The hook
 
@@ -44,7 +50,8 @@ It does not see or keep page content or screenshots.
 ## External services
 
 The plugin works through the user's own browser (Claude in Chrome or
-Claude's built-in browser), using the sites' normal pages:
+Claude's built-in browser), using the sites' normal pages. Without the browser
+it reads only two public services, Duck Inspector and Wikimedia:
 
 | Service | What is sent | When |
 |---|---|---|
@@ -54,6 +61,7 @@ Claude's built-in browser), using the sites' normal pages:
 | Databases of the repressed («Український мартиролог ХХ ст.» on archives.gov.ua, reabit.org.ua, base.memo.ru, openlist.wiki) and the Archive of National Memory's site (hdauinp.org.ua) | Search terms (names, places, years) and page views; request forms are filled in and sent by the user | Finding case files of repressed people |
 | Arolsen Archives (collections.arolsen-archives.org) | Search terms (names) and page views | Finding forced-labour and DP records |
 | Inter-archive search portal (searcharchives.net.ua) | Search terms (places, institutions, surnames) and page views | Finding fonds and cases in 13 archives |
+| Wikimedia Commons (commons.wikimedia.org), script `commons_pages.py`, without the browser | The name of a file or its beginning and page numbers — no names of people; the site sees the user's IP address, as with any visit | Saving pages of scanned books |
 | Duck Inspector (inspector.duckarchive.com) | Archive reference codes (archive, fond, опис, case) — no names of people | Checking which cases have online copies |
 | Library catalogues and genealogy forums (e.g. resource.history.org.ua, genoua.name, forum.vgd.ru) | Search terms and page views | Finding printed editions and volunteer transcriptions |
 

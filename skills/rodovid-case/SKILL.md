@@ -2,7 +2,7 @@
 name: rodovid-case
 description: "This skill should be used for any multi-step family-history research in Ukrainian / Russian-Empire records: tracing an ancestor, a surname line or a village, answering \"who was the father of …\", or continuing a research case from earlier notes. It orchestrates the source map, index search, scan reading, verification, evidence ledger, case notes, tree updates and archive requests. Trigger on \"досліди рід\", \"досліди гілку\", \"знайди батька\", \"хто батьки\", \"продовжимо дослідження\", \"родовід\", \"генеалогія\", \"шукаю предків\", \"простеж лінію\", \"research my ancestor\", \"trace the family\".\n"
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Running a genealogy research case
@@ -108,6 +108,8 @@ affected claims stay at a lower level.
   tokens.
 - Restate the research question in one line: who, what link, which
   place and period. If two readings are possible, ask once.
+- If a living relative may know, say so early: a talk cannot be postponed the
+  way an archive can (`relatives-interview` skill).
 - Create the task list with these stages: source map → search → read →
   **verify** → ledger → note.
 
@@ -115,11 +117,17 @@ affected claims stay at a lower level.
 Use the `source-map-ua` skill: list record series that could answer the
 question, their years, archive refs, DGS numbers and status. Pick the
 cheapest decisive source first (indexed > unindexed but small >
-large unindexed > archive request).
+large unindexed > archive request). Before a search look into the log
+(`searchlog.py find`, sheet «Журнал пошуків» of the source map): it may have
+been done already; after it, write the row.
 
 ## 2. Search indexes — into files, not into the conversation
 - Transcribed xlsx indexes: use `metric-index-search` (`search_index.py`,
   `families.py`, and `coverage.py` before any "not found").
+- The project's own transcriptions, notes and memoirs (docx, md, txt, xlsx):
+  `${CLAUDE_PLUGIN_ROOT}/skills/metric-index-search/scripts/search_texts.py`
+  finds a name in any case form and with misread letters. Do this before
+  going online: the answer may already be at home.
 - Online indexes (FamilySearch search results): run the `index-searcher`
   agent. Its brief: who, surname variants, years, collections, roles, and a
   table file path in a scratch folder. It returns rows verbatim and draws no
@@ -248,13 +256,17 @@ another one now, it would fail the same way:
   (a relative already found in that book, a common surname of the village).
   If the known record does not come up either, the filter is broken or the
   source does not cover the place: say that, not «не знайдено».
+- **The record is not in the expected parish.** Go through
+  `references/missing-record.md`: the second copy, other churches, the bride's
+  parish, late and restored registrations, each step with its ground.
 - **A postponed direction keeps its reason and its way back.** In «Відкладені
   напрями» of the note write why it was put off (no lead, too large, no
   access, the person's decision) and what would reopen it (a date, a parish
   name, a new copy). A namesake in a far parish or country without any link is
   put off, not read.
 - **Before finishing, ask: which essential check could still be done now?**
-  Go through the open questions, the source map and the postponed directions.
+  Go through the open questions, the source map, the search log (`searchlog.py
+  summary`) and the postponed directions.
   If there is one within the approved plan, do it; if it needs a yes, propose
   it with its size; if there is none, say so. Something not opened yet is
   «не відкривали», never «не знайдено».
@@ -359,7 +371,8 @@ the person which people in the tree are concerned.
   offer is the verification itself, with the number of records ("Запустити
   сліпу перевірку 4 записів?") — before any new search.
 - When a branch or a case has reached a stage worth showing to the family,
-  offer the `family-report` skill (PDF, large tree, HTML from the ledger).
+  offer the `family-report` skill (PDF, large tree, HTML from the ledger, and
+  a GEDCOM file for a genealogy program).
 - Offer, do not perform: tree changes (`familysearch-tree-sync`, needs
   approval and only for verified or clearly labelled claims) and archive
   requests (`archive-request`).
@@ -394,7 +407,7 @@ name them in the report as open; then go through the rest of the list:
       the other candidates; `ledger.py affected` is empty.
 - [ ] "Not found" statements name where it was searched and whether that
       source is complete (coverage), and an empty search was tried on a known
-      record.
+      record; `searchlog.py summary` reports no rows without their limits.
 - [ ] Postponed directions have a reason and a condition of return; the
       question «which essential check could still be done now?» was asked.
 - [ ] Case note and ledger xlsx saved; tree untouched unless approved.

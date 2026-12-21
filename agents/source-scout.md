@@ -19,6 +19,12 @@ that one in part: list its headings with `grep -n '^## '`, then read only
 the sections for your question with `sed -n`, «Search order», «Inter-archive
 search portal» and «Duck Inspector» always.
 
+**Start from the catalog of sources:**
+`python3 "${CLAUDE_PLUGIN_ROOT}/skills/source-map-ua/scripts/sources.py" find --place <village> --place "<oblast or governorate then>" --years <from-to>`
+prints what is known for the place and period, with the date each address was
+last opened. A row «не відкрито» is unchecked. A source you find that is not
+there goes into the report with its address, years and what you saw.
+
 **Block size.** One question per agent: one fond or one place. Open at most
 10 images, only covers and headings. If the brief holds more questions,
 answer the first and return the others as «Лишилося: …». Report while you

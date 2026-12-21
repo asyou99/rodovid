@@ -1,5 +1,9 @@
 # Archives and online repositories (Ukraine: Russian Empire and Soviet periods)
 
+The short list of the same sources is a table, `sources.tsv`: ask it first
+with `sources.py find --place <village> --years <from-to> --type <kind>`.
+This file holds the details: how to use each source and what is known of it.
+
 ## Search order — by place and period; other regions last
 
 Check sources in this order, for the place **as it was in the period of
@@ -109,7 +113,14 @@ Its church records follow the old governorate, not today's oblast:
 - 1880s–1890s metric books: ДАСО (Sumy) ф. 745 «Церкви Ахтырского
   уезда», оп. 1 (e.g. спр. 63–65), DGS 7802768, 7802769.
 Both after the НашіПредки index (nashipredki.com, Kotelva church pages):
-confirm each item in the FamilySearch catalog before citing it. For a
+confirm each item in the FamilySearch catalog before citing it.
+- 1812, 1822 and 1829 metric books: ДАХО ф. 40 оп. 110 спр. 162 (Покровська
+  and Вознесенська churches; the volunteers' index files it under Valky povit)
+  and спр. 11 (1829, 236 pages), scanned on Wikimedia Commons — so ДАХО ф. 40
+  has Kotelva books: look through the whole опис 110.
+- 1938–1950 civil registry of the Kotelva raion: ДАПО ф. Р-9126 оп. 32, on
+  Commons («Soviet civil registry»).
+For a
 village of the old Okhtyrka povit, look first in ДАСО (Okhtyrka is now in
 Sumy oblast) and ДАХО (Kharkiv, the old governorate's own fonds), and in
 ДАПО for Soviet years. The ДАПО catalog below says its fond 1011 also
@@ -187,6 +198,14 @@ governorate):
   «давніх актів»; Soviet fonds carry «Р», former Party fonds «П», fonds of
   the Nazi occupation administration «Н» (330 fonds). Cite the number as
   the archive gives it now; older books may give the old one.
+- **Soviet fonds worth knowing** (e-resource, pages read 21.12.2026):
+  ф. Р-9126 civil registry books («Soviet civil registry» below); ф. Р-2068
+  Lubny okrug executive committee, оп. 1 (855 cases, 1923–1930; the опис names
+  lists of «кулаків, позбавлених виборчих прав»); ф. Р-3388 the commission on
+  the occupiers' crimes, 1943–1944 (1,647 cases: people's statements, damage
+  acts, lists of the shot by raion; described on portal.ehri-project.eu).
+  Named by another kit, pages not opened: ф. Р-1503 and Р-3872 (religious
+  communities, 1922), ф. Р-3257 (povit offices, 1919–1923).
 - **Requests:** in person, by post or by e-mail; forms and e-mail
   addresses are on the site; answer within one month; requests from
   Russia and Belarus are not accepted (Суспільне Полтава, 18.11.2023).
@@ -460,6 +479,22 @@ council. Church metric books went on in some parishes into the 1920s and
   for villages now in Sumy oblast, including former Poltava governorate
   ones): search the catalog by the village name. For Poltava oblast also
   check what collection 4440335 (to 1937) holds for the village.
+- **ДАПО ф. Р-9126 on Wikimedia Commons** (checked 21.12.2026): about 4,100
+  of the fond's books as PDF, ordered by raion and city. The index is
+  `uk.wikisource.org/wiki/Архів:ДАПО/Р-9126`: 32 описи, one per raion or city,
+  1919–1950. Опис 32 is the Kotelva raion: 41 books of 1938–1950, all scanned
+  (village councils Більськ, Велика Рублівка, Дібрівка, Матвіївка and others,
+  the raion office, and «поновлені» entries: births restored after the war).
+  Find the raion of that year, open its опис, then the book. The archive's own
+  list of the fond is longer in years (1891–1947 and later transfers): a book
+  not on Commons is asked for at the archive.
+- **ДАСО ф. Р-7720 on Commons:** about 11,500 files, the index by raion is
+  `uk.wikisource.org/wiki/Архів:ДАСО/Р-7720` (опис 3 Велика Писарівка,
+  опис 11 Охтирка).
+- **1948 books of Poltava oblast** were passed to ДАПО in spring 2025: write
+  to the archive, not to the registry office.
+- These books name people who may be living: births after about 1915 are read
+  for the family's own question only and not published.
 - A khutir was registered by the village council it belonged to in that
   year: find the council first (a council list, a memoir or a 1920s
   census list names it).
@@ -502,10 +537,24 @@ records (stage 2), not in a filtration file.
 ## Other online sources
 
 - **Wikimedia Commons / Wikisource (uk)**: scanned cases of several
-  oblast archives — ДАКО revision tales (ф. 280), some ДАХО cases
-  (category «Funds of State Archive of Kharkiv Oblast»), some 1782
-  Chernihiv revisions; Wikisource has tables of contents (villages → page
-  numbers).
+  oblast archives, among them ДАПО ф. Р-9126, ДАСО ф. Р-7720, ДАКО revision
+  tales (ф. 280), ДАХО ф. 40 and some 1782 Chernihiv revisions.
+  - **Go through the index, not the search.** Wikisource keeps a page per
+    archive, fond, опис and case: `Архів:<архів>/<фонд>/<опис>/<справа>`
+    (e.g. `Архів:ДАХО/40/110/162`), with years, page counts and links to the
+    files; `Архів:Архіви` lists the archives. The wiki's own search often
+    answers «too busy» (21.12.2026), and it finds only words of the title.
+  - **Files** are PDF, named by reference: `ДАПО Р-9126-32-…`. List them with
+    `commons_pages.py list "ДАПО Р-9126-32"`, save the pages needed with
+    `commons_pages.py get` (`scan-transcribe`): a page as a picture weighs far
+    less than the book.
+  - The title and the index are volunteers' work: check the cover and the
+    first page before citing the reference, place and year.
+- **pra.in.ua** (3.9 million inhabitants born 1650–1920) and **shliakh.org**
+  (152,000 people of 17th–18th-century documents; the Sloboda and Hetmanate
+  regiments are still to be indexed): leads only, their coverage by place is
+  not published. The 1897 census catalog `metrics.tilda.ws/perepis1897` has
+  nothing for the Poltava governorate.
 - **Інститут історії України** (resource.history.org.ua): published
   sources, e.g. «Генеральне слідство про маєтності Ніжинського полку
   1729–1730» (Василенко, 1901) — estates, not rank-and-file names.
@@ -518,7 +567,10 @@ records (stage 2), not in a filtration file.
 
 - Sandboxed shells usually cannot download from these hosts; read
   scans through the browser (screenshots + zoom) or WebFetch where an
-  image URL is public.
+  image URL is public. The exception is Wikimedia Commons: where the shell may
+  reach commons.wikimedia.org, `commons_pages.py` saves the pages as files,
+  and several readers can then work without a browser. If the host is closed
+  there, the person can run the script on their own computer.
 - Record every location as: archive, ф.-оп.-спр., арк./image number,
   DGS (if FamilySearch), direct link. A finding without a location is
   not usable.

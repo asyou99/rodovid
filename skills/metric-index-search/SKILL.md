@@ -2,7 +2,7 @@
 name: metric-index-search
 description: "This skill should be used when searching transcribed metric-book indexes (Excel workbooks with sheets Рождения / Браки / Смерти) for a person, surname or family, reconstructing sibships, checking which churches and months a set of indexes covers, or QA-checking a transcription workbook. Trigger on \"знайди в метриках\", \"пошукай прізвище\", \"хто з Третяків\", \"всі записи про\", \"діти Якова\", \"хрещені\", \"поручителі\", \"чи повний рік\", \"покриття метрик\", \"перевір транскрипцію\", \"search the metric index\", or when xlsx files named like \"Борзнянський повіт 1890 рік метрики.xlsx\" are attached.\n"
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Searching metric-book indexes
@@ -122,6 +122,26 @@ read the workbook some other way.
 `families.py`, `households.py`, `coverage.py` and `check_transcription.py`
 take `--format json` (and `search_index.py` `--format json|csv`) when the result goes to
 another script or a file; read the markdown yourself otherwise.
+
+## A name in running text
+
+`search_index.py` reads index workbooks. Everything else of the project —
+memoirs, letters, case notes, transcriptions, PAGE XML or ALTO from a
+handwriting service — is searched by `search_texts.py`:
+
+```
+python3 "${CLAUDE_SKILL_DIR}/scripts/search_texts.py" <folder or files> --term "Вербовий"
+python3 "${CLAUDE_SKILL_DIR}/scripts/search_texts.py" <folder> --term "Вербовий" --term "Гнат|Игнатій" --near 3
+```
+
+It reads docx, md, txt, xlsx, json and xml; joins words broken at the end of
+a line; folds old and Ukrainian spelling and case endings; and forgives
+misread letters (none in a short word, one per four letters, or as many as
+`--edits` says; the hit says how many differed). `--near N` keeps only places
+where all terms stand within N lines. A hit is a place to read, not a person:
+different surnames can differ by one letter. Files it could not read are
+listed (exit code 1): the search did not cover them. Printed or handwritten
+pages without a transcription are not covered either.
 
 ## Online index results go into a workbook first
 

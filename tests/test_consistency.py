@@ -18,7 +18,7 @@ def test_common_rules_identical_in_all_skills():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import sync_common
     src = sync_common.source_block()
-    assert len(SKILLS) == 8
+    assert len(SKILLS) == 9
     for path in SKILLS:
         assert sync_common.copy_in(read(path)) == src, path
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync_common.py"), "--check"],
@@ -132,12 +132,21 @@ def test_every_command_named_in_skills_exists():
                 assert opt in all_help, (where, script, opt)
 
 
+# the only script that may use the network, and the only site it may name
+ONLINE = {"commons_pages.py": "commons.wikimedia.org"}
+
+
 def test_scripts_stay_offline():
     import re
     from conftest import SCRIPTS
     bad = re.compile(r"^\s*(import|from)\s+(socket|urllib|requests|subprocess|http|ftplib)\b", re.M)
     for name, path in SCRIPTS.items():
-        assert not bad.search(read(path)), name
+        assert bool(bad.search(read(path))) == (name in ONLINE), name
+    for name, host in ONLINE.items():
+        text = read(SCRIPTS[name])
+        assert f'HOST = "{host}"' in text and text.count("OPENER.open(") == 1 and "urlopen" not in text
+        for doc in ("README.md", "PRIVACY.md"):
+            assert f"`{name}`" in read(os.path.join(ROOT, doc)), (doc, name)
 
 
 def test_no_bin_directory():

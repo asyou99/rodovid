@@ -2,7 +2,7 @@
 name: evidence-ledger
 description: "This skill should be used whenever a genealogical finding is recorded, graded or reviewed: deciding whether a parent–child link is confirmed, probable or a hypothesis, keeping a colour-coded evidence table, or checking what a family-tree claim rests on. Trigger on \"наскільки це певно\", \"це доведено?\", \"рівень достовірності\", \"запиши знахідку\", \"таблиця доказів\", \"реєстр доказів\", \"на чому це тримається\", \"evidence\", \"confidence level\", \"is this proven\".\n"
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Evidence ledger
@@ -142,6 +142,10 @@ separately, with the same words (підтверджено / ймовірно / �
 or a report gives at most `probable`, somebody's tree only a `hypothesis`.
 For a memoir say whether the author saw the event or retells it: a clearly
 read retelling is a well-read retelling, not a proven fact.
+
+A DNA match is evidence of a common ancestor, never of who that ancestor was:
+how to record one and what it can and cannot decide is in
+`references/dna.md`.
 
 **One act is one piece of evidence.** The church book, the consistory copy,
 the index row and an extract of the same marriage get the same label in

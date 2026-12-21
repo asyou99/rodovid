@@ -18,8 +18,9 @@ SCAN = os.path.join(ROOT, "skills", "scan-transcribe", "scripts")
 LEDGER = os.path.join(ROOT, "skills", "evidence-ledger", "scripts")
 SOURCEMAP = os.path.join(ROOT, "skills", "source-map-ua", "scripts")
 REPORT = os.path.join(ROOT, "skills", "family-report", "scripts")
+TALK = os.path.join(ROOT, "skills", "relatives-interview", "scripts")
 
-for _p in (MIS, SCAN, LEDGER, SOURCEMAP, REPORT):
+for _p in (MIS, SCAN, LEDGER, SOURCEMAP, REPORT, TALK):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
@@ -29,7 +30,7 @@ KIN = {"identity": "підтверджено", "kinship": "підтвердже�
        "reasoning": "батька названо в самому записі"}
 
 SCRIPTS = {}
-for _d in (MIS, SCAN, LEDGER, SOURCEMAP, REPORT):
+for _d in (MIS, SCAN, LEDGER, SOURCEMAP, REPORT, TALK):
     if os.path.isdir(_d):
         for _f in os.listdir(_d):
             if _f.endswith(".py"):

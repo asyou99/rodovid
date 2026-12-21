@@ -2,7 +2,7 @@
 name: source-map-ua
 description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv, ДАКО for Kyiv) or in ЦДІАК, and what can only be ordered; also for 20th-century sources: repression case files, dekulakization, Soviet ЗАГС, ostarbeiter and filtration files. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАПО\", \"ДАЧО\", \"ДАКО\", \"ЦДІАК\", \"репресований\", \"розкуркулили\", \"спецпоселенці\", \"ЗАГС\", \"остарбайтер\", \"фільтраційна справа\", \"where are the records for\".\n"
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Source map for Ukrainian genealogy
@@ -96,7 +96,27 @@ before reading scans, and update it as reading progresses.
    okruha for each year: they changed in 1923, 1930 and 1932. Parish
    matters more than village: neighbouring hamlets were baptized in one
    church.
-2. List candidate record types for the period from
+   A place that is not on the map or fits several villages:
+   `references/places.md` (vanished khutirs, distorted names).
+2. Ask the catalog of sources first (`references/sources.tsv`, a table with
+   place, years, kind of record, address, date of the last check and what is
+   known of it):
+
+   ```
+   python3 "${CLAUDE_SKILL_DIR}/scripts/sources.py" find --place Котельва --place "Харківська губернія" --years 1880-1900 --type метрики
+   python3 "${CLAUDE_SKILL_DIR}/scripts/sources.py" find --place Лубни --to-map series.json   # rows for sourcemap.py add
+   python3 "${CLAUDE_SKILL_DIR}/scripts/sources.py" types                                      # kinds of records it knows
+   python3 "${CLAUDE_SKILL_DIR}/scripts/sources.py" check --older-than 180                     # rows to open again
+   ```
+
+   Name the village **and** the governorate or oblast it was in at that time:
+   a source for a whole oblast does not list its villages.
+   Class A is the record or the archive's own list, B an index or a database,
+   C a help. «не відкрито» means that nobody has opened the page yet: open it
+   before you rely on the row. The catalog is centred on the Poltava region
+   and is a start, not a limit; the project's own additions go to a table with
+   the same columns, passed with `--extra <file>`.
+   Then list candidate record types for the period from
    `references/record-types.md` (metric books, confession registers,
    revisions, Rumyantsev Description, family lists, 1920 census, ЗАГС,
    repression and dekulakization files, filtration files, military).
@@ -150,10 +170,26 @@ before reading scans, and update it as reading progresses.
    `find "$HOME/.claude/plugins" /mnt /sessions -maxdepth 8 -path "*/skills/source-map-ua/scripts/sourcemap.py" 2>/dev/null | head -1`.
    `export-md` gives the table
    | Record | Years | Archive ref (ф.-оп.-спр.) | Online (DGS / URL) | Covers our place? | Status | Checked |
-5. Mark explicit gaps ("1843–1874 metric books not preserved") — these
+5. **Log every search** on the sheet «Журнал пошуків» of the same workbook,
+   whether it found anything or not:
+
+   ```
+   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" add  <map.xlsx> --json '{"goal": "…", "source": "…", "query": "…", "filters": "…", "roles": "…", "reviewed": "14 із 14 рядків", "control": "знайдено: …", "limits": "…", "result": "не знайдено"}'
+   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" find <map.xlsx> --text Вербовий            # what was asked already
+   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" redo <map.xlsx> --text Вербовий --why "…"  # after a corrected name or place
+   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" summary <map.xlsx>
+   ```
+
+   Results: `знайдено` (with the link), `зачіпка`, `не знайдено`, `не вдалося`
+   (error, limit, no access), `повторити`. «не знайдено» is accepted only with
+   the filters, the roles covered, how many results were looked through, what
+   the search does not cover, and a control search that found a known record.
+   Look with `find` before you search: the same question is refused unless
+   `--again` names what has changed.
+6. Mark explicit gaps ("1843–1874 metric books not preserved") — these
    stop wasted searching and feed the archive request
    (`archive-request` skill).
-6. Save the map into the case notes (`rodovid-case` skill) with the date
+7. Save the map into the case notes (`rodovid-case` skill) with the date
    it was checked. A series put off on purpose stays in the map with the
    reason and what would reopen it in `note` («Відкладені напрями» of the case
    note), so that it is not mistaken for one that was read.
@@ -164,7 +200,9 @@ before reading scans, and update it as reading progresses.
   (exists, order it) and "not checked yet". Never collapse them.
 - **An empty search result is checked before it is believed:** repeat the same
   search for a place or fond you know is there. If that is not found either,
-  the search is at fault.
+  the search is at fault: log it as «не вдалося», not «не знайдено».
+- When the record is not in the expected parish, follow the order in
+  `${CLAUDE_PLUGIN_ROOT}/skills/rodovid-case/references/missing-record.md`.
 - **«Онлайн немає → запит» only after three checks:** FamilySearch catalog,
   Duck Inspector, and the oblast archive's own scans (for ДАПО they are on
   FamilySearch plus its e-resource `e-resource.poltava.archives.gov.ua`; for ДАХО ф. 40 on

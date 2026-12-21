@@ -2,7 +2,7 @@
 name: scan-transcribe
 description: "This skill should be used when reading or transcribing scans of Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — from photos, PDFs, FamilySearch, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", or when scan images are attached.\n"
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # Transcribing record scans
@@ -252,6 +252,20 @@ where most of the cost went into reading that could not change the answer.
 - **One block, one agent.** Every zoomed image stays in the agent's context
   and makes each later step dearer, so a fresh agent per block is cheaper
   than one long agent. One task per agent. See «Long ranges».
+- **One column of many pages at once.** In a ruled register look at the
+  surnames only: `column_strips.py` cuts the same column out of every saved
+  scan and puts the strips side by side.
+
+  ```
+  python3 "${CLAUDE_SKILL_DIR}/scripts/column_strips.py" grid   <one scan> --out сітка.jpg            # coordinates of the column
+  python3 "${CLAUDE_SKILL_DIR}/scripts/column_strips.py" sheets <folder> --box 0.10,0.05,0.35,0.97 --out <folder>
+  ```
+
+  Each strip carries its page number; missing numbers are listed. The strips
+  only show which pages to open: a name is read and cited from the full page,
+  and a page without a hit on the strip is «переглянуто стовпець», not «read».
+  Check the box on the first and the last pages, because the layout may change
+  inside a book. Needs Pillow (`python3 -m pip install pillow`).
 - **Running text last.** Deeds, wills and court extracts cost the most per
   image and rarely name a father. Look for the case's own register of
   documents first; read continuously only with the person's approval.
@@ -294,6 +308,21 @@ an independent second reading.
   natural size, shift it by about 600 px per step, save each screenshot),
   then give all readers the same tile files. Readers of saved tiles may run
   in parallel; the one-reader-per-browser rule applies only to capturing.
+- Books on Wikimedia Commons (which ones: `source-map-ua`, `sources.py find`)
+  need no browser: save the pages as pictures.
+
+  ```
+  python3 "${CLAUDE_SKILL_DIR}/scripts/commons_pages.py" list "ДАПО Р-9126-32"                     # files whose name begins so
+  python3 "${CLAUDE_SKILL_DIR}/scripts/commons_pages.py" info "<file>"                             # pages, licence, source
+  python3 "${CLAUDE_SKILL_DIR}/scripts/commons_pages.py" get  "<file>" --pages 3-20 --out <folder> [--width 3840]
+  ```
+
+  It is the only script of the plugin that uses the network, and only
+  commons.wikimedia.org: public files, no account, at most 60 pages in a run
+  with a pause between them. What is sent is the file name and page numbers,
+  never a name we search for. It continues where it stopped and writes the
+  source of the pages to «джерело.txt». The 30-image rule applies to reading
+  them. When the host is closed to the shell, read in the browser.
 - If letters still merge, mark the page «частково читається» in the
   notes file and the case note, and do not draw conclusions from it;
   the verifier or the person can re-read it later.

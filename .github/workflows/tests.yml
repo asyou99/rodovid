@@ -34,6 +34,6 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           git archive --format=tar HEAD > plugin.tar
-          if tar -tf plugin.tar | grep -E '^(tests|tools|\.github|bin)/|^(requirements-dev\.txt|pytest\.ini)$'; then
+          if tar -tf plugin.tar | grep -E '^(tests|tools|evals|\.github|bin)/|^(requirements-dev\.txt|pytest\.ini)$'; then
             echo "dev-only files in the plugin archive"; exit 1
           fi
