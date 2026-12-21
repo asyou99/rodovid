@@ -100,6 +100,14 @@ def test_origin_sets_a_ceiling(tmp_path, origin, level, ok):
         assert "щонайбільше" in p.err
 
 
+def test_a_conclusion_names_the_rows_it_is_drawn_from(tmp_path):
+    p = add(tmp_path, claim(origin="висновок", level="probable"))
+    assert p.returncode == 1 and "Спирається на" in p.err
+    assert add(tmp_path, claim(level="probable")).returncode == 0
+    p = add(tmp_path, claim(origin="висновок", level="probable", claim="той самий чоловік", based_on="E001"))
+    assert p.returncode == 0, p.err
+
+
 def test_unknown_words_are_refused(tmp_path):
     assert "Походження" in add(tmp_path, claim(origin="хтось казав")).err
     assert "Тотожність" in add(tmp_path, claim(identity="майже")).err

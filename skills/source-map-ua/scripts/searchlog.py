@@ -14,19 +14,24 @@
 The log is the sheet «Журнал пошуків» of the source-map workbook (or of any
 xlsx named; a missing file is created). One row per query.
 
-Row keys (English or the Ukrainian column titles): date (default today),
+Row keys (English or the Ukrainian column titles): date (default today; for a
+search copied from an older note its own date, or «не записано»),
 goal — whom or what was looked for, source — site, archive or file with its
 reference, query — the exact words typed, filters — years, place, record type,
 roles — whom the source indexes (дитина, батьки, поручителі…), reviewed — what
 was really looked at («40 із 40 рядків», «зн. 121–140»), control — the search
-for a record known to be there: «знайдено: …» or «не знайдено: …», result,
+for a record known to be there: «знайдено: …» or «не знайдено: …»; for pages
+read one after another also «суцільне читання: …» with what shows that nothing
+was skipped («номери 1–214 без пропусків»), result,
 found — links or ledger IDs, limits — what this answer does not cover, retry —
 when or on what ground to repeat, by.
 
-Results: знайдено, зачіпка (something to check), не знайдено, не вдалося (the
-page did not load, a limit, no access). «Не знайдено» is written only with
-filters, roles, reviewed, limits and a control search that worked; without
-them the row is «не вдалося», because an empty page alone says nothing.
+Results: знайдено, зачіпка (something to check), не знайдено, не бачили, не
+вдалося (the page did not load or could not be read, a limit, no access, the
+control search failed). «Не знайдено» is written only with filters, roles,
+reviewed, limits and a control that worked. «Не бачили» is for a search or a
+reading that was done and showed nothing, but has no control — usually one
+copied from an older note: it needs reviewed and limits, and may be repeated.
 
 The same goal in the same source with the same query and filters is refused:
 name the new ground in `retry`-style words with --again "…". `redo` marks the
@@ -81,9 +86,10 @@ COLUMNS = [
 KEYS = [k for k, _, _ in COLUMNS]
 TITLE = {k: t for k, t, _ in COLUMNS}
 BY_TITLE = {t.lower(): k for k, t, _ in COLUMNS}
-RESULTS = ["знайдено", "зачіпка", "не знайдено", "не вдалося", "повторити"]
-FOUND, LEAD, NOT_FOUND, FAILED, REDO = RESULTS
-FILL = {FOUND: "E2EFDA", LEAD: "FFF2CC", NOT_FOUND: "D9D9D9", FAILED: "F4CCCC", REDO: "F4CCCC"}
+RESULTS = ["знайдено", "зачіпка", "не знайдено", "не бачили", "не вдалося", "повторити"]
+FOUND, LEAD, NOT_FOUND, UNSURE, FAILED, REDO = RESULTS
+FILL = {FOUND: "E2EFDA", LEAD: "FFF2CC", NOT_FOUND: "D9D9D9", UNSURE: "EDEDED", FAILED: "F4CCCC", REDO: "F4CCCC"}
+NO_DATE = "не записано"
 
 
 def _text(v) -> str:
@@ -106,22 +112,26 @@ def problems(r: dict, today=None) -> list:
         if not r.get(key):
             out.append(f"порожньо «{TITLE[key]}»")
     try:
-        if dt.date.fromisoformat(r.get("date", "")) > today:
+        if _fold(r.get("date")) != NO_DATE and dt.date.fromisoformat(r.get("date", "")) > today:
             out.append(f"дата {r['date']} ще не настала")
     except ValueError:
-        out.append("дата має бути у вигляді РРРР-ММ-ДД")
+        out.append(f"дата має бути у вигляді РРРР-ММ-ДД (для пошуку зі старої нотатки також «{NO_DATE}»)")
     result = r.get("result", "")
     if result not in RESULTS:
-        out.append(f"результат «{result}» — дозволено: {', '.join(RESULTS[:4])}")
+        out.append(f"результат «{result}» — дозволено: {', '.join(RESULTS[:5])}")
     if result in (FOUND, LEAD) and not r.get("found"):
         out.append(f"«{result}» без посилання чи рядка реєстру в «{TITLE['found']}»")
-    if result == NOT_FOUND:
-        lost = [TITLE[k] for k in ("filters", "roles", "reviewed", "limits") if not r.get(k)]
-        if lost:
-            out.append(f"«{NOT_FOUND}» потребує: {', '.join(lost)}")
-        if not re.match(r"знайдено\b", r.get("control", "").lower()):
-            out.append(f"«{NOT_FOUND}» лише тоді, коли контрольний пошук відомого запису вдався («знайдено: …»); "
-                       f"інакше результат «{FAILED}»")
+    need = {NOT_FOUND: ("filters", "roles", "reviewed", "limits"), UNSURE: ("reviewed", "limits")}.get(result, ())
+    lost = [TITLE[k] for k in need if not r.get(k)]
+    if lost:
+        out.append(f"«{result}» потребує: {', '.join(lost)}")
+    control = r.get("control", "").lower()
+    if result == NOT_FOUND and not re.match(r"знайдено\b|суцільне читання\s*:\s*\S", control):
+        out.append(f"«{NOT_FOUND}» лише тоді, коли контрольний пошук відомого запису вдався («знайдено: …») або сторінки "
+                   f"прочитано підряд («суцільне читання: …»); контроль не вдався — «{FAILED}», контролю не було — "
+                   f"«{UNSURE}»")
+    if result == UNSURE and re.match(r"не знайдено\b", control):
+        out.append(f"контрольний пошук нічого не дав, тож помилка в самому пошуку: результат «{FAILED}»")
     return out
 
 
@@ -209,7 +219,7 @@ def add(path, given, again=None, today=None):
     seen = {_key(r): r for r in old if r["result"] not in (REDO, FAILED)}
     for r in rows:
         twin = seen.get(_key(r))
-        if twin and not again:
+        if twin and not again and not (twin["result"] == UNSURE != r["result"]):
             fail(f"Нічого не записано. Такий пошук уже є: № {twin.get('id') or '?'} від {twin['date']}, результат "
                  f"«{twin['result']}» ({r['goal']} / {r['source']}). Повторювати варто лише з новою підставою: "
                  "--again \"…\".")
@@ -277,11 +287,12 @@ def summary(path, today=None) -> int:
             print(f"\n{title}:")
             for r in some:
                 print(_line(r) + (f"\n      коли: {r['retry']}" if r["retry"] else ""))
-    empty = [r for r in rows if r["result"] == NOT_FOUND]
-    if empty:
-        print("\nНе знайдено, з межами:")
-        for r in empty:
-            print(_line(r) + f"\n      не охоплює: {r['limits'] or '(не вказано)'}")
+    for title, result in (("Не знайдено, з межами", NOT_FOUND), ("Не бачили, але контролю немає", UNSURE)):
+        empty = [r for r in rows if r["result"] == result]
+        if empty:
+            print(f"\n{title}:")
+            for r in empty:
+                print(_line(r) + f"\n      не охоплює: {r['limits'] or '(не вказано)'}")
     bad = [(r, problems(r, today)) for r in rows]
     bad = [(r, p) for r, p in bad if p]
     if bad:

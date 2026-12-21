@@ -138,7 +138,9 @@ separately, with the same words (підтверджено / ймовірно / �
 
 **Where the information comes from** («Походження відомостей», `origin`):
 оригінал / копія / індекс / спогад: бачив сам / спогад: переповідає /
-спогад: невідомо / чуже дерево / звіт. It caps the level: an index, a memoir
+спогад: невідомо / чуже дерево / звіт, or висновок for a row that we draw from
+other rows (it needs `based_on`; no record says it, so do not call it
+«оригінал»). It caps the level: an index, a memoir
 or a report gives at most `probable`, somebody's tree only a `hypothesis`.
 For a memoir say whether the author saw the event or retells it: a clearly
 read retelling is a well-read retelling, not a proven fact.

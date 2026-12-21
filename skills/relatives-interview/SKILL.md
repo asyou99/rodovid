@@ -149,8 +149,12 @@ add what the find opened.
 4. Turn it into a search: which record would show this, in which parish and
    years (`source-map-ua`; for places that are gone, its
    `references/places.md`).
-5. A story that contradicts a document is not thrown away: both versions are
-   kept with their sources.
+5. A date stays as it was told («після війни», «ще до колгоспу»). A year that
+   we work out from it goes into the reasoning, marked as ours.
+6. A story that contradicts a document, or itself, is not thrown away: all
+   versions are kept with their sources, and the answer to the person says in
+   words what does not fit («після війни» does not fit a death in 1944), not
+   only in the table.
 
 ## Photographs
 

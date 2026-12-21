@@ -180,10 +180,15 @@ before reading scans, and update it as reading progresses.
    python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" summary <map.xlsx>
    ```
 
-   Results: `знайдено` (with the link), `зачіпка`, `не знайдено`, `не вдалося`
-   (error, limit, no access), `повторити`. «не знайдено» is accepted only with
-   the filters, the roles covered, how many results were looked through, what
-   the search does not cover, and a control search that found a known record.
+   Results: `знайдено` (with the link), `зачіпка`, `не знайдено`, `не бачили`,
+   `не вдалося` (error, limit, no access, unreadable page). «не знайдено» is
+   accepted only with the filters, the roles covered, how many results were
+   looked through, what the search does not cover, and a control: a search that
+   found a known record, or for pages read one after another «суцільне
+   читання: …» with what shows that none was skipped (the entry numbers).
+   A search or reading that was done and showed nothing, but has no control, is
+   «не бачили», not «не вдалося»: usually one copied from an older note. Such a
+   row keeps its own `date` (or «не записано») and says in `by` who did it.
    Look with `find` before you search: the same question is refused unless
    `--again` names what has changed.
 6. Mark explicit gaps ("1843–1874 metric books not preserved") — these

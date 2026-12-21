@@ -345,7 +345,7 @@ with `evidence-ledger` (`ledger.py`, an xlsx file). Use only the four
 levels: підтверджено / ймовірно / гіпотеза / не знайдено. Contradictory
 records are `гіпотеза` with both readings; index-only claims are at most
 `ймовірно`. For each claim give the origin of the information (оригінал,
-копія, індекс, спогад, чуже дерево, звіт), one «Акт» label for every copy of
+копія, індекс, спогад, чуже дерево, звіт; висновок for a row drawn from others), one «Акт» label for every copy of
 one act, and «Спирається на» for a conclusion drawn from other rows.
 
 When a finding turns out wrong, correct the row (`ledger.py update … --reason`)

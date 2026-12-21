@@ -31,7 +31,7 @@ first one that answers.
 | 3. Other churches of the same village, and the church its khutir belonged to | Large slobodas had several parishes; khutirs changed parish | the village had more than one church, or the family lived on a khutir |
 | 4. Neighbouring parishes | The nearest church, a closed church, a flood or an epidemic | a parish guide or a map of the period |
 | 5. The bride's parish | The wedding was usually held where the bride lived | a marriage is sought; the bride's village is known or can be guessed from godparents |
-| 6. Where the mother's relatives lived | A first child was often born at the mother's parents' | a birth is sought; the mother's origin is known |
+| 6. Where the mother's relatives lived | A first child was often born at the mother's parents' | a birth is sought; the mother's origin is known; no earlier child is known (say that this is a guess: two years after the wedding there may have been one) |
 | 7. Premarital inquiries (обшуки) and the confession register of that year | They name the couple, or show the family present and the child's age | a marriage or a birth is missing |
 | 8. A late, restored or court-ordered registration | After 1919 births were registered years later; after the war burnt books were restored («поновлені» books), sometimes under another year or raion | years 1917–1950 |
 | 9. The books of the former volost or raion centre, and of a neighbouring raion now in another oblast | In 1918–1930s the village belonged to another volost, raion or okruha, and the books stayed with that office | the jurisdiction for the exact year is known («place» section of the source map) |
@@ -53,6 +53,9 @@ condition that would reopen it.
   death; compare conception, birth and registration dates.
 
 ## What to write
+
+An earlier reading that found nothing but has no control goes into the log as
+«не бачили», with what it does not cover.
 
 «Не знайдено» names the churches, years, sections and images covered, the
 gaps, and the steps of the table that remain. Never «не народився тут» or

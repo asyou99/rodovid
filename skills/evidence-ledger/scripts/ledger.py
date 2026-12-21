@@ -34,7 +34,8 @@ Claim keys (Ukrainian or English accepted):
   separate ratings: підтверджено / ймовірно / гіпотеза / не стосується),
   candidates / інші кандидати (who else it could be and why not),
   origin / походження (оригінал / копія / індекс / спогад: бачив сам /
-  спогад: переповідає / спогад: невідомо / чуже дерево / звіт),
+  спогад: переповідає / спогад: невідомо / чуже дерево / звіт / висновок:
+  drawn by us from other rows, named in based_on),
   act / акт (one label for every copy, index row and extract of one act),
   based_on / спирається на (IDs of the rows a conclusion is drawn from)
 
@@ -246,7 +247,8 @@ ORIGINS = {"оригінал": "оригінал", "original": "оригінал
            "memoir: eyewitness": "спогад: бачив сам",
            "спогад: переповідає": "спогад: переповідає", "memoir: retold": "спогад: переповідає",
            "чуже дерево": "чуже дерево", "дерево": "чуже дерево", "tree": "чуже дерево",
-           "звіт": "звіт", "довідка": "звіт", "report": "звіт"}
+           "звіт": "звіт", "довідка": "звіт", "report": "звіт",
+           "висновок": "висновок", "conclusion": "висновок"}
 # the highest level a claim may have when it rests only on this kind of information
 ORIGIN_CEILING = {"індекс": "probable", "спогад: бачив сам": "probable", "спогад: переповідає": "probable",
                   "спогад: невідомо": "probable", "звіт": "probable", "чуже дерево": "hypothesis"}
@@ -433,6 +435,8 @@ def _rating_gate(c: dict):
             c[key] = val if val == NOT_APPLICABLE else LEVELS[val][0]
     if origin:
         c["origin"] = origin
+    if origin == "висновок" and not ids_in(c.get("based_on")):
+        raise RatingError(f"Походження «висновок» потребує «Спирається на» (based_on): з яких рядків його зроблено: {what}")
     ceiling = ORIGIN_CEILING.get(origin)
     if ceiling and RANK[lvl] > RANK[ceiling]:
         raise RatingError(f"Походження «{origin}» дає щонайбільше «{LEVELS[ceiling][0]}»: знайдіть оригінал або "

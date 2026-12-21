@@ -24,6 +24,29 @@ def test_not_found_needs_its_limits_and_a_control_search(tmp_path):
     assert add(book, EMPTY).returncode == 0
 
 
+def test_pages_read_one_after_another_are_their_own_control(tmp_path):
+    book = tmp_path / "ж.xlsx"
+    p = add(book, dict(EMPTY, control="суцільне читання:"))
+    assert p.returncode == 2
+    assert add(book, dict(EMPTY, control="суцільне читання: номери 1–214 без пропусків")).returncode == 0
+
+
+def test_a_reading_without_a_control_is_neither_found_nor_failed(tmp_path):
+    book = tmp_path / "ж.xlsx"
+    old = {"date": "не записано", "goal": "a", "source": "b", "query": "не записано", "reviewed": "зн. 1–38, усі",
+           "limits": "не записано, хто читав", "result": "не бачили"}
+    assert add(book, {k: v for k, v in old.items() if k != "limits"}).returncode == 2
+    p = add(book, dict(old, control="не знайдено: Сокирко"))
+    assert p.returncode == 2 and "не вдалося" in p.err
+    assert add(book, old).returncode == 0
+    assert add(book, old).returncode == 2                       # the same again needs a ground
+    full = dict(old, date="2026-12-01", filters="1890", roles="дитина", control="знайдено: Дзюба", result="не знайдено")
+    assert add(book, dict(old, result="не знайдено")).returncode == 2
+    assert add(book, full).returncode == 0
+    p = run("searchlog.py", "summary", book)
+    assert p.returncode == 0 and "контролю немає" in p.out
+
+
 def test_found_needs_a_link(tmp_path):
     p = add(tmp_path / "ж.xlsx", {"goal": "a", "source": "b", "query": "c", "result": "знайдено"})
     assert p.returncode == 2 and "без посилання" in p.err
