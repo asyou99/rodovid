@@ -38,7 +38,11 @@ fresh agent continues more cheaply.
    parameter does the job.
 3. Search every surname variant as a separate query, feminine forms too: the
    index does not fold them.
-4. If results stop loading or the site limits requests, stop and report
+4. **When a query returns nothing**, check the query before reporting zero:
+   repeat it once with the same filters for a common surname of that village
+   and years. If that gives nothing either, the filter or the collection does
+   not cover the place: report «запит не перевіряє це місце», not zero.
+5. If results stop loading or the site limits requests, stop and report
    what is left in the same way as when the block is full.
 
 **Rows.** Copy them verbatim from the index: date, names, roles, place, the

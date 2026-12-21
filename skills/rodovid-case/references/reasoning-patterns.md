@@ -79,3 +79,15 @@ in the ledger's reasoning.
     father in the family tree with a matching given name and age, check the
     birth in the registers of that year, and remember that a married
     woman's surname is usually her husband's.
+
+16. **One act, many papers.** The church copy, the consistory copy, the index
+    row, an extract issued later and a tree citing it all go back to one act:
+    together they are one piece of evidence, and one mistake of the clerk is in
+    all of them. Independent means another act (a confession register beside a
+    baptism) or another witness. The second copy still helps the reading: an
+    unclear word may be clear there.
+
+17. **Test the search with a known record.** Before drawing anything from an
+    empty result, search the same source in the same way for a record known to
+    be in it. If that does not appear, the result says something about the
+    search (spelling, filter, gap in the index), not about the family.

@@ -16,7 +16,9 @@ the question**:
    the 1920s (e.g. Kotelva).
 3. **ЦДІАК** for 18th-century records of the Hetmanate and of Sloboda
    Ukraine.
-4. **Duck Inspector** by reference code; **printed editions** and
+4. **The inter-archive search portal** (one search over the finding aids of
+   13 archives) for the village, its khutirs and the surname;
+   **Duck Inspector** by reference code; **printed editions** and
    transcriptions.
 5. For events of 1917–1950s: the sections on repressions,
    dekulakization, ЗАГС and ostarbeiters below.
@@ -262,6 +264,44 @@ places not yet covered, compare case by case, never by fond title:
     heading first (record-types, «Hetmanate Cossack lists»).
   - **ф. 1539** — 1782 revision of Cossacks (published copies on
     Wikimedia Commons / Wikisource for some districts).
+
+## Inter-archive search portal — one search over 13 archives
+
+`searcharchives.net.ua` searches the electronic finding aids of 13 archives
+at once (checked 21.12.2026). Among them ДАПО (Poltava), ЦДІАК, ДАКО and
+ЦДІАЛ, the oblast archives of Lviv, Kirovohrad and Khmelnytskyi, central
+state archives and the Archive of National Memory (ГДА УІНП). **ДАСО (Sumy)
+and ДАХО (Kharkiv) are not in it**, so for places of the old Kharkiv
+governorate it covers only what ЦДІАК and ДАПО hold. The portal states its
+coverage as 65,406 fonds, 81,138 описи, 1,285,992 cases and 25,442,223
+images.
+
+- Two searches: the general one over descriptions (fonds, описи, case
+  titles) and one in digitized cases. At least 2 characters; it folds word
+  forms, so search the plain form of the village or surname and look
+  through the endings yourself.
+- **What it is good for:** finding a fond or a case by the name of a village,
+  parish, landowner or institution when you do not know which archive holds
+  it; ЦДІАК and ДАПО cases whose titles name the place; the Soviet village
+  council of a khutir.
+- **What it does not do:** it searches titles and descriptions, not the
+  names inside a record. A person not found there is not «не знайдено».
+  A title names only the first villages of a case.
+- Copy the ф.-оп.-спр. into the source map and open the case in the
+  archive's own viewer; whether it is on FamilySearch still needs the three
+  checks.
+- Before trusting an empty answer, search for a village whose fond you know
+  is in that archive (reasoning pattern 17).
+
+Two more catalogs that tell which books exist:
+- **ЦДІАК, catalog of church-record books by place:**
+  `cdiak.archives.gov.ua/baza_geog_pok/index.php`, by oblast and settlement.
+  Automated fetching failed on 21.12.2026: open it in the browser.
+- **Catalog of metric-book fonds by oblast** made by volunteers,
+  `metrics.tilda.ws/ukraine`: links to the fonds and lists of each oblast
+  archive. It says that ДАПО's site has concordance tables of the files
+  filmed by FamilySearch (archive case ↔ film): if they open in the browser,
+  use them as the FamilySearch list of the reconcile step above.
 
 ## Duck Inspector — where a case is online, by reference code
 

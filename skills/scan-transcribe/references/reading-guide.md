@@ -47,6 +47,38 @@
 "корнетский внук" (descendant of Cossack officers). Estate is part of
 identity: two "Яков Антониев" with different estates may be different men.
 
+## Deciding a doubtful word
+- **Compare with this scribe, not with print.** Find two or three clear
+  words by the same hand on the same page that contain the doubtful letter
+  or digit (a month, an estate, a common name) and compare the strokes.
+  Likeness to a printed letter, or to a name you expect, is weaker than
+  that. Write in the note which words you compared with.
+- **Whose action, whose relative?** Before writing down who left, died,
+  married or is whose child, find the grammatical subject of the verb and
+  the noun that «его», «ея», «их» and «онаго» stand for; check the case
+  endings. In a sentence of the kind «Петръ … а жена его покинула» it is
+  the wife who left. If a pronoun fits two people, keep both readings.
+- **Look over the edge of the page.** A household, a sentence or a table
+  row may go on over the leaf: read the next page before saying where a
+  family ends or that a father is not named. The month of an entry often
+  stands higher up or on an earlier page: with only «12 / 14» in the row,
+  do not give a full date until you have found the month heading, and name
+  the image where it stands.
+- **An ending is not a surname.** «Петровъ», «Иванова» may be a patronymic.
+  Write «прізвище: не вказано» rather than turning it into a surname.
+
+## Image quality
+- Look for a better original first: another filming, the archive's own
+  scan, the second copy of the book (church and consistory).
+- Turning, contrast, cropping and plain enlargement are fine; check a
+  disputed stroke on the untouched image.
+- **Never use generative restoration, letter completion or AI
+  super-resolution as grounds for a reading.** They draw plausible strokes
+  that are not on the paper. If the person sends such a picture, say so and
+  read from the original.
+- When several attempts at one poor image give nothing, stop: what is
+  needed is another copy or another record, not another attempt.
+
 ## Cross-checks that raise confidence
 - Surname of a bride confirmed by a guarantor with the same surname and
   patronymic (likely brother).

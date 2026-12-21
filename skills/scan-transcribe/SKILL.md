@@ -75,7 +75,9 @@ metadata:
   first (evidence-verifier), or the person comparing the transcription with
   a saved fragment of the scan. One reading, however clear, or two by the
   same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike.
+  tree alike. A kinship link needs more than a good reading: the identity of
+  the person and the kinship itself are rated separately, and the other
+  candidates are named (`evidence-ledger`, «Three ratings»).
 <!-- common-rules:end -->
 
 
@@ -125,7 +127,12 @@ Apply it to every reading of a handwritten scan, by you or by a sub-agent:
   Where they differ, do not pick one silently and do not go by the models'
   own confidence: show the person the script's «Розбіжності» table — field,
   first reading, second reading, image, entry — and mark the field `(?)`
-  until the person or a zoomed re-reading settles it.
+  until the person or a zoomed re-reading settles it. For a field that
+  decides a person, a date or a kinship link, run the `evidence-verifier` in
+  its `disagreement` mode first: it explains the strokes and the grammar of
+  each version, compares with other words of the same scribe, and says
+  whether the difference matters or is only spelling. Its opinion goes to
+  the person with the crop; it is not a third vote.
 - **Say which model read.** Start every transcription report with two
   lines: «Перше читання: <модель>» and «Друге читання: <модель>» or
   «Друге читання: не робилось». Take them from
@@ -153,11 +160,17 @@ Apply it to every reading of a handwritten scan, by you or by a sub-agent:
    `[неразборчиво]`. When a reading is chosen because of context (a
    guarantor with the same surname, a monthly total), say so in the note.
 4. Zoom until letters are distinct before deciding any name, patronymic
-   or number that a conclusion will rest on. If the image is too poor,
-   say so and name a better copy (the oblast archive's own scans, another filming).
-5. Check against the monthly totals ("Итого в … месяце") and the
+   or number that a conclusion will rest on, and decide a doubtful letter by
+   other words of the same scribe (`references/reading-guide.md`, «Deciding a
+   doubtful word»). If the image is too poor, say so and name a better copy
+   (the oblast archive's own scans, another filming). Never decide from an
+   image that an AI has «restored» or upscaled.
+5. Check who does what: the grammatical subject of the verb, the person a
+   pronoun stands for, the continuation on the next page, the month heading
+   on an earlier one.
+6. Check against the monthly totals ("Итого в … месяце") and the
    numbering; report missing or duplicated numbers.
-6. For a person-search task, return only the relevant records in full
+7. For a person-search task, return only the relevant records in full
    plus a line per neighbouring record that could be family (same
    surname, same godparents).
 

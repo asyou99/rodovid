@@ -16,8 +16,8 @@ already known, file path. Open no files except those named in the brief,
 your own file and
 `${CLAUDE_PLUGIN_ROOT}/skills/source-map-ua/references/archives.md`. Read
 that one in part: list its headings with `grep -n '^## '`, then read only
-the sections for your question with `sed -n`, «Search order» and «Duck
-Inspector» always.
+the sections for your question with `sed -n`, «Search order», «Inter-archive
+search portal» and «Duck Inspector» always.
 
 **Block size.** One question per agent: one fond or one place. Open at most
 10 images, only covers and headings. If the brief holds more questions,

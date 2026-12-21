@@ -75,7 +75,9 @@ metadata:
   first (evidence-verifier), or the person comparing the transcription with
   a saved fragment of the scan. One reading, however clear, or two by the
   same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike.
+  tree alike. A kinship link needs more than a good reading: the identity of
+  the person and the kinship itself are rated separately, and the other
+  candidates are named (`evidence-ledger`, «Three ratings»).
 <!-- common-rules:end -->
 
 
@@ -109,6 +111,61 @@ the model that read; the script recognises «не незалежне»). If the 
 cannot run in this session, say so in the report and leave the claim at
 `probable` — never upgrade on a single reading, however clear the scan looks.
 
+## Three ratings: reading, identity, kinship
+
+A record can be read perfectly and still be about a namesake; a record
+about the right man may not say who his father was. So rate three things
+separately, with the same words (підтверджено / ймовірно / гіпотеза, or «не
+стосується»):
+
+| Column | Question | «Підтверджено» when |
+|---|---|---|
+| «Прочитання» (`reading`) | Are these the words on the scan? | the gate below passes: a blind second reading by another model, or the person with the crop. The script fills it in itself |
+| «Тотожність» (`identity`) | Is this record about this very person? | name, patronymic, place, time and at least one relative or the estate fit, nothing contradicts, and namesakes were looked for |
+| «Спорідненість» (`kinship`) | Does the record prove this family link? | the record itself states it («сынъ его», parents' column), not by elimination or a shared household |
+
+- **The level is never higher than the weakest of the three.** «Прочитання:
+  підтверджено, тотожність: ймовірно» → the claim is `probable`.
+- **A kinship claim becomes `confirmed` only with** identity and kinship
+  rated «підтверджено», the reasoning written, the origin given, and
+  «Інші кандидати» (`candidates`) filled in: who else it could be and why it
+  is not them, or where namesakes were looked for («у парафії 1860–1890
+  іншого Тихона Николаєва немає: індекс повний»). A bare «немає» is refused.
+- The script recognises a kinship claim by its words (син, дочка, дружина,
+  батько…). When the word is not about kinship («син козака»), set
+  `--kinship "не стосується"`.
+- For a doubtful identity run the `evidence-verifier` in `identity` mode.
+
+**Where the information comes from** («Походження відомостей», `origin`):
+оригінал / копія / індекс / спогад: бачив сам / спогад: переповідає /
+спогад: невідомо / чуже дерево / звіт. It caps the level: an index, a memoir
+or a report gives at most `probable`, somebody's tree only a `hypothesis`.
+For a memoir say whether the author saw the event or retells it: a clearly
+read retelling is a well-read retelling, not a proven fact.
+
+**One act is one piece of evidence.** The church book, the consistory copy,
+the index row and an extract of the same marriage get the same label in
+«Акт» (`act`, e.g. «шлюб 1888, Вибли, № 5»). Write the rows a conclusion is
+drawn from into «Спирається на» (`based_on`, e.g. «E003, E007»); `summary`
+counts how many separate acts stand behind it.
+
+## Corrections: the old value is kept
+
+Changing the person, claim, event, date, place or transcription of a row is
+a correction. `update` then needs `--reason`, writes the old value, the new
+one and the reason to the sheet «Виправлення», takes «підтверджено» off and
+clears the ratings (after a new transcription also the check) made for the
+old text. To confirm the new claim, give the new ratings and
+`--level confirmed` in the same command. `--wording-only` is for our own
+spelling or wording, when the meaning is the same: the level stays.
+
+Then look at what rested on it: `affected` lists the conclusions that wait
+for a review, through any number of steps («Спирається на»), and `affected
+--id E007` everything that rests on one row. Change such a row with `update`,
+or close it with `review --reason "<what was checked and why it holds>"`.
+`done` stays open while any waits. Never silently rewrite a finding and
+never delete a row that turned out wrong: lower its level and say why.
+
 ## Using the script
 
 The script is `${CLAUDE_SKILL_DIR}/scripts/ledger.py` (next to this file).
@@ -124,6 +181,11 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" set   <file> --id E007 --level c
                         --read-model <first reader's model> --checked-model <verifier's model> \
                         --compare-file <case>-звірка-E007.json
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" update <file> --id E007 --tree "так, <person ID>"   # any field: --link, --image, …
+python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" update <file> --id E007 --claim "син Петра" --reason "по батькові прочитано інакше"
+python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" update <file> --id E007 --level confirmed --identity підтверджено --kinship підтверджено \
+                        --candidates "<who else, why not>" --origin оригінал --reasoning "<chain>"
+python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" affected <file>                          # conclusions to review after corrections
+python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" review <file> --id E020 --reason "<why it still holds>"
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" summary <file>                           # what still waits for the verifier
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" export-md <file>                         # table for the case note
 python3 "${CLAUDE_SKILL_DIR}/scripts/ledger.py" check <file>                             # the gate over every row
@@ -138,7 +200,8 @@ reasoning, read_by, read_model, checked_by, checked_model, checked_kind
 (агент / людина / друковане видання), compare_file (the comparison of the
 two readings, `scan-transcribe/scripts/compare_readings.py --out`), fragment
 (the saved crop of the scan the person compared the transcription with),
-tree. `read_model` and
+tree, and since 0.9.0 reading, identity, kinship, candidates, origin, act,
+based_on (above). `read_model` and
 `checked_model` are the models you passed when starting the readers — not
 what an agent says about itself.
 
@@ -162,7 +225,9 @@ breaks it:
 - the same person + claim + link as an existing row is refused: change the
   row with `update` instead (`--allow-duplicates` only for a real second
   record);
-- every non-confirmed claim needs a source.
+- every non-confirmed claim needs a source;
+- the ratings, the origin and the candidates allow the level («Three
+  ratings» above).
 
 Use `update` whenever a row changes: the scan was opened (`--link`,
 `--image`), the claim went into the tree (`--tree`), the reasoning grew.
@@ -174,6 +239,9 @@ done): it prints the open items and exits with 1 while any remain.
 `check` runs the gate over every row — after the person edited the xlsx
 by hand, or on a ledger from an older version: a row set to «підтверджено»
 in Excel is not trusted until `check` passes it (exit code 1 otherwise).
+A row confirmed before 0.9.0 has no identity or kinship rating: its level is
+not changed, but `check` and `done` name it until it is rated. Rate such rows
+when the case is next worked on, starting with the links in the tree.
 Files from older versions open as they are; the new columns are added on
 the first write, and columns are found by their header, not position. The
 level is always read from the text of «Рівень», never from the colour; on
@@ -184,7 +252,8 @@ one file. `repaint` does the same without changing anything else.
 `summary` lists claims waiting for the verifier, claims waiting for the
 person (both readings by the same model, marked «не незалежне»),
 hypotheses already in the tree, probable claims with no link, and «лише індекс» claims whose scan has
-not been opened yet. Put the `export-md` table into the
+not been opened yet, claims read well but with identity or kinship still
+open, and conclusions whose rows come from fewer acts than it seems. Put the `export-md` table into the
 case note and attach or save the xlsx next to it.
 
 ## Writing reasoning

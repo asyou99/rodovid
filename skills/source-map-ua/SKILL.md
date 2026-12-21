@@ -75,7 +75,9 @@ metadata:
   first (evidence-verifier), or the person comparing the transcription with
   a saved fragment of the scan. One reading, however clear, or two by the
   same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike.
+  tree alike. A kinship link needs more than a good reading: the identity of
+  the person and the kinship itself are rated separately, and the other
+  candidates are named (`evidence-ledger`, «Three ratings»).
 <!-- common-rules:end -->
 
 
@@ -113,6 +115,10 @@ before reading scans, and update it as reading progresses.
      yet»);
    - ЦДІАК archium search (18th-century Hetmanate and Sloboda Ukraine
      records);
+   - the **inter-archive search portal** `searcharchives.net.ua` (finding aids
+     of 13 archives, ДАПО and ЦДІАК among them; not ДАСО or ДАХО) by the
+     village, its khutirs and the landowner or institution («Inter-archive
+     search portal» in `references/archives.md`);
    - **Duck Inspector** by reference code, for every case not yet known
      to be online (batch API, «Duck Inspector» in `references/archives.md`);
    - **printed editions and forum transcriptions** of the same record
@@ -148,12 +154,17 @@ before reading scans, and update it as reading progresses.
    stop wasted searching and feed the archive request
    (`archive-request` skill).
 6. Save the map into the case notes (`rodovid-case` skill) with the date
-   it was checked.
+   it was checked. A series put off on purpose stays in the map with the
+   reason and what would reopen it in `note` («Відкладені напрями» of the case
+   note), so that it is not mistaken for one that was read.
 
 ## Rules
 
 - Distinguish "not preserved" (catalog/опис says so), "not digitized"
   (exists, order it) and "not checked yet". Never collapse them.
+- **An empty search result is checked before it is believed:** repeat the same
+  search for a place or fond you know is there. If that is not found either,
+  the search is at fault.
 - **«Онлайн немає → запит» only after three checks:** FamilySearch catalog,
   Duck Inspector, and the oblast archive's own scans (for ДАПО they are on
   FamilySearch plus its e-resource `e-resource.poltava.archives.gov.ua`; for ДАХО ф. 40 on

@@ -83,7 +83,9 @@ affected claims stay at a lower level.
   first (evidence-verifier), or the person comparing the transcription with
   a saved fragment of the scan. One reading, however clear, or two by the
   same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike.
+  tree alike. A kinship link needs more than a good reading: the identity of
+  the person and the kinship itself are rated separately, and the other
+  candidates are named (`evidence-ledger`, «Three ratings»).
 <!-- common-rules:end -->
 
 ## 0. Load the case
@@ -234,6 +236,29 @@ another one now, it would fail the same way:
 - **The site limited requests** (429, results stopped loading). Tell the
   person, and continue later or list what is left in «Що лишилося».
 
+**When to stop or change route.**
+- **Two checks without a new lead → change the route.** When two bounded
+  checks of the same hypothesis (a register, a block, a set of queries) brought
+  neither the record nor a new clue, do not start a third of the same kind:
+  question the assumption instead (name form, years, parish, whether the index
+  is complete) or take another source. A new agent or a new chat does not
+  reset the count.
+- **An empty search is first a question about the search.** Before «не
+  знайдено», run the same query or filter for a record you know is there
+  (a relative already found in that book, a common surname of the village).
+  If the known record does not come up either, the filter is broken or the
+  source does not cover the place: say that, not «не знайдено».
+- **A postponed direction keeps its reason and its way back.** In «Відкладені
+  напрями» of the note write why it was put off (no lead, too large, no
+  access, the person's decision) and what would reopen it (a date, a parish
+  name, a new copy). A namesake in a far parish or country without any link is
+  put off, not read.
+- **Before finishing, ask: which essential check could still be done now?**
+  Go through the open questions, the source map and the postponed directions.
+  If there is one within the approved plan, do it; if it needs a yes, propose
+  it with its size; if there is none, say so. Something not opened yet is
+  «не відкривали», never «не знайдено».
+
 ## 4. Verify — mandatory
 For every claim the answer depends on, and every claim proposed for the
 tree, run the `evidence-verifier` agent (if the named agent is not
@@ -242,7 +267,7 @@ plugin's `agents/evidence-verifier.md`). **Start it on the second-reader
 model from `scan-transcribe/references/model-choice.md`, passed
 explicitly — a model different from the one that made the first reading**
 (check the ledger's `read_model`). Never let it inherit this
-conversation's model by default. Verification is two separate runs:
+conversation's model by default. Verification is separate runs, one mode each:
 
 1. **`blind-read`.** Give it only: the mode, the **scan** link
    (`…/ark:/61903/3:1:…`) or the film-viewer link
@@ -263,9 +288,19 @@ conversation's model by default. Verification is two separate runs:
    new run with the ledger rows (`ledger.py export-md`) and the comparison
    output, pasted into the brief as text: the verifier does not open xlsx
    files. It may see the claims, so it never counts as a blind reading.
+4. **`disagreement`** — when the two readings differ in a field that decides a
+   person, a date or a kinship link: give it the scan, the field and both
+   readings, without saying whose they are or which one would suit the family.
+   Show its answer to the person together with the crop.
+5. **`identity`** — before a kinship claim is confirmed, and whenever a
+   namesake is possible: give it the transcription, what is already known of the
+   person with sources, and the known namesakes. Its table goes into the
+   ledger as `identity`, `kinship` and `candidates`.
 
-- No disagreement in the decisive fields → the ledger can record
-  `confirmed` with `checked_by: evidence-verifier`, `checked_model: <the
+- No disagreement in the decisive fields → the **reading** is confirmed. A
+  kinship claim also needs its identity and kinship ratings, the other
+  candidates and the origin (`evidence-ledger`, «Three ratings»). Then the
+  ledger can record `confirmed` with `checked_by: evidence-verifier`, `checked_model: <the
   model you passed>` and `compare_file: <the .json>`; the ledger refuses it
   when both models are the same or the comparison shows a disagreement.
 - Agreement, but both readings by the same model (no other model could be
@@ -297,7 +332,14 @@ Apply `references/reasoning-patterns.md`. Record each claim in the ledger
 with `evidence-ledger` (`ledger.py`, an xlsx file). Use only the four
 levels: підтверджено / ймовірно / гіпотеза / не знайдено. Contradictory
 records are `гіпотеза` with both readings; index-only claims are at most
-`ймовірно`.
+`ймовірно`. For each claim give the origin of the information (оригінал,
+копія, індекс, спогад, чуже дерево, звіт), one «Акт» label for every copy of
+one act, and «Спирається на» for a conclusion drawn from other rows.
+
+When a finding turns out wrong, correct the row (`ledger.py update … --reason`)
+and go through `ledger.py affected`: every conclusion that rested on it is
+changed or closed with `review`, and the note gets a «Виправлення» entry. Tell
+the person which people in the tree are concerned.
 
 ## 6. Report and save
 - Answer the question first, with the level, then the evidence table
@@ -316,6 +358,8 @@ records are `гіпотеза` with both readings; index-only claims are at most
 - If some decisive readings were not verified, the **first** next step you
   offer is the verification itself, with the number of records ("Запустити
   сліпу перевірку 4 записів?") — before any new search.
+- When a branch or a case has reached a stage worth showing to the family,
+  offer the `family-report` skill (PDF, large tree, HTML from the ledger).
 - Offer, do not perform: tree changes (`familysearch-tree-sync`, needs
   approval and only for verified or clearly labelled claims) and archive
   requests (`archive-request`).
@@ -346,7 +390,12 @@ name them in the report as open; then go through the rest of the list:
       changes and for looking at a place together with the person.
 - [ ] Only your own browser tabs were closed; no two agents shared the
       browser.
+- [ ] Every confirmed kinship link has its identity and kinship ratings and
+      the other candidates; `ledger.py affected` is empty.
 - [ ] "Not found" statements name where it was searched and whether that
-      source is complete (coverage).
+      source is complete (coverage), and an empty search was tried on a known
+      record.
+- [ ] Postponed directions have a reason and a condition of return; the
+      question «which essential check could still be done now?» was asked.
 - [ ] Case note and ledger xlsx saved; tree untouched unless approved.
 - [ ] Steps that could not be done are listed in the report.

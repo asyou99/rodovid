@@ -84,7 +84,9 @@ the handwritten scan (see the `scan-transcribe` skill, «Which model reads»).
   first (evidence-verifier), or the person comparing the transcription with
   a saved fragment of the scan. One reading, however clear, or two by the
   same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike.
+  tree alike. A kinship link needs more than a good reading: the identity of
+  the person and the kinship itself are rated separately, and the other
+  candidates are named (`evidence-ledger`, «Three ratings»).
 <!-- common-rules:end -->
 
 
@@ -147,7 +149,9 @@ catches the anomalies a manual reading tends to miss.
    a child belongs to. Same given name + patronymic ≠ same man: compare
    mother, estate (козак / міщанин / солдат) and godparents.
 4. Run `coverage.py` before writing "not found": if the church or month
-   is missing, the index cannot answer the question.
+   is missing, the index cannot answer the question. Then run the same
+   command for a record you know is in the workbook: if it does not come up
+   either, a filter (kind, years, church, mode) is hiding rows.
 5. Never present an index row as proven. Each conclusion cites year,
    church, record number and scan file, and goes to the evidence ledger
    (`evidence-ledger` skill) as `ймовірно` until someone reads the scan.
