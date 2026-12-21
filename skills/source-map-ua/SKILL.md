@@ -2,7 +2,7 @@
 name: source-map-ua
 description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv, ДАКО for Kyiv) or in ЦДІАК, and what can only be ordered; also for 20th-century sources: repression case files, dekulakization, Soviet ЗАГС, ostarbeiter and filtration files. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАПО\", \"ДАЧО\", \"ДАКО\", \"ЦДІАК\", \"репресований\", \"розкуркулили\", \"спецпоселенці\", \"ЗАГС\", \"остарбайтер\", \"фільтраційна справа\", \"where are the records for\".\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Source map for Ukrainian genealogy
@@ -103,7 +103,9 @@ before reading scans, and update it as reading progresses.
    - FamilySearch catalog entries (item list → ф.-оп.-спр., years, DGS);
    - the state archive of the oblast that holds the place's records for
      that period (see «Oblast state archives» and the Poltava worked
-     example in `references/archives.md`): its catalog of metric books,
+     example in `references/archives.md`): its catalog of metric books
+     and the volume of the consolidated catalog («Зведений каталог
+     метричних книг») for that oblast — which years survive at all —, its
      описи and own scans, where they are online;
    - ЦДІАК archium search (18th-century Hetmanate and Sloboda Ukraine
      records);
@@ -149,8 +151,8 @@ before reading scans, and update it as reading progresses.
   (exists, order it) and "not checked yet". Never collapse them.
 - **«Онлайн немає → запит» only after three checks:** FamilySearch catalog,
   Duck Inspector, and the oblast archive's own scans (for ДАПО they are on
-  FamilySearch plus the archive's site; for ДАЧО the cloud folder
-  «оцифровані ДАЧО»). Write which of the three were checked and
+  FamilySearch plus the archive's site; for ДАХО ф. 40 on
+  archives.kh.gov.ua; for ДАЧО the cloud folder «оцифровані ДАЧО»). Write which of the three were checked and
   when: `sourcemap.py` accepts this status only with all three dates
   (`fs_checked`, `duck_checked`, `archive_checked`), and `summary` lists
   checks older than `--older-than` days. Before sending an archive request, re-run the check for every case

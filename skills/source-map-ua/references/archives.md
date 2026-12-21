@@ -8,7 +8,8 @@ the question**:
 1. **FamilySearch**: the catalog by place, and the indexed collection of
    the governorate or oblast.
 2. **The oblast archive that holds the place's records for that period**
-   («Oblast state archives»). The plugin's current research centres on the
+   («Oblast state archives»), starting with its metric-book catalogs
+   (which years survive at all). The plugin's current research centres on the
    Poltava region, so its worked example comes first: ДАПО for the old
    Poltava governorate and for Soviet records of today's Poltava oblast;
    ДАСО and ДАХО for places that belonged to the Kharkiv governorate until
@@ -65,6 +66,21 @@ worked examples in this file.
 - **What to look for on its website:** a catalog or list of metric books
   by church and year, scanned описи (finding aids), its own digitized
   cases, and its rules for requests and fees.
+- **Which years survive at all: the consolidated catalog.** «Зведений
+  каталог метричних книг, що зберігаються в державних архівах України.
+  Міжархівний довідник» (Укрдержархів, УНДІАСД, 2009–2013) lists every
+  metric book of the oblast archives by parish and year with ф.-оп.-спр.:
+  т. 1 Volyn, Dnipropetrovsk, Zakarpattia; т. 2 Kyiv, Mykolaiv, Rivne,
+  **Sumy**; т. 3 Ternopil, Cherkasy, Chernivtsi, Kyiv city, Sevastopol;
+  т. 4 Donetsk, Ivano-Frankivsk, Luhansk, Odesa, **Poltava**; т. 5 кн. 1–2
+  **Kharkiv**; т. 6 Crimea, Zaporizhzhia, Kherson; т. 7 Vinnytsia,
+  Kirovohrad; т. 8 кн. 1–2 Khmelnytskyi (list after archeos.org.ua). PDF:
+  `undiasd.archives.gov.ua/doc/metric-books/mbv<N>.pdf` (`mbv5-b1`,
+  `mbv5-b2`, `mbv8-b1`, `mbv8-b2` for the two-book volumes); the site
+  refused automated fetching on 21.12.2026, so open it in the browser.
+  Read it before planning reads or requests: it shows which years were
+  physically kept, FamilySearch shows which are online. It dates from
+  2009–2013: a book missing there may have been found later.
 - **Fond numbers differ between archives.** The consistory, treasury
   chamber and district treasury fonds have different numbers in every
   oblast archive. Read them from that archive's опис or the FamilySearch
@@ -94,13 +110,27 @@ Both after the НашіПредки index (nashipredki.com, Kotelva church pages
 confirm each item in the FamilySearch catalog before citing it. For a
 village of the old Okhtyrka povit, look first in ДАСО (Okhtyrka is now in
 Sumy oblast) and ДАХО (Kharkiv, the old governorate's own fonds), and in
-ДАПО for Soviet years. In 1930–1939 Kotelva was not a raion
-centre: find the raion and oblast it belonged to then, and that raion's
-fonds (executive committee, ЗАГС) in the archive of that oblast today.
-The same check applies to every border place: Pereiaslav povit of the
-Poltava governorate is now partly in Kyiv oblast, and villages of the
-Zinkiv povit partly in Sumy oblast (e.g. Shchomy, FamilySearch catalog
-1671209).
+ДАПО for Soviet years. The ДАПО catalog below says its fond 1011 also
+holds parts of the Kharkiv governorate: check it too.
+In 1930–1939 Kotelva was not a raion centre: find the raion and oblast
+it belonged to then, and that raion's fonds (executive committee, ЗАГС)
+in the archive of that oblast today. The same check applies to every
+border place: Pereiaslav povit of the Poltava governorate is now partly
+in Kyiv oblast, and villages of the Zinkiv povit partly in Sumy oblast
+(e.g. Shchomy, FamilySearch catalog 1671209).
+
+**Neighbouring archives' own scans** (for places of the old Kharkiv
+governorate):
+- **ДАХО's own scans:** ф. 40 (Харківська духовна консисторія) — metric
+  books and confession registers, one page per опис at
+  `archives.kh.gov.ua/?page_id=25405`; the files are ZIP or DjVu on
+  `daho.archives.gov.ua`, often hundreds of MB each (e.g. оп. 105: Kharkiv
+  city and uezd, 1774–1904; оп. 107: confession registers of Izium,
+  Lebedyn and Bohodukhiv uezds). Search each опис page for «Охтир» and
+  the village before downloading; ask the person before a large download.
+- **ДАСО's own scans:** «selected digitized holdings» at
+  `daso.archives.gov.ua/wp-content/earchives/index.php` (not opened yet;
+  automated fetching refused on 21.12.2026).
 
 **ДАПО — State Archive of Poltava Oblast**, site `poltava.archives.gov.ua`
 (it refused automated fetching on 21.12.2026: open it in the browser).
@@ -113,6 +143,21 @@ Zinkiv povit partly in Sumy oblast (e.g. Shchomy, FamilySearch catalog
 - **Indexed collection** «Ukraine, Poltava, Metrical Books, 1741–1937»
   (FamilySearch collection 4440335: about 1.69 million records, 463,000
   images), searchable by name. An index hit is a lead; open the image.
+- **Catalog of metric books:** «Каталог метричних книг церков Полтавської
+  губернії, складений за алфавітною ознакою» (В. Донских, О. Корицький,
+  В. Коротенко; Полтавські єпархіальні відомості № 11–12, 2005–2006, вид.
+  2009), PDF on the archive's site:
+  `poltava.archives.gov.ua/phocadownload/katalog_metrichnih_knig_cerkov_poltavskoyi_guberniyi.pdf`.
+  Alphabetical by village; each entry gives the church, povit, the
+  khutirs of the parish (as of 1902) and the births, marriages and
+  deaths by year with ф.-оп.-спр., sometimes premarital inquiries and
+  confession registers. Fonds: 706 (оп. 2–5), 801 (оп. 1–2), 1011 (оп.
+  1–16: 2,553 books of 1722–1922, the Poltava governorate and parts of
+  the Kherson and Kharkiv governorates), 1072 (оп. 1). Look up the
+  village **and** its khutirs: a khutir is listed under its parish
+  village. An automatic reader got only the letters А–Д of the PDF:
+  open the rest in the browser. Compare with т. 4 of the consolidated
+  catalog and with the FamilySearch catalog.
 - **Filtration files** of repatriates (ostarbeiters, POWs): ДАПО holds a
   large part of those of the oblast; they are in the FamilySearch
   collection 5000364 (see «Ostarbeiters, filtration files…»).
@@ -128,9 +173,10 @@ Zinkiv povit partly in Sumy oblast (e.g. Shchomy, FamilySearch catalog
   addresses are on the site; answer within one month; requests from
   Russia and Belarus are not accepted (Суспільне Полтава, 18.11.2023).
   Repression and dekulakization questions are among the most frequent.
-- Pre-1917 fond numbers of the Poltava consistory, treasury chamber and
-  district treasuries are not recorded here yet: read them from the
-  FamilySearch catalog items for the place.
+- Pre-1917 fond numbers other than those of the metric-book catalog
+  (treasury chamber and district treasuries for revision lists) are not
+  recorded here yet: read them from the FamilySearch catalog items for
+  the place.
 
 ## ЦДІАК — Central State Historical Archive, Kyiv
 
@@ -388,9 +434,17 @@ records (stage 2), not in a filtration file.
   not usable.
 - Some sites refuse automated fetching (robots rules or errors):
   `archives.gov.ua/um.php`, `reabit.org.ua`, `poltava.archives.gov.ua`
-  and the Archive of National Memory's form (21.12.2026). Open them in
+  (its catalog PDF was read only up to the letter Д),
+  `undiasd.archives.gov.ua`, `daso.archives.gov.ua` and the Archive of
+  National Memory's form (21.12.2026). Open them in
   the browser; a refused WebFetch says nothing about whether the page
   exists.
+- **Public APIs** (no login; WebFetch or one `curl` loop, never the
+  person's session): Duck Inspector (above), MediaWiki `api.php` of
+  Wikimedia Commons / Wikisource and of «Открытый список»
+  (`ru.openlist.wiki/api.php`, with `opensearch`). The other databases
+  here — FamilySearch, the martyrology, reabit, Memorial, Arolsen — are
+  searched through their normal pages only.
 
 ## Other regions — checked last (ДАКО, ЦДІАЛ, ДАЧО)
 
