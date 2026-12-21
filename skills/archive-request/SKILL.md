@@ -1,8 +1,8 @@
 ---
 name: archive-request
-description: "This skill should be used when records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that covers the place, e.g. ДАЧО, ДАКО, ДАПО; or ЦДІАК / ЦДІАЛ) — drafting a request (запит) for a genealogical search or for copies of specific cases. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАЧО\", \"запит до ЦДІАК\", \"як замовити в архіві\", \"archive request\".\n"
+description: "This skill should be used when records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that holds the place's records, e.g. ДАПО, ДАСО, ДАХО, ДАЧО, ДАКО; or ЦДІАК / ЦДІАЛ), or 20th-century records from ГДА СБУ, the Archive of National Memory, ДРАЦС or Arolsen — drafting a request (запит) for a genealogical search or for copies of specific cases. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАПО\", \"запит до ЦДІАК\", \"запит до СБУ\", \"справа репресованого\", \"фільтраційна справа\", \"довідка з ЗАГСу\", \"як замовити в архіві\", \"archive request\".\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Archive request (запит до архіву)
@@ -85,9 +85,11 @@ from the source map and the ledger, not from scratch.
 ## Gather first
 - Which archive: the one that holds the cases (from the source map). For a
   thematic search, the state archive of the oblast that covers the place
-  today (check border changes); ЦДІАК for 18th-century Hetmanate records,
-  ЦДІАЛ for Galicia. Address the request to that archive, not to ДАЧО by
-  default.
+  today or that holds the old governorate's records (check border
+  changes: Kotelva's pre-1920s records are in ДАСО and ЦДІАК, not ДАПО);
+  ЦДІАК for 18th-century records, ЦДІАЛ for Galicia. Address the request
+  to that archive, never to one by default. For 20th-century records see
+  «20th-century requests» below.
 - Exact cases if known: ф.-оп.-спр., years, арк. — take the list from the
   source map, not from memory:
   `python3 "${CLAUDE_PLUGIN_ROOT}/skills/source-map-ua/scripts/sourcemap.py" archive-request <case>-карта-джерел.xlsx --older-than 7`.
@@ -145,3 +147,31 @@ Keep it to one page. Check the archive's current fee rules and form
 (many archives have an online form or require a specific template) on
 its website before sending; do not state fees from memory. Sending the
 request is the person's action — draft only.
+
+## 20th-century requests
+
+Where to send what (details and sources in
+`skills/source-map-ua/references/archives.md`, sections «Repressions»,
+«Dekulakization», «Soviet civil registry», «Ostarbeiters»):
+- **Repression case file** (arrest, exile, execution): first the
+  Archive of National Memory's form, which sends one request to ГДА СБУ,
+  ГДА МВС and up to three oblast archives; or a letter to the director
+  of ГДА СБУ or of the SBU directorate's archive in the oblast of arrest.
+  Give birth date and place, residence, date and body of arrest (ГПУ,
+  НКВД), the case number if a database or book gave it, and attach a
+  rehabilitation certificate if the family has one. Ask for copies of the
+  whole case, or for the reading room (access is free, own photos
+  allowed).
+- **Dekulakization** (lists, protocols, «лишенці» files): the oblast
+  archive that holds the raion's records for 1929–1933; name the village
+  council and raion as they were then.
+- **ЗАГС record**: under 75 years, the civil registry office (ДРАЦС) —
+  only for the person or relatives with proof of the relationship, state
+  fee; over 75 years, the oblast state archive — an archival certificate
+  or a copy.
+- **Filtration file**: the oblast archive of the place of return (for
+  Poltava, ДАПО); check FamilySearch collection 5000364 first.
+- **Forced labour in the Reich, DP**: Arolsen Archives' free online
+  inquiry form; give every spelling of the name you know.
+Requests to Russian archives about special settlers are out of reach for
+now: say so, and plan from published books and databases instead.

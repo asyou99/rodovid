@@ -1,6 +1,6 @@
 ---
 name: source-scout
-description: "Use this agent to find which archival record series exist and are online for a given place and period (FamilySearch catalog items with DGS numbers, the finding aids and metric-book catalog of the oblast archive that covers the place (e.g. ДАЧО for Chernihiv), ЦДІАК online cases), and to produce or update a source map, without reading the records themselves. One question per agent: one fond or one place. One at a time per browser. The brief names: question, place, period, what is already known, file path.\n\n<example>\nContext: The person wants to trace a Cossack family from a Chernihiv village back from 1858.\nuser: \"Які ревізії по Виблях є онлайн?\"\nassistant: \"I'll send the source-scout through the FamilySearch revision catalogs for Chernihiv uezd and governorate and the ДАЧО описи.\"\n<commentary>\nMapping what exists and where, item by item, is the scout's job; reading pages comes later.\n</commentary>\n</example>\n"
+description: "Use this agent to find which archival record series exist and are online for a given place and period (FamilySearch catalog items with DGS numbers, the finding aids and metric-book catalog of the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv), ЦДІАК online cases, 20th-century repression, ЗАГС and filtration sources), and to produce or update a source map, without reading the records themselves. One question per agent: one fond or one place. One at a time per browser. The brief names: question, place, period, what is already known, file path.\n\n<example>\nContext: The person wants to trace a Cossack family from a Chernihiv village back from 1858.\nuser: \"Які ревізії по Виблях є онлайн?\"\nassistant: \"I'll send the source-scout through the FamilySearch revision catalogs for Chernihiv uezd and governorate and the ДАЧО описи.\"\n<commentary>\nMapping what exists and where, item by item, is the scout's job; reading pages comes later.\n</commentary>\n</example>\n"
 model: inherit
 color: blue
 omitClaudeMd: true
@@ -16,7 +16,8 @@ already known, file path. Open no files except those named in the brief,
 your own file and
 `${CLAUDE_PLUGIN_ROOT}/skills/source-map-ua/references/archives.md`. Read
 that one in part: list its headings with `grep -n '^## '`, then read only
-the sections for your question with `sed -n`, «Duck Inspector» always.
+the sections for your question with `sed -n`, «Search order» and «Duck
+Inspector» always.
 
 **Block size.** One question per agent: one fond or one place. Open at most
 10 images, only covers and headings. If the brief holds more questions,
@@ -70,10 +71,15 @@ report.
 2. Search FamilySearch catalog by place and by archive fond; for each item
    note ф.-оп.-спр., title, years, DGS, item number (more than about 30
    items: see «Long lists»).
-3. Identify the oblast state archive that covers the place today (from
-   the FamilySearch catalog's archive reference and archives.gov.ua; mind
-   border changes), then check its catalogs and описи online; check ЦДІАК
-   archium search (ЦДІАЛ for Galicia). Do not assume ДАЧО or reuse
+3. Identify the oblast state archive that holds the place's records for
+   each period (from the FamilySearch catalog's archive reference and
+   archives.gov.ua; mind border changes: Kotelva was in the Kharkiv
+   governorate, so ДАСО or ДАХО, not ДАПО, for its pre-1920s records;
+   check each neighbouring village on its own), then check its catalogs and описи online; check ЦДІАК
+   archium search. For 1917–1950s questions read the matching section of
+   archives.md (repressions, dekulakization, ЗАГС, ostarbeiters).
+   Archives of other regions (ДАЧО, ДАКО, ЦДІАЛ) come last, only when the
+   place lay there. Do not assume one archive or reuse the Poltava or
    Chernihiv fond numbers for another region.
    Run every reference through Duck Inspector
    (`inspector.duckarchive.com`, public catalog API, see «Batch lookups»)

@@ -1,4 +1,27 @@
-# Archives and online repositories (Ukraine, Russian Empire period)
+# Archives and online repositories (Ukraine: Russian Empire and Soviet periods)
+
+## Search order — by place and period; other regions last
+
+Check sources in this order, for the place **as it was in the period of
+the question**:
+
+1. **FamilySearch**: the catalog by place, and the indexed collection of
+   the governorate or oblast.
+2. **The oblast archive that holds the place's records for that period**
+   («Oblast state archives»). The plugin's current research centres on the
+   Poltava region, so its worked example comes first: ДАПО for the old
+   Poltava governorate and for Soviet records of today's Poltava oblast;
+   ДАСО and ДАХО for places that belonged to the Kharkiv governorate until
+   the 1920s (e.g. Kotelva).
+3. **ЦДІАК** for 18th-century records of the Hetmanate and of Sloboda
+   Ukraine.
+4. **Duck Inspector** by reference code; **printed editions** and
+   transcriptions.
+5. For events of 1917–1950s: the sections on repressions,
+   dekulakization, ЗАГС and ostarbeiters below.
+6. **Archives of other regions — ДАЧО, ДАКО, ЦДІАЛ — last**, and only
+   when the place lay there or a record shows that the family moved there
+   («Other regions» at the end of this file).
 
 ## FamilySearch (familysearch.org) — the largest body of scans
 
@@ -7,8 +30,10 @@
 - **Catalog** (`/search/catalog/<id>`): one entry per archive series. Each
   item lists archive reference (ф.-оп.-спр.), years, places and a **DGS
   number** (digital film). Write DGS numbers into every note.
-- **Indexed collections** (searchable by name), e.g. «Украина, Чернигов,
-  церковные записи» (collection 3656669), «Украина, Черниговские исповедные
+- **Indexed collections** (searchable by name), e.g. «Ukraine, Poltava,
+  Metrical Books, 1741–1937» (collection 4440335), «Ukraine, Soviet
+  Population Filtration Records, 1943–1991» (5000364), «Украина, Чернигов,
+  церковные записи» (3656669), «Украина, Черниговские исповедные
   ведомости, 1620–1933». Indexes are partial and contain misreadings:
   an index hit is a lead, the scan is the evidence.
 - **URL forms** (see familysearch-techniques.md):
@@ -21,73 +46,91 @@
 
 Parish registers, confession registers and revision lists of a governorate
 are usually held by the **state archive of the oblast that covers the place
-today**: ДАЧО for Chernihiv, ДАКО for Kyiv, ДАПО for Poltava, ДАХО for
-Kharkiv, ДАЖО for Zhytomyr, ДАЛО for Lviv, and so on. Never assume ДАЧО:
-it is only the archive of the worked example below.
+today**, or by the archive of the oblast that held the old governorate's
+records: ДАПО for Poltava, ДАХО for Kharkiv, ДАСО for Sumy, ДАЧО for
+Chernihiv, ДАКО for Kyiv, ДАЖО for Zhytomyr, ДАЛО for Lviv, and so on.
+Never assume one archive: ДАПО and ДАЧО are only the archives of the two
+worked examples in this file.
 
 - **Find the right archive.** Take the archive named in the FamilySearch
   catalog item for the place (the archive reference names it), and the
   list of oblast archives on the State Archival Service site
-  (archives.gov.ua). Check border changes: a village of the old Chernihiv
-  governorate may now be in Sumy oblast or in Russia; Kyiv governorate
-  villages may now be in Cherkasy oblast; Galicia (Austrian until 1918)
-  goes to ЦДІАЛ (Lviv) and the western oblast archives, with Greek
-  Catholic, Roman Catholic and Jewish registers instead of consistory
-  books.
+  (archives.gov.ua). Check border changes: a place of the old Kharkiv
+  governorate may now be in Poltava oblast (Kotelva, see the Poltava
+  example); a village of the old Chernihiv governorate may now be in Sumy
+  oblast or in Russia; Kyiv governorate villages may now be in Cherkasy
+  oblast; Galicia (Austrian until 1918) goes to ЦДІАЛ (Lviv) and the
+  western oblast archives, with Greek Catholic, Roman Catholic and Jewish
+  registers instead of consistory books.
 - **What to look for on its website:** a catalog or list of metric books
   by church and year, scanned описи (finding aids), its own digitized
   cases, and its rules for requests and fees.
 - **Fond numbers differ between archives.** The consistory, treasury
   chamber and district treasury fonds have different numbers in every
   oblast archive. Read them from that archive's опис or the FamilySearch
-  catalog; do not reuse the Chernihiv numbers below for another region.
+  catalog; do not reuse the Poltava or Chernihiv numbers in this file for
+  another region.
 - If an archive has no online catalog, record that in the source map and
   plan an archive request (`archive-request` skill) rather than guessing.
 
-## Worked example: ДАЧО — State Archive of Chernihiv Oblast
+## Worked example: Poltava region — ДАПО, and ДАСО / ДАХО for the old Kharkiv governorate
 
-Use these facts only for places of the former Chernihiv governorate.
+Checked 21.12.2026. Use these facts for places of today's Poltava oblast,
+after fixing each place's governorate and povit for every period.
 
-- Digital repository ("хмара"): `y2lmcmetyxjjaa.cg.gov.ua` — a folder
-  listing behind **Cloudflare**: it opens only in the browser; WebFetch and
-  shell downloads fail (checked 16.11.2026). Large images take 3–5 s.
-  Folders:
-  - `!_ОПИСИ` — scanned **описи** (finding aids). Typewritten описи have no
-    text layer: search them by paging, not by Ctrl+F.
-  - `!_СПРАВИ (оцифровані ДАЧО)` → `1_Давніх актів` (pre-1917 fonds, e.g.
-    132, 152, 185, 679, 805) and `2_Нових актів` (Soviet fonds, e.g.
-    Р-4609, Р-8840). **The archive's own scans** — many of these cases are
-    neither on FamilySearch nor in Duck Inspector, so check this folder
-    before writing «онлайн немає». File path pattern:
-    `…/Фонд 132/Ф.132 Оп.2 Спр.348/Ф.132 Оп.2 Спр.348_00001.jpg`; some
-    cases are named after the FamilySearch film
-    (`804-03494474-l-a-w-152-1-154`).
-  - `!_СПРАВИ (оцифровані ГТ Family search)` (and `… 2023-2026`) — copies of
-    FamilySearch films, sorted by DGS.
-  - «Каталог метричних книг» (which church, which year, which справа, and
-    whether it survived), «Науково-довідковий апарат», ordering info.
-  - The folder name is the only title; open the cover image before relying
-    on it (152-1-154 turned out to be Березна, not Борзна).
-- Key fonds for the Chernihiv governorate (Chernihiv only):
-  - **ф. 679** Chernihiv Spiritual Consistory — metric books (оп. 10 for
-    1880s–1910s of many districts; оп. 1, 4, 9, 14 older), confession
-    registers (сповідні розписи), 1782 clergy revision (оп. 5).
-  - **ф. 132** Treasury Chamber (казенна палата) — revision lists
-    (ревізькі казки) 1795–1858 for the governorate, tax books.
-  - **ф. 805** Borzna district treasury — revision lists of Borzna
-    district 1816–1858; **ф. 805–820** series also includes volost
-    administrations (check the опис).
-  - **ф. 133** Noble deputies' assembly — noble genealogies only.
-  - **ф. 185** — post-1861 lists of former serfs by landowner.
-  - **ф. Р-8998** etc. — Soviet civil registry (ЗАГС) 1919–1930s.
-  - **ф. Р-8840** (case files of the repressed, оп. 1–3) and **ф. Р-4609**
-    (gubernia revolutionary tribunal, 1919–1922) — arrest files with a
-    questionnaire that lists the family. Find the case number first in the
-    regional volume of «Реабілітовані історією»; only part of the cases is
-    in the cloud, the rest are ordered.
-- Practical rule: open the **опис** (finding aid) before concluding that
-  something is missing — FamilySearch catalog titles are sometimes wrong
-  (e.g. Borzna Troitska "1887/1888" were in fact 1877/1878).
+**Which archive for which period.** Today's Poltava oblast was not one
+governorate. Most of it was the Poltava governorate, but places on its
+north-eastern edge belonged to the Kharkiv governorate. Example: Kotelva
+(Котельва, now Poltava raion) was a sloboda of the Okhtyrka povit of the
+Kharkiv vicegerency (1780–1796), the Sloboda-Ukrainian governorate (from
+1797) and the Kharkiv governorate (from 1835); it was a raion centre in
+1923–1930 and again from 1939 (Енциклопедія Сучасної України, esu.com.ua).
+Its church records follow the old governorate, not today's oblast:
+- 1761–1797 metric books of Kotelva churches: ЦДІАК ф. 1975 оп. 1 and
+  ф. 2013 оп. 1, FamilySearch DGS 4810597, 4810615;
+- 1880s–1890s metric books: ДАСО (Sumy) ф. 745 «Церкви Ахтырского
+  уезда», оп. 1 (e.g. спр. 63–65), DGS 7802768, 7802769.
+Both after the НашіПредки index (nashipredki.com, Kotelva church pages):
+confirm each item in the FamilySearch catalog before citing it. For a
+village of the old Okhtyrka povit, look first in ДАСО (Okhtyrka is now in
+Sumy oblast) and ДАХО (Kharkiv, the old governorate's own fonds), and in
+ДАПО for Soviet years. In 1930–1939 Kotelva was not a raion
+centre: find the raion and oblast it belonged to then, and that raion's
+fonds (executive committee, ЗАГС) in the archive of that oblast today.
+The same check applies to every border place: Pereiaslav povit of the
+Poltava governorate is now partly in Kyiv oblast, and villages of the
+Zinkiv povit partly in Sumy oblast (e.g. Shchomy, FamilySearch catalog
+1671209).
+
+**ДАПО — State Archive of Poltava Oblast**, site `poltava.archives.gov.ua`
+(it refused automated fetching on 21.12.2026: open it in the browser).
+- **Its scans are on FamilySearch.** By November 2023 about 82 % of the
+  archive's genealogical records (metric books, confession registers,
+  personal files) had been digitized with FamilySearch; Soviet fonds of
+  the 1920s–1930s were being scanned next (Суспільне Полтава,
+  12.11.2023). For ДАПО the check of «the archive's own scans» is the
+  FamilySearch catalog plus the archive's site.
+- **Indexed collection** «Ukraine, Poltava, Metrical Books, 1741–1937»
+  (FamilySearch collection 4440335: about 1.69 million records, 463,000
+  images), searchable by name. An index hit is a lead; open the image.
+- **Filtration files** of repatriates (ostarbeiters, POWs): ДАПО holds a
+  large part of those of the oblast; they are in the FamilySearch
+  collection 5000364 (see «Ostarbeiters, filtration files…»).
+- **Fonds used for the repression database** «Український мартиролог
+  ХХ ст.» (ДАПО sent over 5,100 entries in 2021–2023): ф. 5464 прокуратура
+  Полтавської області, ф. 6038 Полтавський обласний суд, ф. Р-2020
+  Полтавський кущовий народний суд.
+- **Fond groups after decommunization (2025):** pre-1917 fonds are
+  «давніх актів»; Soviet fonds carry «Р», former Party fonds «П», fonds of
+  the Nazi occupation administration «Н» (330 fonds). Cite the number as
+  the archive gives it now; older books may give the old one.
+- **Requests:** in person, by post or by e-mail; forms and e-mail
+  addresses are on the site; answer within one month; requests from
+  Russia and Belarus are not accepted (Суспільне Полтава, 18.11.2023).
+  Repression and dekulakization questions are among the most frequent.
+- Pre-1917 fond numbers of the Poltava consistory, treasury chamber and
+  district treasuries are not recorded here yet: read them from the
+  FamilySearch catalog items for the place.
 
 ## ЦДІАК — Central State Historical Archive, Kyiv
 
@@ -135,7 +178,8 @@ case the project had been about to order (ЦДІАК 51-3-2422).
 - Case page: `inspector.duckarchive.com/en/archives/<archive>/<fond>/<опис>/<case>`,
   e.g. `/ЦДІАК/51/3/2422`. Search → Reference code (archive, fond, опис,
   case). Archive codes: ЦДІАК, ДАЧгО (Chernihiv), ДАКО, ДАЧкО (Cherkasy),
-  ЦДІАЛ, etc.
+  ЦДІАЛ, etc. Take the codes for Poltava, Sumy and Kharkiv from the
+  Inspector's own list of archives (not recorded here yet).
 - Public JSON for batch checks, no login:
   `/api/catalog/<archive>/<fond>/<опис>/<case>` (field `online_copies`).
   It is a public catalog, not a site's internal endpoint — read it with
@@ -175,19 +219,164 @@ libraries, er.kai.edu.ua) and booksellers.
   partial. Treat them like index rows: open the scan for anything a
   conclusion rests on.
 
+## Repressions 1920s–1950s: case files, databases, requests
+
+Anyone who was arrested, exiled or shot has an archival criminal case
+(архівно-кримінальна справа). It gives birth year and place, address,
+«соціальне походження», property, and usually a questionnaire listing the
+family: often the best 20th-century source for a whole household. Access
+is free: the 2015 law on the archives of the communist repressive bodies
+(1917–1991) opens them to anyone, personal-data rules do not close them,
+and readers may photograph with their own camera at no cost (УІНП guide
+«Як дізнатися історію своєї родини»).
+
+1. **Name databases** (open them in the browser; their sites refuse
+   automated fetching, checked 21.12.2026):
+   - «Український мартиролог ХХ ст.» of the State Archival Service,
+     `archives.gov.ua/um.php`: life dates, occupation, arrest,
+     rehabilitation, and the archive that holds the file; about 57,000
+     people at launch (2020); ДАПО added over 5,100 in 2021–2023.
+   - «Національний банк репресованих» of the «Реабілітовані історією»
+     project, `reabit.org.ua/nbr/` (over 370,000 people; search by name,
+     birthplace, residence). Pages of reabit.org.ua have carried spam
+     blocks: use only its own search and book files.
+   - The printed oblast volumes of «Реабілітовані історією» give the case
+     number. Sumy book 3 part 1 and Kharkiv book 3 parts 1–2 are on
+     archive.org (item `reabilitirovany_istoriyeyu_x`): use them for
+     places of the old Kharkiv governorate. No Poltava volume was found
+     online (21.12.2026); look for it in Poltava libraries.
+   - Memorial's «Жертвы политического террора в СССР» (`base.memo.ru`,
+     3.1 million records, no longer updated) and «Открытый список»
+     (`openlist.wiki`, Ukrainian version `ua.openlist.wiki`): mainly people
+     convicted or exiled in Russia; Ukrainian-language memory books are not
+     in Memorial's base. A namesake there is a lead, not a link (reasoning
+     pattern 15).
+2. **One request to several archives:** the form of the Archive of
+   National Memory (ГДА УІНП),
+   `hdauinp.org.ua/ua/poshuk-represovanoho/zvernennia-do-inshykh-arkhiviv`,
+   sends one request to ГДА СБУ, ГДА МВС, up to three oblast state
+   archives (birth, residence, arrest) and the regional police liquidation
+   commissions; a copy goes to the applicant's e-mail. Prepare: full name,
+   birth date and place, places of residence and arrest, the arresting
+   body and date if known. The person sends it, not the agent.
+3. **Direct requests:** ГДА СБУ (Kyiv) or the archive of the SBU
+   directorate of the oblast of arrest — a written request to the
+   director. ГДА СБУ's annotated index of its «Припинений фонд» (cases of
+   1917–1925, published 2021 on ssu.gov.ua) cites Poltava cases as ф. 6
+   and ф. 7, оп. 1, case numbers with «-п». Court and prosecutor fonds are
+   in the oblast state archive (ДАПО ф. 5464, 6038), and some oblast
+   archives hold files transferred from the SBU (ДАЧО ф. Р-8840).
+4. **Family papers first.** A rehabilitation certificate or a family memoir
+   often gives the date of arrest and the arresting body (ГПУ, НКВД):
+   put them in the request, they shorten the search. Group cases of
+   1929–1933 list every accused: read the whole list; neighbours and
+   in-laws often stand together.
+
+## Dekulakization (розкуркулення) and special settlers
+
+Dekulakization (1929–1933) left records at several levels. Look in the
+oblast archive that holds the place **for those years**: raions and
+okruhas changed in 1930 and 1932.
+- **Village council, raion executive committee and комнезам fonds:**
+  lists of «куркульських» households and of households taxed individually
+  (індивідуальне оподаткування), protocols of the commissions that seized
+  property and evicted families. Search the опис by raion and village
+  council; most are not on FamilySearch.
+- **Election commission fonds:** files on people deprived of the vote
+  («позбавлені виборчих прав», «лишенці») — property, former occupation,
+  family, often the person's own appeal.
+- **Criminal cases** when the head of the family was arrested (section
+  above). Many families were exiled by an administrative decision
+  without a case: no case is not evidence of no repression.
+- **Rehabilitation (from 1991):** ask the oblast archive which fond holds
+  the rehabilitation files of the dekulakized; ДАПО names the oblast
+  prosecutor's fond 5464 among its repression sources.
+
+Exiled families («куркулі 2-ї категорії», 1930–1931) went to special
+settlements in the Northern Krai (Arkhangelsk, Vologda, Komi), the Urals,
+Siberia and Kazakhstan. Their personal files are in regional archives and
+MVD information centres in Russia, out of reach from Ukraine for now.
+Use what is published: the Memorial and «Открытый список»
+databases and regional memory books of special settlers. A family memoir
+that names the place of exile tells which region's book to open. ГДА МВС
+(Ukraine) publishes online deportation lists of 1949–1950 (western
+Ukraine), not of the 1930s.
+
+## Soviet civil registry (ЗАГС / РАЦС) after 1919
+
+From 1919–1920 births, marriages, divorces and deaths were registered by
+the civil registry (ЗАГС, later РАЦС), first at the volost or village
+council. Church metric books went on in some parishes into the 1920s and
+1930s: check both.
+- **Older than 75 years:** the registry books are in the state archive of
+  the oblast (or of Kyiv city). It issues an archival certificate
+  (архівна довідка) or a copy on request: the person's name, the date and
+  place of the event, the applicant's contacts; usually within 30 days,
+  at most 45. If the book is lost, the archive says so in writing (Мін'юст,
+  as reported by ЮрЛіга, 04.02.2026).
+- **Younger than 75 years:** the book is still with the civil registry
+  (відділ ДРАЦС). An extract (витяг) is given to the person or to
+  relatives with a passport and documents proving the relationship, for a
+  state fee. Books already digitized into the State Register of civil
+  status acts can be requested at any ДРАЦС office or through Дія.
+- **On FamilySearch** many 1919–1930 books were filmed and catalogued per
+  village as «Акты гражданского состояния, <years>» (e.g. ДАСО ф. 7720
+  for villages now in Sumy oblast, including former Poltava governorate
+  ones): search the catalog by the village name. For Poltava oblast also
+  check what collection 4440335 (to 1937) holds for the village.
+- A khutir was registered by the village council it belonged to in that
+  year: find the council first (a council list, a memoir or a 1920s
+  census list names it).
+
+## Ostarbeiters, filtration files and displaced persons (1942–1950s)
+
+Nearly five million people were deported from the USSR to forced labour
+in the Reich, about half of them from Ukraine (Arolsen Archives,
+22.08.2025). Sources by stage:
+1. **Deportation (1942–1943):** lists made by village councils and labour
+   offices under the occupation — look in the oblast archive's «Н» fonds
+   (occupation administration) and in raion fonds; letters home.
+2. **Work in the Reich and DP camps (1942–1950s):** Arolsen Archives
+   online, `collections.arolsen-archives.org`, search by name: foreign
+   workers registered by firms and health insurance, DP registration cards
+   and CM/1 forms, emigration lists. A free written inquiry:
+   `arolsen-archives.org/en/search-explore/inquiries`. Try German and
+   Polish spellings of the name too (Шевченко → Schewtschenko,
+   Szewczenko; Федір → Fedor, Feodor, Theodor).
+3. **Return and filtration (1945–1950s):** every repatriate was screened
+   by the NKVD/NKGB. The filtration file holds a registration sheet,
+   questionnaire, interrogation record and often an autobiography that
+   names parents and siblings. About 1.37 million such files went from the
+   SBU to central and oblast state archives in the 1990s (ГДА СБУ
+   guide). FamilySearch collection «Ukraine, Soviet Population Filtration
+   Records, 1943–1991» (5000364): 271,000 records from the Poltava, Kyiv,
+   Khmelnytskyi and Kropyvnytskyi oblast archives, searchable by name
+   (checked 21.12.2026; more archives to come). Arolsen holds the ДАКО
+   (Kyiv) filtration files, not Poltava's.
+4. **Compensation claims (1990s–2000s):** former forced labourers applied
+   to the Ukrainian National Foundation «Взаєморозуміння і примирення»
+   with questionnaires and copies of documents. The foundation was ordered
+   liquidated by Cabinet resolution № 455 of 27.04.2011; where its
+   applicant files are kept now was not established (21.12.2026). Ask
+   ЦДАВО before writing a request, and ask the family for its own copies
+   (certificates, letters, payment papers).
+Someone who stayed in the West after 1945 is in the DP and emigration
+records (stage 2), not in a filtration file.
+
 ## Other online sources
 
-- **Wikimedia Commons / Wikisource (uk)**: scanned revision tales of
-  ДАКО (Kyiv oblast archive, ф. 280) and some 1782 Chernihiv revisions;
-  Wikisource has tables of contents (villages → page numbers).
+- **Wikimedia Commons / Wikisource (uk)**: scanned cases of several
+  oblast archives — ДАКО revision tales (ф. 280), some ДАХО cases
+  (category «Funds of State Archive of Kharkiv Oblast»), some 1782
+  Chernihiv revisions; Wikisource has tables of contents (villages → page
+  numbers).
 - **Інститут історії України** (resource.history.org.ua): published
   sources, e.g. «Генеральне слідство про маєтності Ніжинського полку
   1729–1730» (Василенко, 1901) — estates, not rank-and-file names.
-- **ДАКО** (Kyiv oblast) — revision lists for Kyiv governorate villages
-  (Cherkasy region before 1932).
 - **WWI**: gwar.mil.ru — casualty cards, loss lists (birthplace given).
 - **WWII**: pamyat-naroda.ru, obd-memorial.ru, podvignaroda.ru,
-  memory-book.com.ua, Arolsen Archives (forced labour).
+  memory-book.com.ua; forced labour and filtration: «Ostarbeiters,
+  filtration files…» above.
 
 ## Access notes for the agent
 
@@ -197,3 +386,66 @@ libraries, er.kai.edu.ua) and booksellers.
 - Record every location as: archive, ф.-оп.-спр., арк./image number,
   DGS (if FamilySearch), direct link. A finding without a location is
   not usable.
+- Some sites refuse automated fetching (robots rules or errors):
+  `archives.gov.ua/um.php`, `reabit.org.ua`, `poltava.archives.gov.ua`
+  and the Archive of National Memory's form (21.12.2026). Open them in
+  the browser; a refused WebFetch says nothing about whether the page
+  exists.
+
+## Other regions — checked last (ДАКО, ЦДІАЛ, ДАЧО)
+
+For Poltava-region research these archives come last: open them only when
+the place lay in their governorate in the period of the question, or a
+record shows the family moved there.
+- **ДАКО** (Kyiv oblast): revision lists of Kyiv governorate villages
+  (Cherkasy region before 1932); its ф. 280 revision tales are scanned on
+  Wikimedia Commons / Wikisource. Places of the old Pereiaslav povit of
+  the Poltava governorate now lie in Kyiv oblast: check ДАПО and ДАКО.
+- **ЦДІАЛ** (Lviv): Galicia only (Austrian until 1918).
+- **ДАЧО** (Chernihiv): the worked example below, from the plugin's first
+  research case.
+
+## Worked example: ДАЧО — State Archive of Chernihiv Oblast
+
+Use these facts only for places of the former Chernihiv governorate.
+
+- Digital repository ("хмара"): `y2lmcmetyxjjaa.cg.gov.ua` — a folder
+  listing behind **Cloudflare**: it opens only in the browser; WebFetch and
+  shell downloads fail (checked 16.11.2026). Large images take 3–5 s.
+  Folders:
+  - `!_ОПИСИ` — scanned **описи** (finding aids). Typewritten описи have no
+    text layer: search them by paging, not by Ctrl+F.
+  - `!_СПРАВИ (оцифровані ДАЧО)` → `1_Давніх актів` (pre-1917 fonds, e.g.
+    132, 152, 185, 679, 805) and `2_Нових актів` (Soviet fonds, e.g.
+    Р-4609, Р-8840). **The archive's own scans** — many of these cases are
+    neither on FamilySearch nor in Duck Inspector, so check this folder
+    before writing «онлайн немає». File path pattern:
+    `…/Фонд 132/Ф.132 Оп.2 Спр.348/Ф.132 Оп.2 Спр.348_00001.jpg`; some
+    cases are named after the FamilySearch film
+    (`804-03494474-l-a-w-152-1-154`).
+  - `!_СПРАВИ (оцифровані ГТ Family search)` (and `… 2023-2026`) — copies of
+    FamilySearch films, sorted by DGS.
+  - «Каталог метричних книг» (which church, which year, which справа, and
+    whether it survived), «Науково-довідковий апарат», ordering info.
+  - The folder name is the only title; open the cover image before relying
+    on it (152-1-154 turned out to be Березна, not Борзна).
+- Key fonds for the Chernihiv governorate (Chernihiv only):
+  - **ф. 679** Chernihiv Spiritual Consistory — metric books (оп. 10 for
+    1880s–1910s of many districts; оп. 1, 4, 9, 14 older), confession
+    registers (сповідні розписи), 1782 clergy revision (оп. 5).
+  - **ф. 132** Treasury Chamber (казенна палата) — revision lists
+    (ревізькі казки) 1795–1858 for the governorate, tax books.
+  - **ф. 805** Borzna district treasury — revision lists of Borzna
+    district 1816–1858; **ф. 805–820** series also includes volost
+    administrations (check the опис).
+  - **ф. 133** Noble deputies' assembly — noble genealogies only.
+  - **ф. 185** — post-1861 lists of former serfs by landowner.
+  - **ф. Р-8998** etc. — Soviet civil registry (ЗАГС) 1919–1930s.
+  - **ф. Р-8840** (case files of the repressed, оп. 1–3) and **ф. Р-4609**
+    (gubernia revolutionary tribunal, 1919–1922) — arrest files with a
+    questionnaire that lists the family. Find the case number first in the
+    regional volume of «Реабілітовані історією»; only part of the cases is
+    in the cloud, the rest are ordered.
+- Practical rule: open the **опис** (finding aid) before concluding that
+  something is missing — FamilySearch catalog titles are sometimes wrong
+  (e.g. Borzna Troitska "1887/1888" were in fact 1877/1878).

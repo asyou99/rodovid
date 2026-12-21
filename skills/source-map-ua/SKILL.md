@@ -1,8 +1,8 @@
 ---
 name: source-map-ua
-description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that covers the place (e.g. ДАЧО for Chernihiv, ДАКО for Kyiv, ДАПО for Poltava) or in ЦДІАК, and what can only be ordered. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАЧО\", \"ДАКО\", \"ДАПО\", \"ЦДІАК\", \"where are the records for\".\n"
+description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv, ДАКО for Kyiv) or in ЦДІАК, and what can only be ordered; also for 20th-century sources: repression case files, dekulakization, Soviet ЗАГС, ostarbeiter and filtration files. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАПО\", \"ДАЧО\", \"ДАКО\", \"ЦДІАК\", \"репресований\", \"розкуркулили\", \"спецпоселенці\", \"ЗАГС\", \"остарбайтер\", \"фільтраційна справа\", \"where are the records for\".\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Source map for Ukrainian genealogy
@@ -87,25 +87,34 @@ before reading scans, and update it as reading progresses.
 
 1. Pin down place and jurisdiction for the period in question: village →
    parish church → district (повіт/сотня/полк) → governorate. Note renames
-   and administrative changes (e.g. Borzna sotnia of Nizhyn regiment →
-   Borzna povit of Chernihiv governorate). Parish matters more than
-   village: neighbouring hamlets were baptized in one church.
+   and administrative changes (e.g. Kotelva: Okhtyrka povit of the Kharkiv
+   governorate until the 1920s, now Poltava oblast — the metric books found
+   so far are in ЦДІАК and ДАСО, not ДАПО; Borzna sotnia of Nizhyn regiment → Borzna
+   povit of Chernihiv governorate). For the 20th century add raion and
+   okruha for each year: they changed in 1923, 1930 and 1932. Parish
+   matters more than village: neighbouring hamlets were baptized in one
+   church.
 2. List candidate record types for the period from
    `references/record-types.md` (metric books, confession registers,
    revisions, Rumyantsev Description, family lists, 1920 census, ЗАГС,
-   military).
+   repression and dekulakization files, filtration files, military).
 3. For each, check where it is held and whether it is online, using
-   `references/archives.md`:
+   `references/archives.md`, in its «Search order»:
    - FamilySearch catalog entries (item list → ф.-оп.-спр., years, DGS);
-   - the state archive of the oblast that covers the place today (see
-     «Oblast state archives» in `references/archives.md`): its catalog of
-     metric books, описи and own scans, where they are online;
-   - ЦДІАК archium search (18th-century Hetmanate records), or ЦДІАЛ for
-     Galicia;
+   - the state archive of the oblast that holds the place's records for
+     that period (see «Oblast state archives» and the Poltava worked
+     example in `references/archives.md`): its catalog of metric books,
+     описи and own scans, where they are online;
+   - ЦДІАК archium search (18th-century Hetmanate and Sloboda Ukraine
+     records);
    - **Duck Inspector** by reference code, for every case not yet known
      to be online (batch API, «Duck Inspector» in `references/archives.md`);
    - **printed editions and forum transcriptions** of the same record
-     («Printed editions and volunteer transcriptions»).
+     («Printed editions and volunteer transcriptions»);
+   - for 1917–1950s: the sections «Repressions», «Dekulakization»,
+     «Soviet civil registry» and «Ostarbeiters» of `references/archives.md`;
+   - archives of other regions (ДАЧО, ДАКО, ЦДІАЛ) last, only when the
+     place lay there or the family moved there.
    Open the archive's own опис when a catalog title looks doubtful.
 4. Keep the map as data, one row per series, in an xlsx file written by
    `${CLAUDE_SKILL_DIR}/scripts/sourcemap.py`:
@@ -139,8 +148,9 @@ before reading scans, and update it as reading progresses.
 - Distinguish "not preserved" (catalog/опис says so), "not digitized"
   (exists, order it) and "not checked yet". Never collapse them.
 - **«Онлайн немає → запит» only after three checks:** FamilySearch catalog,
-  Duck Inspector, and the oblast archive's own scans (e.g. the ДАЧО cloud
-  folder «оцифровані ДАЧО»). Write which of the three were checked and
+  Duck Inspector, and the oblast archive's own scans (for ДАПО they are on
+  FamilySearch plus the archive's site; for ДАЧО the cloud folder
+  «оцифровані ДАЧО»). Write which of the three were checked and
   when: `sourcemap.py` accepts this status only with all three dates
   (`fs_checked`, `duck_checked`, `archive_checked`), and `summary` lists
   checks older than `--older-than` days. Before sending an archive request, re-run the check for every case
@@ -153,6 +163,6 @@ before reading scans, and update it as reading progresses.
   tables) read `references/familysearch-techniques.md`.
 - `references/example-borzna-vybli.md` shows a finished map for two
   Chernihiv places; reuse its facts only when the place matches. Fond
-  numbers, URLs and catalog names in it and in the ДАЧО section of
-  `references/archives.md` are Chernihiv-specific: for any other region,
-  find the oblast archive's own fonds and catalogs.
+  numbers, URLs and catalog names in it and in the Poltava and ДАЧО
+  sections of `references/archives.md` are specific to those regions: for
+  any other region, find the oblast archive's own fonds and catalogs.
