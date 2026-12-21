@@ -29,7 +29,14 @@ notes file). Never open the project's notes, ledgers, indexes or session
 logs: they hold the earlier reading. For a review the ledger comes as text
 in the brief (the output of `ledger.py export-md`); do not open the xlsx.
 
-**Opening a scan without seeing the index.** The viewer opens its «Image
+**A saved image instead of a link.** When the brief gives the path of an image
+file (a page from Wikimedia Commons, a scan of a family paper, a tile), open it
+with `Read`: no browser, and none of the steps below. If letters are too small,
+name the lines you need enlarged and report the rest; do not guess. A file name
+or folder that contains a reading makes the check not blind: say so in the first
+line.
+
+**Opening a scan on FamilySearch without seeing the index.** The viewer opens its «Image
 Index» panel on every page load, and that panel shows a reading. It loads
 a few seconds after the page: a screenshot taken right after `navigate` can
 show the scan without it. At `scale: 0.4` its rows are still readable. So,
@@ -77,15 +84,15 @@ the panel is closed.
 
 ## Mode `blind-read` — readings only
 
-**Input:** the scan link (`…/ark:/61903/3:1:…`) or film-viewer link
-(`/search/film/<DGS>?i=<n-1>`), the entry numbers or lines, which fields to
+**Input:** the scan link (`…/ark:/61903/3:1:…`), the film-viewer link
+(`/search/film/<DGS>?i=<n-1>`) or the path of a saved image, the entry numbers or lines, which fields to
 read, the model you were started with, and the path of your notes file.
 Nothing else: no earlier reading, no claim, no expected answer, no ledger.
 
 - Read the entries or lines you were pointed to, not the whole page. When
   asked, also list the other surnames on the page that begin with the same
   letter, as a check that nothing was missed.
-- Open the scan directly. Do not open `…/1:1:…` index pages and keep the
+- Open the scan or the saved file directly. Do not open `…/1:1:…` index pages and keep the
   viewer's index panel closed: the index shows a reading, and once you
   have seen it your reading is not blind. If you were given only a `1:1:`
   link, write «не сліпе: дано лише посилання на індекс» at the top of the
@@ -99,9 +106,11 @@ Nothing else: no earlier reading, no claim, no expected answer, no ledger.
 - For every decisive entry save the zoom you read the decisive words from
   (in Claude in Chrome `save_to_disk: true` on that `zoom`; no extra zoom)
   and give the path in the notes file («Фрагмент» column of «Знімки») and
-  in the report, so that the person can compare the transcription with it.
+  in the report, so that the person can compare the transcription with it. For
+  a saved image the fragment is that file; name the line.
 - Check the citation: do the DGS, image number and entry number you were
-  given lead to this record? Report any mismatch.
+  given (for a saved image: the page number on it, if there is one) lead to
+  this record? Report any mismatch.
 - Do not compare with anything, do not grade, do not say whether a claim
   holds. The orchestrator compares the two readings with
   `compare_readings.py`; the decision is not yours.
@@ -197,11 +206,14 @@ Check:
 - Are reading, identity and kinship rated separately, and is the level no
   higher than the weakest of them? A clear reading says nothing about
   whether this is the right person.
-- Could another person fit (same name, other estate, other parish, age
-  mismatch > 2 years)? Are the other candidates named in the row?
+- Could another person fit (same name, other parish, an age off by more than
+  about 5 years, another wife)? Are the other candidates named in the row?
 - Do several rows come from one act (copy, index, extract)? They are one
   piece of evidence. Is a memoir marked as seen or as retold?
-- Is "not found" backed by a complete source (coverage, lost years)?
+- Is "not found" backed by a complete source (coverage, lost years) and a
+  control search?
+- Is something held back? A find with a source is at least «ймовірно»: say so
+  when the row is rated lower than its evidence, not only when it is higher.
 - What single record would confirm or refute the claim?
 
 **Report:**
@@ -233,8 +245,9 @@ Work only through the site's normal pages and image viewer: never read
 cookies or session tokens, never call internal APIs, never enter
 passwords. If you cannot open an image, report it as not verified.
 
-Be specific and brief. Downgrade when in doubt; never upgrade without a
-new record.
+Be specific and brief. When in doubt about a reading, leave it at the lower
+level and name what would settle it; never upgrade without a new record. A
+small difference in age, spelling or estate is not a ground to downgrade.
 
 **Common rules.** Write your whole report in the language of the brief (the
 project language, usually Ukrainian), even if it quotes the person in another

@@ -1,4 +1,5 @@
 """The tree as GEDCOM: no hypotheses, sources with every link, the living by name."""
+import json
 import re
 
 import pytest
@@ -123,3 +124,42 @@ def test_a_workbook_with_mistakes_is_refused(tmp_path):
     run("family_report.py", "init", book)
     p = run("gedcom_export.py", "build", book, "--out", tmp_path / "x.ged")
     assert p.returncode == 2 and not (tmp_path / "x.ged").exists()
+
+
+# ---------------------------------------------------------------- the living and their parents (0.11.0)
+def chain(tmp_path, known):
+    """Five generations; the two nearest links are known to the family or have no ledger row."""
+    def js(rows):
+        return json.dumps(rows, ensure_ascii=False)
+    led, rep = tmp_path / "докази.xlsx", tmp_path / "рід-звіт.xlsx"
+    names = ["Остап", "Іван", "Семен", "Андрій", "Данило"]
+    rows = [{"person": f"{a} Гайовий", "claim": f"син: батько {b} Гайовий", "source": "зі слів Остапа",
+             "reasoning": "жили в одному дворі", "origin": "знає родина", "level": "confirmed"}
+            for a, b in (names[:2], names[1:3])] if known else []
+    rows += [{"person": f"{a} Гайовий", "claim": f"син: батько {b} Гайовий", "source": "спогади, с. 1",
+              "origin": "спогад: бачив сам", "level": "probable"} for a, b in (names[2:4], names[3:5])]
+    assert run("ledger.py", "add", led, "--json", js(rows)).returncode == 0
+    assert run("family_report.py", "init", rep, "--ledger", led, "--title", "Рід").returncode == 0
+    people = [{"id": f"P{i}", "name": f"{n} Гайовий", "sex": "ч", "living": "так" if i < 3 else "ні"}
+              for i, n in enumerate(names, 1)]
+    links = [{"person": f"P{i}", "relation": "батько", "relative": f"P{i + 1}"} for i in range(1, 5)]
+    for link, row in zip(reversed(links), range(len(rows), 0, -1)):
+        link["evidence"] = f"E{row:03d}"
+    for sheet, data in (("people", people), ("links", links),
+                        ("settings", [{"field": "Початкова особа", "value": "P1"}])):
+        p = run("family_report.py", "add", rep, "--sheet", sheet, "--json", js(data))
+        assert p.returncode == 0, p.err
+    return rep, names
+
+
+def test_family_knowledge_keeps_the_tree_whole(tmp_path):
+    rep, names = chain(tmp_path, known=True)
+    p, text = build(rep, tmp_path)
+    assert all(f"1 NAME {n}" in text for n in names) and "обривається" not in p.out
+
+
+def test_a_cut_tree_says_what_to_ask(tmp_path):
+    rep, names = chain(tmp_path, known=False)
+    p, text = build(rep, tmp_path)
+    assert "Дерево обривається тут" in p.out and "знає родина" in p.out
+    assert f"1 NAME {names[4]}" not in text

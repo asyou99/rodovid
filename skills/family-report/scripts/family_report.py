@@ -115,6 +115,8 @@ NATURES = {"": "", "рідний": "рідний", "рідна": "рідний",
 SEXES = {"ч": "ч", "м": "ч", "m": "ч", "ж": "ж", "f": "ж", "": ""}
 RANK = {"підтверджено": 3, "ймовірно": 2, "гіпотеза": 1}
 CONFIRMED, PROBABLE, HYPOTHESIS = "підтверджено", "ймовірно", "гіпотеза"
+FAMILY_HINT = ("Якщо хтось із родини особисто знав обох (батьки, діди), запитайте про це й запишіть у реєстр рядок "
+               "з походженням «знає родина», а його ID — у «Докази» зв'язку.")
 HISTORICAL_YEARS = 110
 _EVIDENCE = re.compile(r"\b[EM]\d+\b")
 _PERSON = re.compile(r"\bP\d+\b")
@@ -265,9 +267,9 @@ def load_ledger(path, settings) -> dict:
         fail(f"Реєстр доказів «{ref}» не знайдено (шукали: {full}); виправте шлях на аркуші «Звіт».")
     out = {}
     folder = os.path.dirname(os.path.abspath(full))
-    for r in ledger._rows(full):
-        r = {k: _text(v) for k, v in r.items()}
-        r["_problem"], r["_base"] = ledger._gate_problem(r, folder), folder
+    rows = [{k: _text(v) for k, v in r.items()} for r in ledger._rows(full)]
+    for r in rows:
+        r["_problem"], r["_base"] = ledger._gate_problem(r, folder, rows), folder
         out[r["id"]] = r
     return out
 
@@ -533,7 +535,8 @@ class Report:
                                       f"({self._pair(link)}) — перевірте, чи це той доказ.")
             good.append(link)
         if bare:
-            self.notes.append(f"Зв'язки без доказів, показано як «гіпотеза» ({len(bare)}): {'; '.join(bare)}.")
+            self.notes.append(f"Зв'язки без доказів, показано як «гіпотеза», у GEDCOM не потраплять ({len(bare)}): "
+                              f"{'; '.join(bare)}. {FAMILY_HINT}")
         self.links = good
         self.parents, self.children, self.spouses = {}, {}, {}
         for link in good:

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Write the shared «Common rules» block into every SKILL.md.
 
-The block's only source is tools/common-rules.md. Each SKILL.md holds a
-copy between the markers below; edit the source and run
+The full block goes into the main skill, rodovid-case; its source is
+tools/common-rules.md. The other skills get the short one,
+tools/common-rules-short.md, which says where the full text is: a case loads
+five skills or so, and the same page five times only takes room. Each
+SKILL.md holds a copy between the markers below; edit the source and run
 
   python3 tools/sync_common.py          # rewrite the copies
   python3 tools/sync_common.py --check  # exit 1 if a copy differs (tests, CI)
 
 A SKILL.md without markers gets them around its existing
-«## Common rules (all rodovid-agent skills)» section on the first run.
+«## Common rules» section on the first run.
 This tool is for maintainers; it is not part of the installed plugin.
 """
 from __future__ import annotations
@@ -20,21 +23,26 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(ROOT, "tools", "common-rules.md")
-START = ("<!-- common-rules:start — generated from tools/common-rules.md by "
-         "tools/sync_common.py; edit the source, not this copy -->")
+MAIN = "rodovid-case"            # the skill that holds the full text
+FULL, SHORT = "common-rules.md", "common-rules-short.md"
 END = "<!-- common-rules:end -->"
-HEADING = "## Common rules (all rodovid-agent skills)"
+HEADING = "## Common rules"
 BLOCK_RE = re.compile(re.escape("<!-- common-rules:start") + r".*?" + re.escape(END), re.S)
 
 
-def source_block() -> str:
-    with open(SOURCE, encoding="utf-8") as fh:
+def source_of(path) -> str:
+    """The source file of the block in this SKILL.md."""
+    return FULL if os.path.basename(os.path.dirname(path)) == MAIN else SHORT
+
+
+def source_block(name=FULL) -> str:
+    with open(os.path.join(ROOT, "tools", name), encoding="utf-8") as fh:
         return fh.read().strip("\n")
 
 
-def wrapped(block: str) -> str:
-    return f"{START}\n{block}\n{END}"
+def wrapped(name: str) -> str:
+    return (f"<!-- common-rules:start — generated from tools/{name} by tools/sync_common.py; "
+            f"edit the source, not this copy -->\n{source_block(name)}\n{END}")
 
 
 def skill_files():
@@ -70,22 +78,22 @@ def legacy_span(text: str):
 
 
 def sync(check=False) -> int:
-    block = source_block()
     bad = []
     for path in skill_files():
+        block = wrapped(source_of(path))
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         if BLOCK_RE.search(text):
-            new = BLOCK_RE.sub(lambda m: wrapped(block), text, count=1)
+            new = BLOCK_RE.sub(lambda m: block, text, count=1)
         else:
             span = legacy_span(text)
             if not span:
                 bad.append(f"{os.path.relpath(path, ROOT)}: немає блоку «Common rules»")
                 continue
-            new = text[:span[0]] + wrapped(block) + text[span[1]:]
+            new = text[:span[0]] + block + text[span[1]:]
         if new != text:
             if check:
-                bad.append(f"{os.path.relpath(path, ROOT)}: блок відрізняється від tools/common-rules.md")
+                bad.append(f"{os.path.relpath(path, ROOT)}: блок відрізняється від tools/{source_of(path)}")
             else:
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(new)

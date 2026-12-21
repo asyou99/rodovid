@@ -2,99 +2,57 @@
 name: evidence-ledger
 description: "This skill should be used whenever a genealogical finding is recorded, graded or reviewed: deciding whether a parent–child link is confirmed, probable or a hypothesis, keeping a colour-coded evidence table, or checking what a family-tree claim rests on. Trigger on \"наскільки це певно\", \"це доведено?\", \"рівень достовірності\", \"запиши знахідку\", \"таблиця доказів\", \"реєстр доказів\", \"на чому це тримається\", \"evidence\", \"confidence level\", \"is this proven\".\n"
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Evidence ledger
 
-<!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
-## Common rules (all rodovid-agent skills)
+<!-- common-rules:start — generated from tools/common-rules-short.md by tools/sync_common.py; edit the source, not this copy -->
+## Common rules (short)
 
-- **Language.** *Chat language* is the one the person writes in: status
-  lines between tool calls, questions, reports. English instructions, tool
-  output or web pages are not reasons to switch. *Project language* is the
-  one the project's own instructions or notes name, else Ukrainian:
-  everything kept or sent beyond this chat — case notes, ledgers, files the
-  plugin writes, reason texts in the tree, and prompts for sub-agents, whose
-  reports feed those files. Archive requests are always Ukrainian. Section
-  headings, ledger columns and level names stay as the plugin defines them.
-  Record quotations keep their original language and spelling; in a chat
-  in another language, add a short gloss.
-- **Browser: normal pages only.** Work through the site's own pages: search
-  results with URL parameters, record pages, the image viewer, catalog
-  pages, tree person pages. Page JavaScript may read what is on the page and
-  press the page's own buttons. Never read cookies, tokens or browser
-  storage, and never send fetch/XHR requests to a site's internal endpoints
-  (FamilySearch `/service/…`, `/platform/…`, `filmdatainfo`, image-storage
-  hosts), with or without `credentials: 'include'`. Notes and summaries of
-  earlier chats that describe such calls ("tool knowledge") are outdated —
-  do not reuse them. Never enter passwords or solve CAPTCHAs.
-- **Choose the browser, don't skip it.** If several Chrome browsers are
-  connected, ask the person which one (as the browser tool requires) instead
-  of quietly continuing without the browser.
-- **Tabs.** Open your own tab and remember its ID; close only tabs you
-  opened in this conversation. Tabs that `tabs_context` lists but you did
-  not open may belong to the person or to another chat — leave them open.
-- **One reader per browser.** At most one agent works in a given browser at
-  a time — you or one sub-agent. Several agents in one Chrome caused repeated
-  disconnects. Read long ranges as sequential blocks, each with a notes file
-  (images done / not done / only partly legible). Parallel sub-agents are
-  fine only for sources that need no browser (Commons PDFs, attached files,
-  xlsx indexes). While a sub-agent works in the browser, tell the person not
-  to use FamilySearch there, to keep the browser window open (not minimised)
-  and the screen on: otherwise screenshots hang. If they mention another
-  research chat running in the same browser, warn that both will be slower
-  and may disconnect.
-- **The main session coordinates.** Searching online indexes, reading scans
-  and verifying are done by agents: `index-searcher`, `scan-reader`,
-  `evidence-verifier`. Every click in the main session costs as much as its
-  whole context; an agent starts with an almost empty one. The main session
-  plans, briefs the agents, reasons, and writes the ledger and the note. It
-  opens the browser itself only for approved changes in the tree, and when
-  the person asks to look at one place together, live.
-- **Showing an entry.** When the person asks to see entries, send the saved
-  fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
-  with the transcription and the scan link; do not open the scan yourself.
-  When the chat is not in the project language, gloss each transcription
-  line in the chat language. For an entry with no saved fragment, start one
-  `scan-reader` with the kind of reading *fragments*: image, entry or line,
-  and which words to show. In one session, cropping three scans in the main
-  session cost about 40 thousand tokens of context.
-- **Models.** A handwritten record a conclusion rests on is read by two
-  different models: the first reading by the model that
-  `scan-transcribe/references/model-choice.md` names as first reader, the
-  blind second reading by the model it names as second reader. The agents
-  have `model: inherit` and would otherwise run on this conversation's
-  model, so pass the model explicitly every time you start `scan-reader` or
-  `evidence-verifier`, and write the model you passed (not what the agent
-  says about itself) into the ledger as `read_model` / `checked_model`. If
-  another model cannot be started here, say so: a second reading by the
-  same model is «не незалежне», and the claim stays at most «ймовірно».
+The full text is the section «Common rules» of the `rodovid-case` skill. If
+that skill is not loaded in this conversation, read the section once before
+you start an agent or open the browser:
+`sed -n '/common-rules:start/,/common-rules:end/p' "${CLAUDE_PLUGIN_ROOT}/skills/rodovid-case/SKILL.md"`
+
+- **Language.** Talk in the person's language. Files, notes and briefs for
+  agents are in the project language (Ukrainian unless the project says
+  otherwise); quotations keep the record's own spelling.
+- **Browser.** Only a site's normal pages: no cookies, tokens, internal
+  endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
+  at a time in one browser.
+- **Who does what.** Online indexes, scans and checks go to the agents
+  (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
+  model that `scan-transcribe/references/model-choice.md` names. The main
+  session plans, reasons and writes.
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading by a different model than the
-  first (evidence-verifier), or the person comparing the transcription with
-  a saved fragment of the scan. One reading, however clear, or two by the
-  same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike. A kinship link needs more than a good reading: the identity of
-  the person and the kinship itself are rated separately, and the other
-  candidates are named (`evidence-ledger`, «Three ratings»).
+  «Ймовірно» is a normal working result: tell the person at once and search on
+  from it. A record is «підтверджено» only after a blind second reading by a
+  different model, or after the person compared the transcription with a saved
+  fragment of the scan.
 <!-- common-rules:end -->
 
 
 Every claim about a person ("X is the son of Y", "born ~1821", "died
 before 1920") is one row with its source, who read it, who checked it, and
 a confidence level. The ledger is what lets a human audit the agent's work.
-Every research report ships with a ledger file — a markdown table alone is
-not enough.
+The report of a full case ships with a ledger file — a markdown table alone is
+not enough. A quick answer needs a row only when it found something new.
 
 ## The four levels — no others
 
 | Level | Colour | Use when |
 |---|---|---|
-| `confirmed` · підтверджено | green E2EFDA | Read on the original scan **and** independently re-read: blind, by a different model than the first (evidence-verifier agent), or the person compared the transcription with the scan and agreed |
+| `confirmed` · підтверджено | green E2EFDA | Read on the original scan **and** independently re-read: blind, by a different model than the first (evidence-verifier agent), or the person compared the transcription with the scan and agreed. Without a scan: «знає родина» and a conclusion from confirmed rows (below) |
 | `probable` · ймовірно | blue DDEBF7 | Scan read by one reader, or twice by the same model; or a key word is uncertain (?); or identity rests on several independent indirect matches; or **index only** (ceiling for index-only claims) |
-| `hypothesis` · гіпотеза | yellow FFF2CC | Inference by elimination or from a single match; **records that contradict each other** (state both in the reasoning) |
-| `not_found` · не знайдено | red F4CCCC | Searched and not found — state where, and whether that source is complete |
+| `hypothesis` · гіпотеза | yellow FFF2CC | Inference by elimination or from a single match; **records that cannot both be true** (state both in the reasoning) |
+| `not_found` · не знайдено | red F4CCCC | Searched and not found — state where, whether that source is complete, and the control search, as in the search log |
+
+**«Ймовірно» is where most finds live, and that is fine.** It takes a claim and
+a source, goes into the report, the GEDCOM file and, with its level written,
+into the tree. Write the row as soon as something is found and search on from
+it; the checks below are for the rows that carry weight (`rodovid-case`,
+step 4).
 
 Do not invent other labels ("доведено", "невідомо", "суперечить",
 "не підтверджено"). "доведено" is read as `confirmed` and must pass the
@@ -137,13 +95,35 @@ separately, with the same words (підтверджено / ймовірно / �
 - For a doubtful identity run the `evidence-verifier` in `identity` mode.
 
 **Where the information comes from** («Походження відомостей», `origin`):
-оригінал / копія / індекс / спогад: бачив сам / спогад: переповідає /
-спогад: невідомо / чуже дерево / звіт, or висновок for a row that we draw from
-other rows (it needs `based_on`; no record says it, so do not call it
-«оригінал»). It caps the level: an index, a memoir
+оригінал / копія / витяг / індекс / знає родина / спогад: бачив сам / спогад:
+переповідає / спогад: невідомо / чуже дерево / звіт, or висновок for a row that
+we draw from other rows (it needs `based_on`; no record says it, so do not call
+it «оригінал»). It caps the level: an index, a memoir
 or a report gives at most `probable`, somebody's tree only a `hypothesis`.
+- **витяг** — an official certificate or extract of a ЗАГС or an archive
+  (свідоцтво, архівна довідка). It has no cap. A «Справка» that a relative or
+  a researcher wrote is `звіт`.
+- **знає родина** — the teller knew both people personally: their parents,
+  grandparents, brothers, children. The link is `confirmed` without a scan;
+  `source` says who tells it, `reasoning` how they know («жив з ними до
+  1980 року»). One row is one link, without a date: dates and places from the
+  same person are separate rows, at most `probable`. What the teller only
+  heard, and anything read in a memoir, is «спогад», however close the family.
+- **висновок** — `confirmed` when at least two rows in `based_on` are
+  confirmed themselves and it is certain that they speak of the same person
+  (`identity`). An elimination stays a `hypothesis` whatever it rests on.
 For a memoir say whether the author saw the event or retells it: a clearly
 read retelling is a well-read retelling, not a proven fact.
+
+**When records do not agree.** Ages, spellings and estates wander from record to
+record. A difference that one person's life or one clerk's habit explains — an
+age off by up to about 5 years (more in old age and in death entries), a church
+and an everyday form of a name, козак in one book and міщанин in a later one —
+is written into the reasoning and does not lower the level. A contradiction is
+two records that cannot both be true of one person: two fathers, two dates of
+death, a child born to a dead mother. Then the **disputed fact** is a
+`hypothesis` with both readings; the other facts and links of that person keep
+their levels, unless the contradiction shows that two people were mixed up.
 
 A DNA match is evidence of a common ancestor, never of who that ancestor was:
 how to record one and what it can and cannot decide is in
@@ -218,6 +198,13 @@ breaks it:
   real image number, not «індекс»), `read_by`, and `checked_by` different
   from `read_by` that does not say the check was not blind or «не
   незалежне» (both readings by the same model);
+- `confirmed` without a scan: «знає родина» only for a family link, with
+  `source` and `reasoning` and without a date; «висновок» only when at least
+  two rows of `based_on` are confirmed and pass the gate themselves;
+- a new `not_found` names its control in the reasoning: «контроль: …» (a known
+  record that the same search finds), «суцільне читання: …», «coverage: …» or
+  the row of the search log («журнал № 3»). Without a control it is «не
+  бачили» in the log (`source-map-ua`), not a ledger row;
 - a check by an agent needs `read_model` and `checked_model`, and they must
   be different models, and a `compare_file` without disagreements,
   «(?)» or fields read by only one reader; a check by the person or a

@@ -11,8 +11,17 @@
 Both files are agent notes files (references/schema.md, «Agent notes
 file»): the first reading and the blind second reading. Fields are matched
 by image, entry and field name. Before comparing, ѣ/е, і/и, ѳ/ф, ѵ/и, ё/е,
-a final ъ and letter case are folded, so modern and old spelling do not
-count as a disagreement; numbers are compared as numbers (020 = 20).
+a final ъ, ь before a vowel (Прокофьевъ = Прокофіевъ) and letter case are
+folded, so modern and old spelling do not count as a disagreement; numbers are
+compared as numbers (020 = 20).
+
+Two readings that differ only in how they were written down are no
+disagreement either (since 0.11.0): the unit of an age («24 л.» = «24»), the
+kind of place in a place field («дер. Вибли» = «Вибли», but «хут. Вибли» is
+not «село Вибли»), an abbreviated estate («мещ.» = «мѣщанинъ»), the word
+«законная» («законная жена его» in the field of the mother), the order of the
+words of one name. They are listed apart, under
+«Різниться лише спосіб запису», so that nobody has to be asked about them.
 
 Decisive fields are the ones named with --decisive, or by default every
 field the second reader read (the blind reader is given only the fields a
@@ -52,6 +61,15 @@ FORMAT_VERSION = 1
 _FOLD = str.maketrans({"ѣ": "е", "і": "и", "ї": "и", "ѳ": "ф", "ѵ": "и", "ё": "е"})
 _UNCERTAIN = re.compile(r"\(\?\)|\[\?\]")
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_AGE = re.compile(r"(\d+) (?:л|лет|лета|год|года|годов|г|р|рок|роки|рокив|рик)")
+_PLACE_FIELD = re.compile(r"мест|мисц|село|город|деревн|насел|приход|параф|откуда|звидки|place", re.I)
+_PLACE_KIND = {"дер": "деревня", "деревня": "деревня", "с": "село", "сел": "село", "село": "село",
+               "х": "хутор", "хут": "хутор", "хутор": "хутор", "г": "город", "гор": "город", "город": "город",
+               "м": "местечко", "мест": "местечко", "местечко": "местечко", "слоб": "слобода", "слобода": "слобода"}
+_ESTATE = {"кр": "крестьян", "крест": "крестьян", "мещ": "мещан", "коз": "коза", "козач": "козач",
+           "ряд": "рядов", "свящ": "священ", "двор": "дворян"}
+_MOTHER_FIELD = re.compile(r"^(мать|мати|жена|дружина)\b")
+_KIN_OR_JOIN = {"и", "та", "с", "з", "сын", "син", "дочь", "дочка", "жена", "дружина", "вдова", "брат", "сестра", "отец"}
 
 
 def fail(message: str, code: int = 2):
@@ -64,6 +82,7 @@ def fold(value) -> str:
     t = _UNCERTAIN.sub(" ", str(value or "")).lower().translate(_FOLD)
     t = re.sub(r"ъ\b", "", t)
     t = re.sub(r"[«»\"'’ʼ.,;:]+", " ", t)
+    t = re.sub(r"ь(?=[аеиоуюяэы])", "и", t)
     t = " ".join(t.split())
     return "" if t in ("—", "-", "–") else t
 
@@ -75,12 +94,50 @@ def same(a, b) -> bool:
     return fa == fb
 
 
+def _plain(value, place: bool, mother=False) -> tuple:
+    """(kind of place or "", words) of a reading without its way of writing."""
+    t = fold(value)
+    if mother:
+        t = re.sub(r"^(законн\w* )?жена (его|сего) (?=\w)", "", t)     # says what the field says
+    m = _AGE.fullmatch(t)
+    words = [m.group(1).lstrip("0") or "0"] if m else [w for w in t.split() if not w.startswith("законн")]
+    kind = ""
+    if place and len(words) > 1 and words[0] in _PLACE_KIND:
+        kind, words = _PLACE_KIND[words[0]], words[1:]
+    return kind, words
+
+
+def _word_same(x, y) -> bool:
+    if x == y or (_NUMBER.fullmatch(x) and _NUMBER.fullmatch(y) and same(x, y)):
+        return True
+    return any(short in _ESTATE and len(full) > len(short) and full.startswith(_ESTATE[short])
+               for short, full in ((x, y), (y, x)))
+
+
+def form_only(a, b, field="") -> bool:
+    """Do two different strings say the same and differ only in the way they
+    were written down? Letters of a name never differ here."""
+    place, mother = bool(_PLACE_FIELD.search(fold(field))), bool(_MOTHER_FIELD.search(fold(field)))
+    (ka, wa), (kb, wb) = _plain(a, place, mother), _plain(b, place, mother)
+    if not wa or len(wa) != len(wb) or (ka and kb and ka != kb):
+        return False
+    if all(map(_word_same, wa, wb)):
+        return True
+    # the words of one name in another order, after the same estate or without
+    # one; never in a list of people, a phrase about kinship or a date
+    if len(wa) > 2 and _word_same(wa[0], wb[0]) and wa[0].startswith(tuple(_ESTATE.values())):
+        wa, wb = wa[1:], wb[1:]
+    one_name = 2 <= len(wa) <= 3 and not re.search(r"[,;]|\d", f"{a}{b}") and not _KIN_OR_JOIN & {*wa, *wb}
+    return one_name and sorted(wa) == sorted(wb)
+
+
 model_family = agent_notes.model_family
 
 
 def _key(f):
     img = f["number"] if f["number"] is not None else f["image"].strip()
-    return (str(img), " ".join(f["entry"].lower().split()), " ".join(f["field"].lower().split()))
+    entry = re.sub(r"^(?:запис|двір|двор|рядок|entry)?\s*(?:№|n°|#)?\s*(?=\d)", "", " ".join(f["entry"].lower().split()))
+    return (str(img), entry, " ".join(f["field"].lower().split()))
 
 
 def compare(first: agent_notes.Notes, second: agent_notes.Notes, decisive=None) -> dict:
@@ -90,14 +147,15 @@ def compare(first: agent_notes.Notes, second: agent_notes.Notes, decisive=None) 
     keys = [k for k in b if wanted is None or k[2] in wanted]
     if wanted is not None:
         keys += [k for k in a if k[2] in wanted and k not in b]
-    agreed, differ, uncertain, missing = [], [], [], []
+    agreed, differ, uncertain, missing, form = [], [], [], [], []
     for k in keys:
         fa, fb = a.get(k), b.get(k)
         place = {"image": k[0], "entry": (fa or fb)["entry"], "field": (fa or fb)["field"]}
         if fa is None or fb is None:
             missing.append(dict(place, first=fa["value"] if fa else None, second=fb["value"] if fb else None))
             continue
-        if not same(fa["value"], fb["value"]):
+        exact = same(fa["value"], fb["value"])
+        if not exact and not form_only(fa["value"], fb["value"], fa["field"]):
             differ.append(dict(place, first=fa["value"], second=fb["value"],
                                obstacle=" / ".join(x for x in (fa["obstacle"], fb["obstacle"])
                                                    if x and x not in ("—", "-"))))
@@ -106,6 +164,8 @@ def compare(first: agent_notes.Notes, second: agent_notes.Notes, decisive=None) 
             uncertain.append(dict(place, first=fa["value"], second=fb["value"]))
             continue
         agreed.append(dict(place, value=fb["value"]))
+        if not exact:
+            form.append(dict(place, first=fa["value"], second=fb["value"]))
     m1, m2 = first.model, second.model
     independent = bool(m1 and m2 and model_family(m1) != model_family(m2))
     ok = independent and not differ and not uncertain and not missing and bool(agreed)
@@ -113,7 +173,7 @@ def compare(first: agent_notes.Notes, second: agent_notes.Notes, decisive=None) 
             "first_model": m1, "second_model": m2, "independent": independent,
             "second_kind": agent_notes.KIND_UA.get(second.kind, second.kind),
             "decisive": sorted({k[2] for k in keys}), "agreed": agreed, "disagreements": differ,
-            "uncertain": uncertain, "missing": missing, "ok": ok}
+            "uncertain": uncertain, "missing": missing, "form_only": form, "ok": ok}
 
 
 def render_md(res, out):
@@ -126,8 +186,14 @@ def render_md(res, out):
         for d in res["disagreements"]:
             out.write(f"| {d['field']} | {d['first']} | {d['second']} | {d['image']} | {d['entry']} | "
                       f"{d['obstacle'] or '—'} |\n")
-        out.write("\nНе вибирайте прочитання самі: покажіть таблицю людині, поле лишається «(?)», "
-                  "доки його не вирішить людина або нове збільшене читання.\n\n")
+        out.write("\nНе вибирайте прочитання самі: поле лишається «(?)». Питайте людину одним списком наприкінці "
+                  "кроку й лише про місця, від яких залежить людина, дата або родинний зв'язок; пошук тим часом "
+                  "ведіть далі з обома варіантами.\n\n")
+    if res["form_only"]:
+        out.write("## Різниться лише спосіб запису (не розбіжність)\n\n")
+        for d in res["form_only"]:
+            out.write(f"- {d['field']} (зн. {d['image']}, запис {d['entry']}): «{d['first']}» / «{d['second']}»\n")
+        out.write("\n")
     if res["uncertain"]:
         out.write("## Збігаються, але з «(?)»\n\n")
         for d in res["uncertain"]:

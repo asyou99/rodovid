@@ -50,8 +50,8 @@
   `scan-reader` with the kind of reading *fragments*: image, entry or line,
   and which words to show. In one session, cropping three scans in the main
   session cost about 40 thousand tokens of context.
-- **Models.** A handwritten record a conclusion rests on is read by two
-  different models: the first reading by the model that
+- **Models.** A handwritten record that is to be called «підтверджено» is read
+  by two different models: the first reading by the model that
   `scan-transcribe/references/model-choice.md` names as first reader, the
   blind second reading by the model it names as second reader. The agents
   have `model: inherit` and would otherwise run on this conversation's
@@ -61,10 +61,15 @@
   another model cannot be started here, say so: a second reading by the
   same model is «не незалежне», and the claim stays at most «ймовірно».
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading by a different model than the
-  first (evidence-verifier), or the person comparing the transcription with
-  a saved fragment of the scan. One reading, however clear, or two by the
-  same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike. A kinship link needs more than a good reading: the identity of
-  the person and the kinship itself are rated separately, and the other
-  candidates are named (`evidence-ledger`, «Three ratings»).
+  **«Ймовірно» is a normal working result**: tell the person at once, write it
+  down and search on from it to the next generation; nothing waits for
+  «підтверджено» except a fact in the tree. A record is «підтверджено» after a
+  blind second reading by a different model than the first
+  (evidence-verifier), or after the person compared the transcription with a
+  saved fragment of the scan. One reading, however clear, or two by the same
+  model, is at most «ймовірно» — in reports and in proposals for the tree
+  alike. A kinship link needs more than a good reading: the identity of the
+  person and the kinship itself are rated separately, and the other candidates
+  are named (`evidence-ledger`, «Three ratings»). Without a scan only two
+  things are confirmed: a link between people the teller knew personally
+  («знає родина») and a conclusion from rows that are confirmed themselves.

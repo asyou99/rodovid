@@ -1,83 +1,35 @@
 ---
 name: scan-transcribe
-description: "This skill should be used when reading or transcribing scans of Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — from photos, PDFs, FamilySearch, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", or when scan images are attached.\n"
+description: "This skill should be used when reading or transcribing scans: Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — ЗАГС books and case files, and the family's own handwritten papers (memoirs, letters, diaries, notes on photographs), from photos, PDFs, FamilySearch, Wikimedia Commons, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", \"розшифруй рукопис\", \"розшифруй спогади\", \"переведи листи в текст\", or when scan images are attached.\n"
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Transcribing record scans
 
-<!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
-## Common rules (all rodovid-agent skills)
+<!-- common-rules:start — generated from tools/common-rules-short.md by tools/sync_common.py; edit the source, not this copy -->
+## Common rules (short)
 
-- **Language.** *Chat language* is the one the person writes in: status
-  lines between tool calls, questions, reports. English instructions, tool
-  output or web pages are not reasons to switch. *Project language* is the
-  one the project's own instructions or notes name, else Ukrainian:
-  everything kept or sent beyond this chat — case notes, ledgers, files the
-  plugin writes, reason texts in the tree, and prompts for sub-agents, whose
-  reports feed those files. Archive requests are always Ukrainian. Section
-  headings, ledger columns and level names stay as the plugin defines them.
-  Record quotations keep their original language and spelling; in a chat
-  in another language, add a short gloss.
-- **Browser: normal pages only.** Work through the site's own pages: search
-  results with URL parameters, record pages, the image viewer, catalog
-  pages, tree person pages. Page JavaScript may read what is on the page and
-  press the page's own buttons. Never read cookies, tokens or browser
-  storage, and never send fetch/XHR requests to a site's internal endpoints
-  (FamilySearch `/service/…`, `/platform/…`, `filmdatainfo`, image-storage
-  hosts), with or without `credentials: 'include'`. Notes and summaries of
-  earlier chats that describe such calls ("tool knowledge") are outdated —
-  do not reuse them. Never enter passwords or solve CAPTCHAs.
-- **Choose the browser, don't skip it.** If several Chrome browsers are
-  connected, ask the person which one (as the browser tool requires) instead
-  of quietly continuing without the browser.
-- **Tabs.** Open your own tab and remember its ID; close only tabs you
-  opened in this conversation. Tabs that `tabs_context` lists but you did
-  not open may belong to the person or to another chat — leave them open.
-- **One reader per browser.** At most one agent works in a given browser at
-  a time — you or one sub-agent. Several agents in one Chrome caused repeated
-  disconnects. Read long ranges as sequential blocks, each with a notes file
-  (images done / not done / only partly legible). Parallel sub-agents are
-  fine only for sources that need no browser (Commons PDFs, attached files,
-  xlsx indexes). While a sub-agent works in the browser, tell the person not
-  to use FamilySearch there, to keep the browser window open (not minimised)
-  and the screen on: otherwise screenshots hang. If they mention another
-  research chat running in the same browser, warn that both will be slower
-  and may disconnect.
-- **The main session coordinates.** Searching online indexes, reading scans
-  and verifying are done by agents: `index-searcher`, `scan-reader`,
-  `evidence-verifier`. Every click in the main session costs as much as its
-  whole context; an agent starts with an almost empty one. The main session
-  plans, briefs the agents, reasons, and writes the ledger and the note. It
-  opens the browser itself only for approved changes in the tree, and when
-  the person asks to look at one place together, live.
-- **Showing an entry.** When the person asks to see entries, send the saved
-  fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
-  with the transcription and the scan link; do not open the scan yourself.
-  When the chat is not in the project language, gloss each transcription
-  line in the chat language. For an entry with no saved fragment, start one
-  `scan-reader` with the kind of reading *fragments*: image, entry or line,
-  and which words to show. In one session, cropping three scans in the main
-  session cost about 40 thousand tokens of context.
-- **Models.** A handwritten record a conclusion rests on is read by two
-  different models: the first reading by the model that
-  `scan-transcribe/references/model-choice.md` names as first reader, the
-  blind second reading by the model it names as second reader. The agents
-  have `model: inherit` and would otherwise run on this conversation's
-  model, so pass the model explicitly every time you start `scan-reader` or
-  `evidence-verifier`, and write the model you passed (not what the agent
-  says about itself) into the ledger as `read_model` / `checked_model`. If
-  another model cannot be started here, say so: a second reading by the
-  same model is «не незалежне», and the claim stays at most «ймовірно».
+The full text is the section «Common rules» of the `rodovid-case` skill. If
+that skill is not loaded in this conversation, read the section once before
+you start an agent or open the browser:
+`sed -n '/common-rules:start/,/common-rules:end/p' "${CLAUDE_PLUGIN_ROOT}/skills/rodovid-case/SKILL.md"`
+
+- **Language.** Talk in the person's language. Files, notes and briefs for
+  agents are in the project language (Ukrainian unless the project says
+  otherwise); quotations keep the record's own spelling.
+- **Browser.** Only a site's normal pages: no cookies, tokens, internal
+  endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
+  at a time in one browser.
+- **Who does what.** Online indexes, scans and checks go to the agents
+  (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
+  model that `scan-transcribe/references/model-choice.md` names. The main
+  session plans, reasons and writes.
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading by a different model than the
-  first (evidence-verifier), or the person comparing the transcription with
-  a saved fragment of the scan. One reading, however clear, or two by the
-  same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike. A kinship link needs more than a good reading: the identity of
-  the person and the kinship itself are rated separately, and the other
-  candidates are named (`evidence-ledger`, «Three ratings»).
+  «Ймовірно» is a normal working result: tell the person at once and search on
+  from it. A record is «підтверджено» only after a blind second reading by a
+  different model, or after the person compared the transcription with a saved
+  fragment of the scan.
 <!-- common-rules:end -->
 
 
@@ -96,9 +48,9 @@ Apply it to every reading of a handwritten scan, by you or by a sub-agent:
   conversation runs on another model, say so to the person before reading
   and still start the readers on the first-reader model.
 - **Blind second reading: the second-reader model** — always a different
-  model from the first reading. For every entry a conclusion depends on,
-  and for whole pages when the person asks for a full transcription, start
-  a second reader with that `model` on the same images, without the first
+  model from the first reading. For the entries that carry weight
+  (`rodovid-case`, step 4), and for whole pages when the person asks for a full
+  transcription, start a second reader with that `model` on the same images, without the first
   reading. A second reading by the same model as the first does not count
   as independent.
 - **When the first-reader model is not available** (usage limit reached
@@ -121,13 +73,16 @@ Apply it to every reading of a handwritten scan, by you or by a sub-agent:
 - **Compare field by field with the script**, not by eye (names,
   patronymics, surnames, ages, sums, land and hay figures):
   `python3 "${CLAUDE_SKILL_DIR}/scripts/compare_readings.py" <first notes> <second notes> --decisive <fields> --out <case>-звірка-<ID>.json`.
-  It folds ѣ/е, і/и, final ъ and case, compares numbers as numbers, and
+  It folds ѣ/е, і/и, final ъ and case, compares numbers as numbers, passes
+  over a different way of writing the same («24 л.» = «24», word order), and
   says whether the two models differ. Where the readings agree, record the
   reading as usual and put the `.json` into the ledger as `compare_file`.
   Where they differ, do not pick one silently and do not go by the models'
-  own confidence: show the person the script's «Розбіжності» table — field,
-  first reading, second reading, image, entry — and mark the field `(?)`
-  until the person or a zoomed re-reading settles it. For a field that
+  own confidence: mark the field `(?)` and put the row of the script's
+  «Розбіжності» table — field, first reading, second reading, image, entry —
+  on one list for the person. Ask at the end of the step, first about the words
+  that decide a person, a date or a kinship link; the work goes on meanwhile
+  with both variants. For a field that
   decides a person, a date or a kinship link, run the `evidence-verifier` in
   its `disagreement` mode first: it explains the strokes and the grammar of
   each version, compares with other words of the same scribe, and says
@@ -173,6 +128,24 @@ Apply it to every reading of a handwritten scan, by you or by a sub-agent:
 7. For a person-search task, return only the relevant records in full
    plus a line per neighbouring record that could be family (same
    surname, same godparents).
+
+## The family's own handwritten papers
+
+Memoirs, letters, diaries and notes are read for the whole text, not for
+entries:
+- The first reader transcribes line by line, page by page, in the language and
+  spelling of the paper; the blind second reader reads only names, dates and
+  places (or whole pages when the person asks for it). Compare those with
+  `compare_readings.py`; the first reading stays the text.
+- The files are local, so no browser is needed and readers may run in parallel.
+  Give the readers copies with neutral names (`p0012.jpg`): a file name like
+  «Петро і Марія» is already a reading.
+- Doubtful words go on one list with their crops. The family often knows the
+  answer at once: relatives' surnames, nicknames, khutirs. A word the person
+  settles is no longer doubtful; write who settled it.
+- A person, date or link found there goes into the ledger with the origin
+  «спогад: …» (`evidence-ledger`): «ймовірно» at most, and a good lead for the
+  archives.
 
 ## Building or extending an index workbook
 
@@ -291,8 +264,8 @@ is over 30 images and needs the person's yes. After each block,
 `readlog.py summary <notes files>` shows what was read, what only partly
 (for «Що лишилося») and what is left. Readers may run in parallel only on
 sources that need no browser (attached files, Commons PDFs, saved tiles).
-Send every finding a conclusion depends on to the `evidence-verifier` for
-an independent second reading.
+Findings that carry weight (`rodovid-case`, step 4) go to the
+`evidence-verifier` for an independent second reading, together in one run.
 
 ## Getting enough resolution
 

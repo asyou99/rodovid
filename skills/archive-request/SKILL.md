@@ -1,83 +1,35 @@
 ---
 name: archive-request
-description: "This skill should be used when records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that holds the place's records, e.g. ДАПО, ДАСО, ДАХО, ДАЧО, ДАКО; or ЦДІАК / ЦДІАЛ), or 20th-century records from ГДА СБУ, the Archive of National Memory, ДРАЦС or Arolsen — drafting a request (запит) for a genealogical search or for copies of specific cases. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАПО\", \"запит до ЦДІАК\", \"запит до СБУ\", \"справа репресованого\", \"фільтраційна справа\", \"довідка з ЗАГСу\", \"як замовити в архіві\", \"archive request\".\n"
+description: "This skill should be used when the person wants a letter or request written to an archive: records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that holds the place's records, e.g. ДАПО, ДАСО, ДАХО, ДАЧО, ДАКО; or ЦДІАК / ЦДІАЛ), or 20th-century records from ГДА СБУ, the Archive of National Memory, ДРАЦС or Arolsen — drafting a request (запит) for a genealogical search or for copies of specific cases. Not for finding out where records are or whether they are online: that is source-map-ua. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАПО\", \"запит до ЦДІАК\", \"запит до СБУ\", \"запит на справу репресованого\", \"замовити фільтраційну справу\", \"замовити довідку з ЗАГСу\", \"як замовити в архіві\", \"archive request\".\n"
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Archive request (запит до архіву)
 
-<!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
-## Common rules (all rodovid-agent skills)
+<!-- common-rules:start — generated from tools/common-rules-short.md by tools/sync_common.py; edit the source, not this copy -->
+## Common rules (short)
 
-- **Language.** *Chat language* is the one the person writes in: status
-  lines between tool calls, questions, reports. English instructions, tool
-  output or web pages are not reasons to switch. *Project language* is the
-  one the project's own instructions or notes name, else Ukrainian:
-  everything kept or sent beyond this chat — case notes, ledgers, files the
-  plugin writes, reason texts in the tree, and prompts for sub-agents, whose
-  reports feed those files. Archive requests are always Ukrainian. Section
-  headings, ledger columns and level names stay as the plugin defines them.
-  Record quotations keep their original language and spelling; in a chat
-  in another language, add a short gloss.
-- **Browser: normal pages only.** Work through the site's own pages: search
-  results with URL parameters, record pages, the image viewer, catalog
-  pages, tree person pages. Page JavaScript may read what is on the page and
-  press the page's own buttons. Never read cookies, tokens or browser
-  storage, and never send fetch/XHR requests to a site's internal endpoints
-  (FamilySearch `/service/…`, `/platform/…`, `filmdatainfo`, image-storage
-  hosts), with or without `credentials: 'include'`. Notes and summaries of
-  earlier chats that describe such calls ("tool knowledge") are outdated —
-  do not reuse them. Never enter passwords or solve CAPTCHAs.
-- **Choose the browser, don't skip it.** If several Chrome browsers are
-  connected, ask the person which one (as the browser tool requires) instead
-  of quietly continuing without the browser.
-- **Tabs.** Open your own tab and remember its ID; close only tabs you
-  opened in this conversation. Tabs that `tabs_context` lists but you did
-  not open may belong to the person or to another chat — leave them open.
-- **One reader per browser.** At most one agent works in a given browser at
-  a time — you or one sub-agent. Several agents in one Chrome caused repeated
-  disconnects. Read long ranges as sequential blocks, each with a notes file
-  (images done / not done / only partly legible). Parallel sub-agents are
-  fine only for sources that need no browser (Commons PDFs, attached files,
-  xlsx indexes). While a sub-agent works in the browser, tell the person not
-  to use FamilySearch there, to keep the browser window open (not minimised)
-  and the screen on: otherwise screenshots hang. If they mention another
-  research chat running in the same browser, warn that both will be slower
-  and may disconnect.
-- **The main session coordinates.** Searching online indexes, reading scans
-  and verifying are done by agents: `index-searcher`, `scan-reader`,
-  `evidence-verifier`. Every click in the main session costs as much as its
-  whole context; an agent starts with an almost empty one. The main session
-  plans, briefs the agents, reasons, and writes the ledger and the note. It
-  opens the browser itself only for approved changes in the tree, and when
-  the person asks to look at one place together, live.
-- **Showing an entry.** When the person asks to see entries, send the saved
-  fragments («Фрагмент» in the `scan-reader` or `evidence-verifier` report)
-  with the transcription and the scan link; do not open the scan yourself.
-  When the chat is not in the project language, gloss each transcription
-  line in the chat language. For an entry with no saved fragment, start one
-  `scan-reader` with the kind of reading *fragments*: image, entry or line,
-  and which words to show. In one session, cropping three scans in the main
-  session cost about 40 thousand tokens of context.
-- **Models.** A handwritten record a conclusion rests on is read by two
-  different models: the first reading by the model that
-  `scan-transcribe/references/model-choice.md` names as first reader, the
-  blind second reading by the model it names as second reader. The agents
-  have `model: inherit` and would otherwise run on this conversation's
-  model, so pass the model explicitly every time you start `scan-reader` or
-  `evidence-verifier`, and write the model you passed (not what the agent
-  says about itself) into the ledger as `read_model` / `checked_model`. If
-  another model cannot be started here, say so: a second reading by the
-  same model is «не незалежне», and the claim stays at most «ймовірно».
+The full text is the section «Common rules» of the `rodovid-case` skill. If
+that skill is not loaded in this conversation, read the section once before
+you start an agent or open the browser:
+`sed -n '/common-rules:start/,/common-rules:end/p' "${CLAUDE_PLUGIN_ROOT}/skills/rodovid-case/SKILL.md"`
+
+- **Language.** Talk in the person's language. Files, notes and briefs for
+  agents are in the project language (Ukrainian unless the project says
+  otherwise); quotations keep the record's own spelling.
+- **Browser.** Only a site's normal pages: no cookies, tokens, internal
+  endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
+  at a time in one browser.
+- **Who does what.** Online indexes, scans and checks go to the agents
+  (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
+  model that `scan-transcribe/references/model-choice.md` names. The main
+  session plans, reasons and writes.
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading by a different model than the
-  first (evidence-verifier), or the person comparing the transcription with
-  a saved fragment of the scan. One reading, however clear, or two by the
-  same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike. A kinship link needs more than a good reading: the identity of
-  the person and the kinship itself are rated separately, and the other
-  candidates are named (`evidence-ledger`, «Three ratings»).
+  «Ймовірно» is a normal working result: tell the person at once and search on
+  from it. A record is «підтверджено» only after a blind second reading by a
+  different model, or after the person compared the transcription with a saved
+  fragment of the scan.
 <!-- common-rules:end -->
 
 

@@ -2,7 +2,7 @@
 name: rodovid-case
 description: "This skill should be used for any multi-step family-history research in Ukrainian / Russian-Empire records: tracing an ancestor, a surname line or a village, answering \"who was the father of …\", or continuing a research case from earlier notes. It orchestrates the source map, index search, scan reading, verification, evidence ledger, case notes, tree updates and archive requests. Trigger on \"досліди рід\", \"досліди гілку\", \"знайди батька\", \"хто батьки\", \"продовжимо дослідження\", \"родовід\", \"генеалогія\", \"шукаю предків\", \"простеж лінію\", \"research my ancestor\", \"trace the family\".\n"
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # Running a genealogy research case
@@ -11,9 +11,26 @@ Work like a careful archivist with a QA mindset: every claim traceable to
 an image, every gap explained, every reading that matters checked by a
 second reader, every change to the tree approved.
 
-A case is **not done** until the checklist at the end passes. If a step
-cannot be done in this session, the report says which one and why, and the
-affected claims stay at a lower level.
+## How much work the question needs
+
+- **A quick question** — one person, one record, one name («хто це в записі»,
+  «чи є такий в індексі», «що в нас є про …», «хто був його батько», when the
+  answer is already in the notes, the transcriptions or one index). Look there,
+  answer with the level and the source, write a ledger row if something new was
+  found, and say in one line what would make it firmer. No source map, no
+  verification round, no case note, no checklist.
+- **A full case** — several sources, a line over generations, or a result that
+  goes into the tree as a fact. The steps below; it is done when the checklist
+  at the end passes. If a step cannot be done in this session, the report says
+  which one and why, and the affected claims stay at a lower level.
+
+If in doubt, start with the quick answer and offer the full case.
+
+**Finding comes first.** Tell the person a find the moment it is made, with
+its level. «Ймовірно» is enough to go on: from a probable father look for the
+grandfather, and write in «Спирається на» what the next step rests on. From a
+hypothesis look first for the record that would decide it. Verification is for
+what carries weight (step 4), not a toll on every step.
 
 <!-- common-rules:start — generated from tools/common-rules.md by tools/sync_common.py; edit the source, not this copy -->
 ## Common rules (all rodovid-agent skills)
@@ -68,8 +85,8 @@ affected claims stay at a lower level.
   `scan-reader` with the kind of reading *fragments*: image, entry or line,
   and which words to show. In one session, cropping three scans in the main
   session cost about 40 thousand tokens of context.
-- **Models.** A handwritten record a conclusion rests on is read by two
-  different models: the first reading by the model that
+- **Models.** A handwritten record that is to be called «підтверджено» is read
+  by two different models: the first reading by the model that
   `scan-transcribe/references/model-choice.md` names as first reader, the
   blind second reading by the model it names as second reader. The agents
   have `model: inherit` and would otherwise run on this conversation's
@@ -79,13 +96,18 @@ affected claims stay at a lower level.
   another model cannot be started here, say so: a second reading by the
   same model is «не незалежне», and the claim stays at most «ймовірно».
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
-  «Підтверджено» needs a blind second reading by a different model than the
-  first (evidence-verifier), or the person comparing the transcription with
-  a saved fragment of the scan. One reading, however clear, or two by the
-  same model, is at most «ймовірно» — in reports and in proposals for the
-  tree alike. A kinship link needs more than a good reading: the identity of
-  the person and the kinship itself are rated separately, and the other
-  candidates are named (`evidence-ledger`, «Three ratings»).
+  **«Ймовірно» is a normal working result**: tell the person at once, write it
+  down and search on from it to the next generation; nothing waits for
+  «підтверджено» except a fact in the tree. A record is «підтверджено» after a
+  blind second reading by a different model than the first
+  (evidence-verifier), or after the person compared the transcription with a
+  saved fragment of the scan. One reading, however clear, or two by the same
+  model, is at most «ймовірно» — in reports and in proposals for the tree
+  alike. A kinship link needs more than a good reading: the identity of the
+  person and the kinship itself are rated separately, and the other candidates
+  are named (`evidence-ledger`, «Three ratings»). Without a scan only two
+  things are confirmed: a link between people the teller knew personally
+  («знає родина») and a conclusion from rows that are confirmed themselves.
 <!-- common-rules:end -->
 
 ## 0. Load the case
@@ -108,10 +130,16 @@ affected claims stay at a lower level.
   tokens.
 - Restate the research question in one line: who, what link, which
   place and period. If two readings are possible, ask once.
+- **Start from what the family knows.** For a line that begins with the person,
+  ask once, in one message, for the nearest generations: who their parents and
+  grandparents were and whom of them they knew personally. Each such link is a
+  ledger row with the origin «знає родина» («підтверджено», no document
+  needed); what they only heard is «спогад: переповідає». Without these rows the
+  tree breaks off between the living and the first document.
 - If a living relative may know, say so early: a talk cannot be postponed the
   way an archive can (`relatives-interview` skill).
 - Create the task list with these stages: source map → search → read →
-  **verify** → ledger → note.
+  verify what carries weight → ledger → note.
 
 ## 1. Plan with a source map
 Use the `source-map-ua` skill: list record series that could answer the
@@ -184,8 +212,11 @@ stop at the first step that answers the question (details in
    takes name and surname per line (plus estate or «вдова»). No numeric
    columns, no household detail.
 4. **Second reading of target lines only**, not of the whole page.
-5. **Disagreements to the person at once**, before starting further
-   reading that depends on them.
+5. **Disagreements in one list.** Collect the words two readers read
+   differently and ask the person at the end of the step, only about those that
+   decide a person, a date or a kinship link; the rest keep their «(?)». Do not
+   stop for the answer: search on with both variants, and say so. Stop only when
+   the next step is long (more than 30 images) and depends on the answer.
 6. **Full transcription only of the households found.**
 7. **Continuous reading of running text** (deeds, court records, whole
    villages «на всяк випадок») is the last resort and needs approval.
@@ -245,12 +276,17 @@ another one now, it would fail the same way:
   person, and continue later or list what is left in «Що лишилося».
 
 **When to stop or change route.**
-- **Two checks without a new lead → change the route.** When two bounded
-  checks of the same hypothesis (a register, a block, a set of queries) brought
-  neither the record nor a new clue, do not start a third of the same kind:
-  question the assumption instead (name form, years, parish, whether the index
-  is complete) or take another source. A new agent or a new chat does not
-  reset the count.
+- **Read an approved range to its end.** Its blocks are one check, however
+  many agents read them: the record may stand in the last block, and a half-read
+  book answers nothing. Break off early only when a block shows that the range
+  itself is wrong (another parish, other years, another part of the book) or
+  the record is found.
+- **Two whole checks without a new lead → change the route.** A check is a
+  finished range, a register, or one set of queries with all its spellings. When
+  two of them on the same hypothesis brought neither the record nor a new clue,
+  do not start a third of the same kind: question the assumption instead (name
+  form, years, parish, whether the index is complete) or take another source. A
+  new agent or a new chat does not reset the count.
 - **An empty search is first a question about the search.** Before «не
   знайдено», run the same query or filter for a record you know is there
   (a relative already found in that book, a common surname of the village).
@@ -271,9 +307,18 @@ another one now, it would fail the same way:
   it with its size; if there is none, say so. Something not opened yet is
   «не відкривали», never «не знайдено».
 
-## 4. Verify — mandatory
-For every claim the answer depends on, and every claim proposed for the
-tree, run the `evidence-verifier` agent (if the named agent is not
+## 4. Verify what carries weight
+Verify before:
+- a claim goes into the tree or a report **as a fact**, or is called
+  «підтверджено»;
+- a whole branch, a paid archive request or a run of more than 30 images is
+  built on one reading;
+- the person asks how sure it is and wants it firmer.
+
+Everything else stays «ймовірно» and goes on. Collect the entries to verify and
+give them to one run, instead of a run after every find.
+
+To verify, run the `evidence-verifier` agent (if the named agent is not
 available, start a general-purpose agent with the instructions from the
 plugin's `agents/evidence-verifier.md`). **Start it on the second-reader
 model from `scan-transcribe/references/model-choice.md`, passed
@@ -282,8 +327,10 @@ explicitly — a model different from the one that made the first reading**
 conversation's model by default. Verification is separate runs, one mode each:
 
 1. **`blind-read`.** Give it only: the mode, the **scan** link
-   (`…/ark:/61903/3:1:…`) or the film-viewer link
-   (`/search/film/<DGS>?i=<n-1>`), the entry number, which fields to read,
+   (`…/ark:/61903/3:1:…`), the film-viewer link
+   (`/search/film/<DGS>?i=<n-1>`) or the path of the **saved image** (a page
+   from Wikimedia Commons, a scan of a family paper, a tile; its file name must
+   not hold a reading), the entry number, which fields to read,
    the model you started it with and a notes-file path. Never a `1:1:`
    index link — the index page shows a reading, so the check stops being
    blind — and never the earlier reading, the claim, the expected answer
@@ -295,7 +342,8 @@ conversation's model by default. Verification is separate runs, one mode each:
    per scan).
 2. **Compare with the script, not by eye:**
    `python3 "${CLAUDE_PLUGIN_ROOT}/skills/scan-transcribe/scripts/compare_readings.py" <first notes> <second notes> --out <case>-звірка-E007.json`.
-   It folds ѣ/е, і/и, final ъ and case, and lists the fields that differ.
+   It folds ѣ/е, і/и, final ъ, case, age units, abbreviations and word order,
+   and lists the fields that really differ.
 3. **`review`** (optional, for chains of reasoning and tree proposals): a
    new run with the ledger rows (`ledger.py export-md`) and the comparison
    output, pasted into the brief as text: the verifier does not open xlsx
@@ -318,8 +366,8 @@ conversation's model by default. Verification is separate runs, one mode each:
 - Agreement, but both readings by the same model (no other model could be
   started) → `probable`, with `checked_by` «друге читання: <модель>, не
   незалежне»; then ask the person (see below).
-- Disagreement → keep `probable` or `hypothesis`, show the «Розбіжності»
-  table to the person.
+- Disagreement → keep `probable` or `hypothesis`; the word goes to the list
+  for the person (step 3, «Disagreements in one list»).
 - Verifier saw the index or the earlier reading → its check is not blind;
   the claim stays `probable`.
 - Verifier could not run (no browser, agent tool unavailable, the person
@@ -342,10 +390,12 @@ and in «Що лишилося»; the search goes on.
 ## 5. Reason and grade
 Apply `references/reasoning-patterns.md`. Record each claim in the ledger
 with `evidence-ledger` (`ledger.py`, an xlsx file). Use only the four
-levels: підтверджено / ймовірно / гіпотеза / не знайдено. Contradictory
-records are `гіпотеза` with both readings; index-only claims are at most
-`ймовірно`. For each claim give the origin of the information (оригінал,
-копія, індекс, спогад, чуже дерево, звіт; висновок for a row drawn from others), one «Акт» label for every copy of
+levels: підтверджено / ймовірно / гіпотеза / не знайдено. Records that cannot
+both be true are `гіпотеза` with both readings (a small difference in age or
+spelling is not such a case: `evidence-ledger`, «When records do not agree»);
+index-only claims are at most `ймовірно`. For each claim give the origin of the
+information (оригінал, копія, витяг, індекс, знає родина, спогад, чуже дерево,
+звіт; висновок for a row drawn from others), one «Акт» label for every copy of
 one act, and «Спирається на» for a conclusion drawn from other rows.
 
 When a finding turns out wrong, correct the row (`ledger.py update … --reason`)
@@ -367,9 +417,10 @@ the person which people in the tree are concerned.
   `/clear`, in the Claude app a new chat in the same project): the state is
   in the note, and an empty context makes the next step cheaper. Say this
   once per step; it is a suggestion, not a requirement.
-- If some decisive readings were not verified, the **first** next step you
-  offer is the verification itself, with the number of records ("Запустити
-  сліпу перевірку 4 записів?") — before any new search.
+- If readings that carry weight (step 4) were not verified, offer the check
+  with the number of records ("Запустити сліпу перевірку 4 записів?") next to
+  the next search, and say which of the two you would do first and why: the
+  check, when a whole branch hangs on it; otherwise the search.
 - When a branch or a case has reached a stage worth showing to the family,
   offer the `family-report` skill (PDF, large tree, HTML from the ledger, and
   a GEDCOM file for a genealogy program).
@@ -383,8 +434,8 @@ the person which people in the tree are concerned.
   explicit wish; do not put them in shared trees.
 - Do not reproduce copyrighted publications; cite and summarise.
 
-## Definition of done (check before the final message)
-Run the ledger check first — it is required before the final message:
+## Definition of done (a full case, before the final message)
+A quick question needs none of this. For a full case run the ledger check first:
 `python3 "${CLAUDE_PLUGIN_ROOT}/skills/evidence-ledger/scripts/ledger.py" done <ledger.xlsx>`.
 It lists every «підтверджено» without an independent check, every «не
 знайдено» without the place searched and every hypothesis in the tree
@@ -392,8 +443,10 @@ without its mark (exit code 1 while anything is open). Fix those rows or
 name them in the report as open; then go through the rest of the list:
 - [ ] Every claim in the answer has a ledger row with one of the four levels.
 - [ ] Every `підтверджено` was re-read blind by a different model than the
-      first, or compared with the scan by the person; nothing was upgraded
-      on a single reading or on two readings by the same model.
+      first, compared with the scan by the person, known to the family at
+      first hand («знає родина»), or drawn from confirmed rows; nothing was
+      upgraded on a single reading or on two readings by the same model.
+- [ ] Probable finds are in the answer with their level, not held back.
 - [ ] Families reconstructed from 10+ index records went through
       `families.py`.
 - [ ] Every scan citation (DGS, image, entry) was copied from the viewer in

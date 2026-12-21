@@ -26,7 +26,8 @@ in the ledger's reasoning.
    searched (which register, how complete).
 
 5. **Age arithmetic.** Ages in revisions/deaths give birth year ±2 (often
-   rounded to 0/5). Compare across records; a 10-year mismatch means a
+   rounded to 0/5, and off by 5 or more in old age). Compare across records; up
+   to about 5 years is ordinary and only noted, a 10-year mismatch means a
    different person or a misread digit.
 
 6. **Household continuity across censuses.** Rumyantsev 1767 → confession

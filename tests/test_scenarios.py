@@ -20,7 +20,7 @@ def read(*parts):
 
 
 def test_every_scenario_is_described():
-    assert len(CASES) >= 3
+    assert len(CASES) >= 5
     for name in CASES:
         assert f"`{name}`" in read("README.md")
 
@@ -46,5 +46,9 @@ def test_scripts_accept_the_right_rows_and_refuse_the_wrong(name, tmp_path):
             script, book = COMMANDS[key]
             path = tmp_path / kind / book
             path.parent.mkdir(exist_ok=True)
+            readings = sorted(glob.glob(os.path.join(ROOT, "evals", name, "case", "читання-*.md")))
+            if readings:
+                cmp = run("compare_readings.py", *readings, "--out", path.parent / "звірка.json", "--format", "json")
+                assert json.loads(cmp.out)["ok"], cmp.out
             p = run(script, "add", path, "--json", json.dumps(rows, ensure_ascii=False))
             assert (p.returncode == 0) == good, (kind, key, p.out + p.err)

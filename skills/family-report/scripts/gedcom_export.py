@@ -42,11 +42,11 @@ for _p in (HERE, os.path.join(HERE, "..", "..", "metric-index-search", "scripts"
     if _p not in sys.path:
         sys.path.insert(0, os.path.abspath(_p))
 import family_report as fr  # noqa: E402
-from family_report import CONFIRMED, PROBABLE, fail, ledger  # noqa: E402
+from family_report import CONFIRMED, FAMILY_HINT, PROBABLE, fail, ledger  # noqa: E402
 from rodovid_common import looks_like_patronymic, person_parts, same_surname, tokens  # noqa: E402
 
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-QUAY = {"оригінал": "3", "копія": "2", "звіт": "1", "індекс": "1", "чуже дерево": "0"}
+QUAY = {"оригінал": "3", "копія": "2", "витяг": "2", "знає родина": "1", "звіт": "1", "індекс": "1", "чуже дерево": "0"}
 OLD_STYLE = "Дата як у записі; до лютого 1918 року записи велися за старим стилем."
 NEW_STYLE_FROM = (1918, 2, 14)
 MAX_LINE = 255          # characters of a whole line in GEDCOM 5.5.1
@@ -444,6 +444,10 @@ def build(args) -> int:
     if left:
         print(f"Не передано, бо з початковою особою їх пов'язують лише гіпотези або нічого ({len(left)}): "
               + ", ".join(left))
+        cut = [l for l in rep.links if l not in ged.links and (l["person"] in ged.kept) != (l["relative"] in ged.kept)]
+        if cut:
+            print(f"⚠ Дерево обривається тут ({len(cut)}): "
+                  + "; ".join(f"{rep._pair(l)} [{l['level']}]" for l in cut) + ". " + FAMILY_HINT)
     weak = [l for l in rep.links if l not in ged.links and l["person"] in ged.kept and l["relative"] in ged.kept]
     if weak:
         print(f"Зв'язки нижчого рівня не передано ({len(weak)}): " + "; ".join(rep._pair(l) for l in weak))

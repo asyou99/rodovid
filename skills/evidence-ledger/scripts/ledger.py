@@ -33,9 +33,10 @@ Claim keys (Ukrainian or English accepted):
   reading / прочитання, identity / тотожність, kinship / спорідненість (three
   separate ratings: підтверджено / ймовірно / гіпотеза / не стосується),
   candidates / інші кандидати (who else it could be and why not),
-  origin / походження (оригінал / копія / індекс / спогад: бачив сам /
-  спогад: переповідає / спогад: невідомо / чуже дерево / звіт / висновок:
-  drawn by us from other rows, named in based_on),
+  origin / походження (оригінал / копія / витяг: official certificate of a
+  ЗАГС or an archive / індекс / знає родина: the teller knew both people /
+  спогад: бачив сам / спогад: переповідає / спогад: невідомо / чуже дерево /
+  звіт / висновок: drawn by us from other rows, named in based_on),
   act / акт (one label for every copy, index row and extract of one act),
   based_on / спирається на (IDs of the rows a conclusion is drawn from)
 
@@ -80,7 +81,19 @@ record about the right person may not say who the father is. So:
     origin given. When a word only looks like kinship («син козака»), write
     kinship = «не стосується»;
   * the origin sets a ceiling: індекс, спогад and звіт — «ймовірно», чуже
-    дерево — «гіпотеза».
+    дерево — «гіпотеза». An official certificate (витяг) has none.
+
+Two kinds of rows are confirmed without a scan of their own (since 0.11.0):
+  * знає родина: a family link between people the teller knew personally
+    («мій батько Семен»), with who says it in `source` and how they know it in
+    `reasoning`; one row — one link, without a date. Dates and places from
+    the same person stay «ймовірно»;
+  * висновок: when at least two rows named in `based_on` are «підтверджено»
+    themselves; identity, kinship and candidates are rated as usual.
+
+«не знайдено» asks for the same as the search log: `reasoning` names the
+control («контроль: …», «суцільне читання: …», «coverage: …») or the row of
+the log («журнал № 3»). A search without a control is «не бачили» in the log.
 
 Corrections. Changing the person, claim, event, date, place or transcript of
 a row needs --reason; the old and new values go to the sheet «Виправлення»,
@@ -204,13 +217,14 @@ LEVELS = {"confirmed": ("підтверджено", "E2EFDA"), "probable": ("й�
 LEGEND = [
     ("підтверджено", "Прочитано на скані першоджерела; вирішальні слова наосліп перечитала інша "
                      "модель (evidence-verifier, звірка без розбіжностей) або людина звірила "
-                     "транскрипцію з фрагментом скана. Без цього — «ймовірно»."),
+                     "транскрипцію з фрагментом скана. Без скана — лише зв'язок людей, яких оповідач знав "
+                     "особисто, і висновок з рядків, що самі підтверджені."),
     ("ймовірно", "Скан прочитав один читач або двічі та сама модель, або є невпевнене слово (?), "
                  "або тотожність особи спирається на кілька незалежних непрямих збігів. Лише "
                  "індекс — максимум «ймовірно»."),
-    ("гіпотеза", "Висновок методом виключення, за одним збігом або коли записи суперечать одне "
-                 "одному. У дерево — лише з позначкою «гіпотеза»."),
-    ("не знайдено", "Шукали — не знайшли. Записати, де саме і чи джерело повне."),
+    ("гіпотеза", "Висновок методом виключення, за одним збігом або коли два записи не можуть бути "
+                 "правдиві разом (різні батьки, дві дати смерті). У дерево — лише з позначкою «гіпотеза»."),
+    ("не знайдено", "Шукали — не знайшли. Записати, де саме, чи джерело повне і який був контрольний пошук."),
 ]
 # explained under the four levels in the sheet «Легенда»
 RATINGS_LEGEND = [
@@ -220,8 +234,9 @@ RATINGS_LEGEND = [
     ("Спорідненість", "Чи запис справді доводить цей родинний зв'язок. «Не стосується» — твердження "
                       "не про спорідненість."),
     ("Інші кандидати", "Хто ще міг би бути цією людиною і чому це не він; якщо інших немає — де їх шукали."),
-    ("Походження відомостей", "Оригінал, копія, індекс, спогад (бачив сам / переповідає / невідомо), "
-                              "чуже дерево, звіт."),
+    ("Походження відомостей", "Оригінал, копія, витяг (офіційна довідка ЗАГСу чи архіву), індекс, знає родина "
+                              "(оповідач особисто знав обох людей), спогад (бачив сам / переповідає / невідомо), "
+                              "чуже дерево, звіт, висновок з інших рядків."),
     ("Акт", "Однакова позначка для всіх копій і витягів одного акта: разом вони — один доказ."),
     ("Спирається на", "ID рядків, з яких зроблено висновок. Коли їх виправляють, висновок треба переглянути."),
 ]
@@ -248,10 +263,18 @@ ORIGINS = {"оригінал": "оригінал", "original": "оригінал
            "спогад: переповідає": "спогад: переповідає", "memoir: retold": "спогад: переповідає",
            "чуже дерево": "чуже дерево", "дерево": "чуже дерево", "tree": "чуже дерево",
            "звіт": "звіт", "довідка": "звіт", "report": "звіт",
+           "витяг": "витяг", "витяг загс": "витяг", "витяг архіву": "витяг", "свідоцтво": "витяг",
+           "свідоцтво загс": "витяг", "довідка загс": "витяг", "довідка архіву": "витяг",
+           "архівна довідка": "витяг", "certificate": "витяг", "extract": "витяг",
+           "знає родина": "знає родина", "зі слів родини": "знає родина", "family knowledge": "знає родина",
            "висновок": "висновок", "conclusion": "висновок"}
 # the highest level a claim may have when it rests only on this kind of information
 ORIGIN_CEILING = {"індекс": "probable", "спогад: бачив сам": "probable", "спогад: переповідає": "probable",
                   "спогад: невідомо": "probable", "звіт": "probable", "чуже дерево": "hypothesis"}
+FAMILY, CONCLUSION = "знає родина", "висновок"
+# how a row says that a search would have shown the record, had it been there
+_CONTROL = re.compile(r"контрол\w*[ \t]*[:—-][ \t]*\w|суцільн\w*\s+читан\w*[ \t]*[:—-][ \t]*\w|coverage|покритт\w*|"
+                      r"журнал\w*(\s+пошук\w*)?\W{0,4}№\s*\d", re.I)
 # a claim about kinship, by its words; godparents are not relatives
 _KINSHIP = re.compile(
     r"\b(син(а|у|ом|и|ів|ові)?|сын(а|у|ом|ья)?|доч(ка|ки|ку|кою|ок|ці|ь|ері|ери|ір)|дон(ька|ьки|ьку|ькою|ьок|ьці)|"
@@ -410,16 +433,74 @@ def ids_in(text) -> list:
     return list(dict.fromkeys(_ROW_ID.findall(str(text or ""))))
 
 
-def gate(c: dict, base_dir=None):
+def gate(c: dict, base_dir=None, rows=None, _seen=()):
     """Raise if a claim may not carry its level. Fills read_model /
     checked_model / checked_kind when they can be read from the other fields
-    or the comparison file, and writes the ratings in their standard words."""
+    or the comparison file, and writes the ratings in their standard words.
+    `rows`: the other rows of the ledger, for a conclusion drawn from them."""
     lvl = c["level"]
-    if lvl == "confirmed" or rating(c, "reading") == "confirmed":
+    if lvl == "confirmed" and origin_of(c) == FAMILY:
+        _family_gate(c)
+    elif lvl == "confirmed" and origin_of(c) == CONCLUSION:
+        _support_gate(c, base_dir, rows, _seen)
+    elif lvl == "confirmed" or rating(c, "reading") == "confirmed":
         _reading_gate(c, base_dir)
     if lvl in ("probable", "hypothesis", "not_found") and not c.get("source"):
         raise GateError(f"Потрібне джерело (де шукали / на чому тримається): {c.get('claim')}")
     _rating_gate(c)
+
+
+def _family_gate(c: dict):
+    """A link between people the teller knew personally needs no scan."""
+    what = c.get("claim")
+    if not is_kinship(c):
+        raise RatingError(f"Зі слів родини підтвердити можна лише родинний зв'язок між людьми, яких оповідач знав "
+                          f"особисто; дати, місця й події — щонайбільше «ймовірно», доки немає документа: {what}")
+    if str(c.get("date") or "").strip():
+        raise RatingError(f"Дату зі слів родини запишіть окремим рядком («ймовірно»), а тут лишіть сам зв'язок: {what}")
+    miss = [text for key, text in (("source", "хто це каже (source)"),
+                                   ("reasoning", "звідки знає обох: жили разом, бачилися (reasoning)"))
+            if not str(c.get(key) or "").strip()]
+    if miss:
+        raise RatingError(f"«{FAMILY}» потребує: {'; '.join(miss)}: {what}")
+    for key in ("identity", "kinship"):
+        c[key] = c.get(key) or LEVELS["confirmed"][0]
+
+
+def _support_gate(c: dict, base_dir, rows, seen):
+    """A conclusion is as firm as the rows it is drawn from."""
+    what, ids = c.get("claim"), ids_in(c.get("based_on"))
+    by_id = {str(r.get("id") or "").strip(): r for r in rows or ()}
+    if len(ids) < 2:
+        raise RatingError(f"Висновок «підтверджено» потребує щонайменше двох рядків у «Спирається на» (based_on): {what}")
+    weak = []
+    for i in ids:
+        r = by_id.get(i)
+        if i in seen or i == str(c.get("id") or ""):
+            weak.append(f"{i} (спирається на цей самий висновок)")
+        elif r is None:
+            weak.append(f"{i} (немає такого рядка)")
+        elif _level_or_none(r.get("level")) != "confirmed":
+            weak.append(f"{i} ({r.get('level') if r.get('level') not in LEVELS else LEVELS[r['level']][0]})")
+        elif _gate_problem(r, base_dir, rows, (*seen, str(c.get("id") or ""))):
+            weak.append(f"{i} (не проходить перевірку реєстру)")
+    if weak:
+        raise RatingError(f"Висновок не певніший за рядки, на які спирається. Ще не підтверджено: {', '.join(weak)} — "
+                          f"запишіть «ймовірно»: {what}")
+
+
+def _search_gate(c: dict):
+    """A new «не знайдено» asks for the same as in the search log. Lowering a
+    stored row to it is never refused: `done` names it instead."""
+    if c["level"] == "not_found" and not has_control(c):
+        raise GateError(f"«не знайдено» без контролю. Допишіть в обґрунтування «контроль: …» (відомий запис, який той "
+                        f"самий пошук знаходить), «суцільне читання: …», «coverage: …» або рядок журналу пошуків "
+                        f"(«журнал № 3»). Якщо контролю не було, це «не бачили» в журналі пошуків, а не рядок "
+                        f"реєстру: {c.get('claim')}")
+
+
+def has_control(c: dict) -> bool:
+    return any(_CONTROL.search(str(c.get(k) or "")) for k in ("reasoning", "source"))
 
 
 def _rating_gate(c: dict):
@@ -428,20 +509,24 @@ def _rating_gate(c: dict):
     origin = origin_of(c)
     if lvl == "not_found":
         return
-    if lvl == "confirmed" and rated["reading"] is None:
+    if lvl == "confirmed" and origin in (FAMILY, CONCLUSION):
+        c["reading"] = rated["reading"] = NOT_APPLICABLE   # nothing of its own was read
+    elif lvl == "confirmed" and rated["reading"] is None:
         c["reading"] = rated["reading"] = "confirmed"      # the reading gate has just been passed
     for key, val in rated.items():
         if val:
             c[key] = val if val == NOT_APPLICABLE else LEVELS[val][0]
     if origin:
         c["origin"] = origin
-    if origin == "висновок" and not ids_in(c.get("based_on")):
+    if origin == CONCLUSION and not ids_in(c.get("based_on")):
         raise RatingError(f"Походження «висновок» потребує «Спирається на» (based_on): з яких рядків його зроблено: {what}")
     ceiling = ORIGIN_CEILING.get(origin)
     if ceiling and RANK[lvl] > RANK[ceiling]:
+        hint = " Офіційна довідка чи свідоцтво ЗАГСу або архіву — це «витяг»." if origin == "звіт" else \
+            " Якщо оповідач особисто знав обох людей, це «знає родина»." if origin.startswith("спогад") else ""
         raise RatingError(f"Походження «{origin}» дає щонайбільше «{LEVELS[ceiling][0]}»: знайдіть оригінал або "
-                          f"копію акта й запишіть її окремим рядком: {what}")
-    if lvl == "confirmed" and is_kinship(c):
+                          f"копію акта й запишіть її окремим рядком.{hint}: {what}")
+    if lvl == "confirmed" and is_kinship(c) and origin != FAMILY:
         miss = []
         if not rated["identity"]:
             miss.append("тотожність (identity): чому запис саме про цю людину")
@@ -477,7 +562,9 @@ def _reading_gate(c: dict, base_dir=None):
             why = f" («{image}» — це індекс, а не знімок)"
         else:
             why = ""
-        raise GateError(f"«підтверджено» без скану неможливе{why}: {c.get('claim')}")
+        hint = (" Без скану підтвердити можна лише зв'язок людей, яких оповідач особисто знав (походження "
+                f"«{FAMILY}»); решта — «ймовірно»") if is_kinship(c) else " Запишіть «ймовірно»"
+        raise GateError(f"«підтверджено» без скану неможливе{why}: {c.get('claim')}.{hint}")
     if not c.get("read_by"):
         raise GateError(f"«підтверджено» без поля «прочитав»: {c.get('claim')}")
     if not c.get("checked_by"):
@@ -585,10 +672,10 @@ def _repaint(wb, ws, cmap) -> tuple:
         if _rgb(ws.cell(row=row, column=1)) != LEVELS[level][1]:
             _paint(ws, row, level, cmap)
             changed += 1
-    rows = {str(r[0].value): _rgb(r[0]) for r in wb[LEGEND_SHEET].iter_rows(min_row=2)} \
+    rows = {str(r[0].value): (_rgb(r[0]), r[1].value) for r in wb[LEGEND_SHEET].iter_rows(min_row=2, max_col=2)} \
         if LEGEND_SHEET in wb.sheetnames else {}
-    legend_ok = all(rows.get(label) == colour for label, colour in LEVELS.values()) and \
-        all(name in rows for name, _ in RATINGS_LEGEND)
+    legend_ok = all(rows.get(name) == (LEVELS[LABEL_TO_LEVEL[name]][1], rule) for name, rule in LEGEND) and \
+        all(rows.get(name, ("", None))[1] == rule for name, rule in RATINGS_LEGEND)
     if not legend_ok:
         _write_legend(wb)
     return changed, unknown
@@ -677,15 +764,6 @@ def _dup_key(c) -> tuple:
     return tuple(" ".join(str(c.get(k) or "").lower().split()) for k in ("person", "claim", "link"))
 
 
-def _next_id(ws, cmap) -> int:
-    top = 0
-    for row in range(2, ws.max_row + 1):
-        m = re.fullmatch(r"E(\d+)", str(ws.cell(row=row, column=cmap["id"]).value or "").strip())
-        if m:
-            top = max(top, int(m.group(1)))
-    return top + 1
-
-
 def _paint(ws, row, level, cmap):
     label, colour = LEVELS[level]
     fill = PatternFill("solid", fgColor=colour)
@@ -712,6 +790,14 @@ def _write_row(ws, row, c, cmap):
 
 def _level_key(label) -> str:
     return LABEL_TO_LEVEL.get(str(label or "").strip().lower(), canon_level(label))
+
+
+def _level_or_none(label):
+    """The key of a level written as a key or as its word, None when unknown."""
+    try:
+        return _level_key(label)
+    except GateError:
+        return None
 
 
 def _same(a, b) -> bool:
@@ -800,26 +886,32 @@ def _levels_down(old, new) -> bool:
 
 def add(path, claims, allow_duplicates=False):
     claims = [_norm_claim(c) for c in claims]
-    errors = []
+    stored = _rows(path) if os.path.exists(path) else []
+    own_ids = [bool(c.get("id")) for c in claims]
+    next_id = max([int(m.group(1)) for r in stored
+                   for m in [re.fullmatch(r"E(\d+)", str(r["id"]).strip())] if m], default=0) + 1
+    for c in claims:
+        if not c.get("id"):
+            c["id"] = f"E{next_id:03d}"
+            next_id += 1
+    errors, base = [], os.path.dirname(os.path.abspath(path))
     for c in claims:
         if not c.get("claim"):
             errors.append(f"Без тексту твердження: {c}")
             continue
         try:
-            gate(c, os.path.dirname(os.path.abspath(path)))
+            gate(c, base, stored + claims)
+            _search_gate(c)
         except GateError as e:
             errors.append(str(e))
     if errors:
         raise GateError("Не додано нічого. Виправте:\n- " + "\n- ".join(errors))
-    wb, ws, cmap = _open(path)
-    existing_ids, existing = set(), {}
-    for row in range(2, ws.max_row + 1):
-        r = _row_dict(ws, row, cmap)
-        if r.get("id"):
-            existing_ids.add(str(r["id"]).strip())
-            existing.setdefault(_dup_key(r), str(r["id"]))
+    existing_ids = {str(r["id"]).strip() for r in stored}
+    existing = {}
+    for r in stored:
+        existing.setdefault(_dup_key(r), str(r["id"]))
     seen = {}
-    for c in claims:
+    for c, own in zip(claims, own_ids):
         k = _dup_key(c)
         if k in existing and not allow_duplicates:
             errors.append(f"Таке твердження вже є ({existing[k]}): {c.get('person')}: {c.get('claim')} — "
@@ -827,26 +919,19 @@ def add(path, claims, allow_duplicates=False):
         elif k in seen and not allow_duplicates:
             errors.append(f"Двічі в одному наборі: {c.get('person')}: {c.get('claim')}")
         seen[k] = True
-        if c.get("id") and str(c["id"]).strip() in existing_ids:
+        if own and str(c["id"]).strip() in existing_ids:
             errors.append(f"ID {c['id']} уже зайнятий")
     if errors:
         raise GateError("Не додано нічого. Виправте:\n- " + "\n- ".join(errors))
-    next_id = _next_id(ws, cmap)
-    added = []
-    for c in claims:
-        cid = c.get("id") or f"E{next_id:03d}"
-        if not c.get("id"):
-            next_id += 1
-        row = ws.max_row + 1
-        c["id"] = cid
-        _write_row(ws, row, {k: c.get(k, "") for k in KEYS}, cmap)
-        _paint(ws, row, c["level"], cmap)
-        added.append(cid)
-    known = existing_ids | set(added)
+    wb, ws, cmap = _open(path)
+    known = existing_ids | {str(c["id"]).strip() for c in claims}
     for c in claims:
         _check_based_on(c["id"], c.get("based_on"), known)
+        row = ws.max_row + 1
+        _write_row(ws, row, {k: c.get(k, "") for k in KEYS}, cmap)
+        _paint(ws, row, c["level"], cmap)
     wb.save(path)
-    print(f"Додано {len(added)}: {', '.join(added)}")
+    print(f"Додано {len(claims)}: {', '.join(str(c['id']) for c in claims)}")
 
 
 def _find_row(ws, cmap, cid):
@@ -929,8 +1014,9 @@ def _change(path, cid, changes: dict, reason=None, wording_only=False, strict=Fa
         c["checked_on"] = dt.date.today().isoformat() if changes["checked_by"] else None
     if "based_on" in changes:
         _check_based_on(cid, changes["based_on"], {str(r["id"]).strip() for r in _sheet_rows(ws, cmap)})
+    others = [r for r in _sheet_rows(ws, cmap) if str(r["id"]).strip() != cid]
     try:
-        gate(c, os.path.dirname(os.path.abspath(path)))
+        gate(c, os.path.dirname(os.path.abspath(path)), others)
     except GateError as e:
         watched = RATING_FIELDS | set(CONTENT_FIELDS) if isinstance(e, RatingError) else GATE_FIELDS
         if strict or watched & set(changes):
@@ -1094,7 +1180,8 @@ def summary(path):
         print("\n⚠ Гіпотези, внесені в дерево — переконатися, що позначені як гіпотеза:")
         for r in weak:
             print(f"  {r['id']} {r['person']}: {r['claim']}")
-    noimg = [r for r in rows if r["level"] == "ймовірно" and not (r.get("image") or r.get("link"))]
+    noimg = [r for r in rows if r["level"] == "ймовірно" and not (r.get("image") or r.get("link"))
+             and str(r.get("origin") or "") not in (FAMILY, CONCLUSION)]
     if noimg:
         print("\n⚠ «ймовірно» без посилання на скан чи індекс:")
         for r in noimg:
@@ -1135,7 +1222,7 @@ def summary(path):
               "`update --link … --image …`):")
         for r in idx:
             print(f"  {r['id']} {r['person']}: {r['claim']}  [{r.get('link') or r.get('image')}]")
-    bad = [(r, why) for r in rows for why in [_gate_problem(r, os.path.dirname(os.path.abspath(path)))] if why]
+    bad = [(r, why) for r in rows for why in [_gate_problem(r, os.path.dirname(os.path.abspath(path)), rows)] if why]
     if bad:
         print(f"\n⚠ Не проходять гейт ({len(bad)}) — `ledger.py check` покаже причини.")
 
@@ -1168,7 +1255,7 @@ def check(path) -> int:
     Exit code 1 if a row fails or an ID is used twice."""
     rows = _rows(path)
     base = os.path.dirname(os.path.abspath(path))
-    bad = [(r, why) for r in rows for why in [_gate_problem(r, base)] if why]
+    bad = [(r, why) for r in rows for why in [_gate_problem(r, base, rows)] if why]
     dups = _duplicate_ids(rows)
     if dups:
         print(f"ID використано двічі або більше: {', '.join(dups)} — дайте одному з рядків новий ID "
@@ -1194,7 +1281,7 @@ class _RatingText(str):
     """A gate problem that concerns the ratings, not the reading."""
 
 
-def _gate_problem(r, base_dir=None):
+def _gate_problem(r, base_dir=None, rows=None, _seen=()):
     """Why a stored row does not pass the gate now, or None."""
     c = dict(r)
     label = str(r.get("level") or "").strip().lower()
@@ -1203,7 +1290,7 @@ def _gate_problem(r, base_dir=None):
     except GateError as e:
         return str(e)
     try:
-        gate(c, base_dir)
+        gate(c, base_dir, rows, _seen)
     except RatingError as e:
         return _RatingText(e)
     except GateError as e:
@@ -1227,7 +1314,7 @@ def done(path) -> int:
             open_items.append(f"{cid} {who} — рівень «{r.get('level')}» не з чотирьох дозволених")
             continue
         if level == "confirmed":
-            why = _gate_problem(r, os.path.dirname(os.path.abspath(path)))
+            why = _gate_problem(r, os.path.dirname(os.path.abspath(path)), rows)
             if isinstance(why, _RatingText):
                 open_items.append(f"{cid} {who} — «підтверджено» лише прочитання: {why}")
             elif why:
@@ -1258,8 +1345,15 @@ def done(path) -> int:
         print(f"\nПідтверджено людиною без фрагмента ({len(nofrag)}) — назвіть це у звіті:")
         for r in nofrag:
             print(f"  - {r.get('id')} {r.get('person')}: {r.get('claim')} — {r.get('fragment')}")
+    unproven = [r for r in rows if str(r.get("level") or "").strip().lower() == "не знайдено"
+                and str(r.get("source") or "").strip() and not has_control(r)]
+    if unproven:
+        print(f"\n«Не знайдено» без контрольного пошуку ({len(unproven)}) — у звіті кажіть «не бачили»:")
+        for r in unproven:
+            print(f"  - {r.get('id')} {r.get('person')}: {r.get('claim')} — {r.get('source')}")
     if waiting:
-        print(f"\nЧекають сліпої перевірки ({len(waiting)}) — запропонуйте її першим наступним кроком:")
+        print(f"\nПрочитано раз, лишаються «ймовірно» ({len(waiting)}). Перевірте пакетом ті, на яких тримається "
+              f"гілка або які йдуть у дерево як факт; решта не зупиняє пошуку:")
         for r in waiting:
             print(f"  - {r.get('id')} {r.get('person')}: {r.get('claim')}")
     return 1 if open_items else 0

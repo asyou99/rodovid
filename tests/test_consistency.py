@@ -14,16 +14,39 @@ def read(path):
         return fh.read()
 
 
-def test_common_rules_identical_in_all_skills():
+def test_common_rules_come_from_their_sources():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import sync_common
-    src = sync_common.source_block()
+    full, short = sync_common.source_block(sync_common.FULL), sync_common.source_block(sync_common.SHORT)
     assert len(SKILLS) == 9
     for path in SKILLS:
-        assert sync_common.copy_in(read(path)) == src, path
+        main = os.path.basename(os.path.dirname(path)) == "rodovid-case"
+        assert sync_common.copy_in(read(path)) == (full if main else short), path
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sync_common.py"), "--check"],
                        capture_output=True)
     assert p.returncode == 0, p.stderr.decode("utf-8", "replace")
+
+
+def test_short_common_rules_keep_what_must_not_be_lost():
+    """A skill used alone has only the short block: the prohibitions and the
+    four levels stand in it, and it says where the full text is."""
+    short = " ".join(read(os.path.join(ROOT, "tools", "common-rules-short.md")).split())
+    for word in ("cookies", "passwords", "CAPTCHAs", "one browser", "model-choice.md", "rodovid-case/SKILL.md",
+                 "підтверджено / ймовірно / гіпотеза / не знайдено", "different model"):
+        assert word in short, word
+    full = read(os.path.join(ROOT, "tools", "common-rules.md"))
+    assert len(short) < len(full) / 2
+
+
+def test_no_trigger_belongs_to_two_skills():
+    import re
+    seen = {}
+    for path in SKILLS:
+        desc = re.search(r"^description:(.*)$", read(path), re.M).group(1)
+        for phrase in re.findall(r'\\"([^"\\]+)\\"', desc):
+            seen.setdefault(phrase.lower(), set()).add(os.path.basename(os.path.dirname(path)))
+    twice = {k: v for k, v in seen.items() if len(v) > 1}
+    assert len(seen) > 60 and not twice, twice
 
 
 def test_model_names_only_in_model_choice():
@@ -31,7 +54,7 @@ def test_model_names_only_in_model_choice():
     names = re.compile(r"\b(Fable|Opus|Sonnet|Haiku)\b", re.I)
     files = SKILLS + glob.glob(os.path.join(ROOT, "agents", "*.md")) + \
         glob.glob(os.path.join(ROOT, "skills", "*", "references", "*.md")) + \
-        [os.path.join(ROOT, "tools", "common-rules.md")]
+        glob.glob(os.path.join(ROOT, "tools", "common-rules*.md"))
     bad = [os.path.relpath(f, ROOT) for f in files
            if not f.endswith("model-choice.md") and names.search(read(f))]
     assert not bad, bad
