@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import difflib
 import glob
+import itertools
 import json
 import os
 import re
 import signal
 import sys
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 
 def setup_console():
@@ -119,6 +121,9 @@ _SURNAME_RULES = [
     ("иха", ("", "й", "а", "о"), True), ("ихи", ("", "й", "а", "о"), True),
     ("ихе", ("", "й", "а", "о"), True), ("иху", ("", "й", "а", "о"), True),
     ("ихой", ("", "й", "а", "о"), True),
+    # unmarried daughters: Ковалівна, Бугаївна, Шульжівна, Саєнківна
+    ("ивна", ("", "й", "а", "о"), True), ("ивни", ("", "й", "а", "о"), True),
+    ("ивну", ("", "й", "а", "о"), True), ("ивною", ("", "й", "а", "о"), True),
     # adjective type: Лысый / Лысой / Лысая / Лысого / Лысому
     ("ий", ("ий", "ой"), False), ("ой", ("ий", "ой"), False), ("ая", ("ий", "ой"), False),
     ("яя", ("ий",), False), ("ого", ("ий", "ой"), False), ("его", ("ий",), False),
@@ -252,24 +257,39 @@ def _known(cands):
             return NAME_CANON[norm(c)]
     return None
 
-# patronymic endings, longest first; "a" = from a name in -а/-я
-# (Ильич, Кузьминична, Никитин ← Илья, Кузьма, Никита)
-_PATR_ENDINGS = [
-    ("инична", "a"), ("овича", ""), ("евича", ""), ("ович", ""), ("евич", ""),
-    ("овной", ""), ("евной", ""), ("овна", ""), ("евна", ""), ("ична", "a"),
-    ("овой", ""), ("евой", ""), ("овою", ""), ("евою", ""), ("ову", ""), ("еву", ""),
-    ("ова", ""), ("ева", ""), ("ого", ""), ("ому", ""), ("иной", "a"), ("ину", "a"),
-    ("ина", "a"), ("ича", "a"), ("ов", ""), ("ев", ""), ("ин", "a"), ("ич", "a"),
-]
+def _patronymic_endings():
+    """(ending, kind), longest first; kind "a" = from a name in -а/-я
+    (Ильич, Кузьминична, Никитин ← Илья, Кузьма, Никита). After norm(), so
+    -івна and -ївна are «ивна», -ыч is «ич»."""
+    fem = ("а", "и", "е", "у", "ою", "ой", "ию")
+    masc = ("", "а", "у", "ем", "еви", "е", "и")
+    out = [(f"{x}вн{c}", "") for x in "оеиу" for c in fem]               # Ивановна, Іванівна, Іванувна
+    out += [(f"{x}{c}", "a") for x in ("иничн", "инишн", "ичн", "ишн") for c in fem]   # Ильинична, Никитишна
+    out += [(f"{x}вич{c}", "") for x in "ое" for c in masc]
+    out += [(f"ич{c}", "a") for c in masc]                              # Ильич, Лукич, Иваныч
+    out += [(f"{x}в{c}", "") for x in "ое" for c in ("", "а", "у", "ой", "ою", "ои", "им")] + [("ив", "")]
+    out += [(f"ин{c}", "a") for c in ("", "а", "у", "ой", "ою", "ои", "им")]
+    out += [("ого", ""), ("ому", "")]
+    out += [(f"вн{c}", "") for c in fem]                                # Николавна
+    return sorted(out, key=lambda x: -len(x[0]))
+
+
+_PATR_ENDINGS = _patronymic_endings()
+_SHORT_PATR = {"палич": "Павел", "пална": "Павел"}
 _VOWELS = "аеиоуюяй"
 
 
 def canon_patronymic(patr: str) -> str:
-    """'Феодорова' / 'Федоров' / 'Федорович' -> canonical father's name 'феодор'.
-    Handles the inserted «л» after a labial (Яковлев, Иевлев), a fleeting
-    vowel (Павлов, Львов) and the short forms -ич / -инична / -ин
-    (Ильич, Кузьминична, Никитин)."""
+    """'Феодорова' / 'Федоров' / 'Федорович' / 'Федорівна' -> canonical
+    father's name 'феодор'. Handles the inserted «л» after a labial (Яковлев,
+    Иевлев), a fleeting vowel (Павлов, Львов), the short forms -ич / -инична /
+    -ин (Ильич, Кузьминична, Никитин), spoken forms (Николавна, Никитишна,
+    Степанна, Иваныч) and the father's name itself («дочь Ивана»)."""
     n = norm(patr)
+    if n in _SHORT_PATR:
+        return canon_given(_SHORT_PATR[n])
+    if re.search(r"[^аеиоуюя]на$", n) and n[:-2] in NAME_CANON:          # Степанна, Михална
+        return NAME_CANON[n[:-2]]
     root, kind = n, ""
     for ending, k in _PATR_ENDINGS:
         if n.endswith(ending) and len(n) - len(ending) >= 2:
@@ -287,8 +307,9 @@ def canon_patronymic(patr: str) -> str:
     for r in roots:
         if kind == "a":
             cands += [r + "а", r + "я", r + "ия"]
-        cands += [r, r + "ий", r + "ей", r + "ай", r + "й", r + "а", r + "о", r + "ия", r + "ь"]
-    found = _known(cands)
+        cands += [r, r + "ий", r + "ей", r + "ай", r + "й", r + "а", r + "о", r + "ия", r + "я"]
+    cands += [root + "ов", root + "ив"]                                 # Якович, Яківна
+    found = _known(cands) or given_form(n)
     if found:
         return found
     # not in given_names.json: best guess at the nominative
@@ -334,6 +355,25 @@ def given_form(word: str):
                 if st + b in NAME_CANON:
                     return NAME_CANON[st + b]
     return None
+
+
+_MALE_IN_A = {"илия", "никита", "савва", "косма", "фома", "лука", "сила", "захария"}
+# women's names that look like the genitive of a man's name
+_WOMAN_OR_GENITIVE = {norm(w) for w in ("Александра", "Олександра", "Феодора", "Федора", "Хведора", "Валентина",
+                                        "Евгения", "Євгенія", "Зиновия", "Зіновія", "Устина", "Юстина", "Иустина",
+                                        "Марина", "Кирила")}
+
+
+def _gender(word: str) -> str:
+    """'m', 'f' or '' (not a known given name, or it can be both)."""
+    canon = given_form(word)
+    if not canon or norm(word) in _WOMAN_OR_GENITIVE:
+        return ""
+    return "f" if (canon[-1] in "ая" and canon not in _MALE_IN_A) or canon == "любов" else "m"
+
+
+def _is_nominative(word: str) -> bool:
+    return norm(word) in NAME_CANON
 
 
 def nominative_given(word: str) -> str:
@@ -427,88 +467,243 @@ _ESTATE_STARTS = (
     "купч", "крестьян", "селян", "собственн", "казенн", "помещич", "государствен",
     "солдат", "рядов", "запасн", "отставн", "билетн", "бессрочн", "унтер", "офицер",
     "фелдфебел", "ефрейтор", "дворян", "почетн", "граждан", "корнетск", "внук",
-    "однодвор", "вдов", "девиц", "дивиц", "жена", "законн",
+    "однодвор", "вдов", "девиц", "дивиц", "девк", "дивк", "жена", "законн",
 )
-_PATRONYMIC_END = re.compile(r"(ович|евич|овна|евна|ична|инична|ич|ов|ев|ова|ева|ин|ина)$")
+# «Козаченко», «Вдовиченко», «Солдатов» are surnames, not estates
+_SURNAME_NOT_ESTATE = re.compile(r"(енк[оауи]|енком|ч?ук|ч?ука|ск[ио]й|ов|ев|ович|евич)$")
+_FEM = "(а|и|е|у|ою|ой|ию)"                                                  # endings of -овна, -івна
+_PATRONYMIC_END = re.compile(rf"([оеиу]вн{_FEM}|и[чш]н{_FEM}|[ое]вич(а|у|ем|еви)?|ич|[ое]в[ау]?|ив|ин[ау]?)$")
+# after a given name these are patronymics; -ов, -ин and the like may be a surname as well
+_PATRONYMIC_ONLY = re.compile(rf"([оеиу]вн{_FEM}|[ое]вич(а|у|ем|еви)?)$")
+_PATRONYMIC_SHORT = re.compile(rf"(и[чш]н{_FEM}|ич|[^аеиоуюя]на)$")           # Ильич, Лукична, Степанна
+# words of a marriage entry that are not names: «понял себе девицу …»
+_FORMULA = {norm(w) for w in ("понял", "поял", "поняв", "взял", "взяв", "себе", "его", "ея", "сей", "оный", "венчан",
+                              "повенчан", "женился", "первым", "вторым", "третьим", "браком", "первый", "второй")}
 
 
 def is_estate_word(word: str) -> bool:
     n = norm(word).strip("-")
+    if _SURNAME_NOT_ESTATE.search(n):
+        return False
     return any(n.startswith(e) for e in _ESTATE_STARTS) or any(
         part and any(part.startswith(e) for e in _ESTATE_STARTS) for part in n.split("-")[:1])
 
 
 def looks_like_patronymic(word: str) -> bool:
+    return _surely_patronymic(word) or bool(_PATRONYMIC_END.search(norm(word)) and _known_father(word))
+
+
+def _surely_patronymic(word: str) -> bool:
+    """-ович, -овна, -івна; -ич, -ична only after a known name (Пшенична is a surname)."""
     n = norm(word)
-    if re.search(r"(ович|евич|овна|евна|ична)$", n):
-        return True
-    return bool(_PATRONYMIC_END.search(n)) and canon_patronymic(word) in KNOWN_GIVEN
+    return bool(_PATRONYMIC_ONLY.search(n) or (_PATRONYMIC_SHORT.search(n) and _known_father(word)))
 
 
-def person_parts(cell: str):
-    """(given, patronymic, surname) as written, from one person's text such as
-    'козак города Борзны Яков Антониев Третьяк' or 'Козак Яков Третьяк'.
-    Estate and rank words before the given name are dropped whatever their
-    case; if the first word is not a known given name and a later one is,
-    the parse starts at the known name."""
-    text = UNCERTAIN_RE.sub("", PLACE_RE.sub("", str(cell or "")))
-    words = [t.strip("-") for t in tokens(text) if len(t.strip("-")) > 1]
-    first = next((i for i, w in enumerate(words) if w[:1].isupper() and given_form(w)), None)
+def _known_father(word: str) -> bool:
+    return canon_patronymic(word) in KNOWN_GIVEN
+
+
+# who the person is to the one named next to them; norm() of every written form
+_RELATION_WORDS = {norm(w): rel for rel, words in {
+    "сын": "сын сн син сына сина сыну синові сыном сином",
+    "дочь": "дочь дочерь дочери дочерью дочка дочки дочку дочкою доч дч дщерь дщери дщи донька доньки донку доньку",
+    "дитя": "дитя дитина дитини младенец младенца ребенок ребенка немовля",
+    "жена": "жена жены жену женою жінка жінки жінку жона дружина дружини дружину",
+    "вдова": "вдова вдва вдовы вдову вдови удова удовы вдовица",
+}.items() for w in words.split()}
+_CHILD_WORDS = {"сын", "дочь", "дитя"}
+_TITLO = re.compile("[\u0483-\u0487]")                                      # сн҃ъ, дщ҃и
+
+
+def _names(text, relations=False) -> list:
+    """Capitalised words of one person's text, without places and formulas."""
+    text = UNCERTAIN_RE.sub("", PLACE_RE.sub("", str(text or "")))
+    words = [t.strip("-") for t in tokens(text)]
+    return [w for w in words if len(w) > 1 and w[:1].isupper() and norm(w) not in _FORMULA
+            and (relations or norm(w) not in _RELATION_WORDS)]
+
+
+class Person(NamedTuple):
+    given: str
+    patronymic: str
+    surname: str
+    unsure: bool = False         # the order of the words allows another reading
+
+
+def _parts(text) -> Person:
+    """One person's text without a relation word -> given, patronymic, surname."""
+    words = _names(text)
+    first = next((i for i, w in enumerate(words) if given_form(w)), None)
     if first is None:
-        # no known given name: fall back to capitalised words, minus estates
-        caps = [w for w in words if w[:1].isupper()]
+        # no known given name: the capitalised words, minus estates
+        caps = list(words)
         while len(caps) > 1 and is_estate_word(caps[0]):
             caps = caps[1:]
         if len(caps) >= 3:
-            return caps[-3], caps[-2], caps[-1]
+            if looks_like_patronymic(caps[-1]) and not looks_like_patronymic(caps[-2]):
+                return Person(caps[-2], caps[-1], caps[-3], not _surely_patronymic(caps[-1]))
+            return Person(caps[-3], caps[-2], caps[-1])
         if len(caps) == 2:
             if looks_like_patronymic(caps[1]):
-                return caps[0], caps[1], ""
-            return caps[0], "", caps[1]
-        if len(caps) == 1:
-            return caps[0], "", ""
-        return "", "", ""
-    lead = [w for w in words[:first] if w[:1].isupper() and not is_estate_word(w)]
-    given = words[first]
-    rest = [w for w in words[first + 1:] if w[:1].isupper()]
+                return Person(caps[0], caps[1], "")
+            return Person(caps[0], "", caps[1])
+        return Person(caps[0] if caps else "", "", "")
+    unsure = False
+    after = words[first + 1:]
+    if after and _is_nominative(words[first]) and _is_nominative(after[0]) and not is_estate_word(after[0]):
+        # two given names in a row, one of them is a surname: «Гнат Степан Петрович»
+        unsure = True
+        if len(after) > 1 and _surely_patronymic(after[1]):
+            first += 1
+            unsure = False
+    given, lead, rest = words[first], words[:first], words[first + 1:]
+    before = [w for w in lead if not is_estate_word(w)]
     patr, surname = "", ""
-    if rest and ((len(rest) > 1 and _PATRONYMIC_END.search(norm(rest[0])))
-                 or (looks_like_patronymic(rest[0]) and (len(rest) > 1 or not lead))):
+    if len(rest) > 1 and _surely_patronymic(rest[-1]) and _known_father(rest[-1]) and not _surely_patronymic(rest[0]):
+        patr, rest, unsure = rest[-1], rest[:-1], True                   # «Петро Шевченко Іванович»
+    elif rest and ((len(rest) > 1 and _PATRONYMIC_END.search(norm(rest[0]))) or looks_like_patronymic(rest[0])):
         patr, rest = rest[0], rest[1:]
+        # «Шевченко Петро Іванович» is plain, «Третьяк Яков Антониев» may also be a man called Антониев
+        unsure = unsure or bool(before and not rest and not _surely_patronymic(patr))
+    if patr and not rest and not before and re.search(r"[ое]вич$", norm(patr)) and not _known_father(patr):
+        patr, rest = "", [patr]                                          # «Петро Попович»
+        unsure = True
     if rest:
         surname = rest[-1]
-    elif lead:
-        surname = lead[-1]          # surname written first: 'Третьяк Яков Антониев'
-    return given, patr, surname
+    elif before:
+        surname = before[-1]
+    elif lead and patr and _surely_patronymic(patr) and norm(lead[-1]) in ("козак", "казак"):
+        surname, unsure = lead[-1], True                                 # «Козак Петро Іванович»: estate or surname
+    elif patr and not _known_father(patr):
+        unsure = True                                                    # «Марія Ковалівна»: daughter of Коваль?
+    return Person(given, patr, surname, unsure)
+
+
+def person_checked(cell: str) -> Person:
+    """(given, patronymic, surname, unsure) as written, from one person's text:
+    'козак города Борзны Яков Антониев Третьяк', 'Козак Яков Третьяк',
+    'Третьяк Яков Антонович', 'Якова Третьяка сн Антон', 'Мария дочь Якова'.
+    Estate and rank words before the given name are dropped whatever their
+    case. With a father in the text and no patronymic of their own, a child
+    gets the father's name as written («Якова»); a wife gets the husband's
+    surname. `unsure`: the order of the words allows another reading."""
+    rows = split_relation(cell)
+    if not rows:
+        return Person("", "", "")
+    text = next((t for t, head, _ in reversed(rows) if head), rows[-1][0])
+    given, patr, surname, unsure = _parts(text)
+    for t, head, rel in rows:
+        if t != text or not head:
+            continue
+        h = _parts(head)
+        unsure = unsure or h.unsure
+        if rel in _CHILD_WORDS and _gender(h.given) != "f":
+            patr = patr or h.given
+        surname = surname or h.surname
+    return Person(given, patr, surname, unsure)
+
+
+def person_parts(cell: str):
+    """(given, patronymic, surname) of person_checked()."""
+    return tuple(person_checked(cell)[:3])
 
 
 _PERSON_SPLIT = re.compile(r";|,|\s+и\s+|\s+і\s+|\s+та\s+")
-_RELATION = re.compile(r"\s+(сын|сина|дочь|дочерь|дочка|младенец|младенца|дитя|ребенок|жена|вдова)\s+",
-                       re.I)
 
 
-_CHILD_WORDS = {"сын", "сина", "дочь", "дочерь", "дочка", "младенец", "младенца", "дитя", "ребенок"}
+def _second_given(text):
+    """Where the father's or husband's name begins in «Мария Якова Третьяка
+    [дочь]», or None: «Мария Яковлева [дочь]»."""
+    found = [m for m in TOKEN_RE.finditer(text) if m.group()[:1].isupper() and given_form(m.group())]
+    if len(found) < 2:
+        return None
+    a, b = found[0].group(), found[1].group()
+    if _is_nominative(b) and not (_gender(a) == "f" and _gender(b) == "m"):
+        return None
+    return found[1].start()
+
+
+def _dependant_first(before, after, rel) -> str:
+    """How two texts around a relation word are connected: 'head' («Якова
+    Третьяка сын Антон»), 'dependant' («Антон сын Якова Третьяка») or 'same'
+    («Антон Яковлев сын Третьяк», one person)."""
+    left, right = _names(before), _names(after)
+    a = next((w for w in left if given_form(w)), "")
+    b = next((w for w in right if given_form(w)), "")
+    ga, gb = _gender(a) if a else "", _gender(b) if b else ""
+    woman = rel in ("дочь", "жена", "вдова")
+    if not b:
+        if not a or not (_is_nominative(a) or (woman and ga == "f")):
+            return "head"
+        if _PATRONYMIC_END.search(norm(left[-1] if len(left) > 1 else right[0])):
+            return "same"
+        return "dependant" if len(left) == 1 or (woman and ga == "f") else "head"
+    if woman and "m" in (ga, gb):
+        return "dependant" if gb == "m" and ga != "m" else "head"
+    if rel == "сын" and "f" in (ga, gb):
+        return "head" if ga == "f" else "dependant"
+    return "dependant" if (not a or _is_nominative(a)) and not _is_nominative(b) else "head"
+
+
+def split_relation(cell: str) -> list:
+    """[(text, head, relation)] of a text about one family, in any order:
+    «Козака Петра Бугая жена Анна», «Анна дочь Петра Бугая», «Анна Петра Бугая
+    дочь» -> ('Анна', 'Козака Петра Бугая', 'жена' / 'дочь'), with the head as a
+    person of its own; «Иван Петров сын Бугай» is one person."""
+    cell = _TITLO.sub("", str(cell or ""))
+    clean = lambda t: " ".join(t.split()).strip(" .:—–-")                                    # noqa: E731
+    pieces, relations, end = [], [], 0
+    for m in TOKEN_RE.finditer(cell):
+        rel = _RELATION_WORDS.get(norm(m.group()))
+        if rel:
+            pieces.append(clean(cell[end:m.start()]))
+            relations.append(rel)
+            end = m.end()
+    pieces.append(clean(cell[end:]))
+    if not relations:
+        return [(pieces[0], None, "")] if pieces[0] else []
+    out = []
+    cur, head, rel_to_head, written = pieces[0], None, "", False
+    for rel, nxt in zip(relations, pieces[1:]):
+        if not _names(cur):                                    # «вдова Мария …», «понял себе дочь …»
+            cur, head, rel_to_head, written = nxt if _names(nxt) else f"{cur} {nxt}".strip(), None, "", False
+            continue
+        if not _names(nxt):                                    # the relation word stands last
+            cut = _second_given(cur)
+            if cut is not None:
+                cur, father = clean(cur[:cut]), clean(cur[cut:])
+                if head and not written:
+                    out.append((cur, head, rel_to_head))
+                out += [(father, None, ""), (cur, father, rel)]
+                written = True
+            continue
+        how = _dependant_first(cur, nxt, rel)
+        if how == "same":
+            cur = f"{cur} {nxt}"
+            continue
+        if how == "dependant":
+            if head and not written:
+                out.append((cur, head, rel_to_head))
+            out += [(nxt, None, ""), (cur, nxt, rel)]
+            written = True
+            continue
+        if not written:
+            out.append((cur, head, rel_to_head))
+        base = cur
+        if head and rel in _CHILD_WORDS and (rel_to_head not in _CHILD_WORDS or _is_nominative(_parts(cur).given)):
+            base = head                                        # another child, or a child named after the mother
+        elif head and rel_to_head in _CHILD_WORDS and not _parts(cur).surname:
+            base = f"{cur} {_parts(head).surname}".strip()
+        cur, head, rel_to_head, written = nxt, base, rel, False
+    if not written and cur:
+        out.append((cur, head, rel_to_head))
+    return out
 
 
 def split_persons(cell: str):
     """Split a cell into persons: «Иван Петров Бугай и девица Мария Иванова
-    Шульга» -> two persons. A relation word keeps the dependant with its head:
-    «Козака Петра Бугая жена Анна» -> ('Козака Петра Бугая', None, ''),
-    ('Анна', 'Козака Петра Бугая', 'жена'). Returns (text, head, relation)."""
-    out = []
-    for part in _PERSON_SPLIT.split(str(cell or "")):
-        part = part.strip()
-        if not part:
-            continue
-        pieces = _RELATION.split(part)
-        head = pieces[0].strip()
-        if head:
-            out.append((head, None, ""))
-        for i in range(1, len(pieces) - 1, 2):
-            dep = pieces[i + 1].strip()
-            if dep:
-                out.append((dep, head or None, pieces[i].lower()))
-    return out
+    Шульга» -> two persons, each as split_relation() gives it."""
+    return [row for part in _PERSON_SPLIT.split(str(cell or "")) for row in split_relation(part)]
 
 
 def person_matches(text, head, relation, surnames, mode="exact", threshold=0.82,
@@ -528,17 +723,42 @@ def person_matches(text, head, relation, surnames, mode="exact", threshold=0.82,
     if not best:
         return None
     g, p, _ = person_parts(text)
+    if _is_person(g, p, head, relation, given, patronymic):
+        return best
+    # the same words in another order: a lead to look at, not a match
+    if _reordered(text, surnames, mode, threshold, same_start, given, patronymic):
+        return Match(best.token, min(best.score, 0.9), "reordered")
+    return None
+
+
+def _is_person(g, p, head, relation, given, patronymic) -> bool:
     if given and (not g or nominative_given(g) != canon_given(given)):
-        return None
+        return False
+    if not patronymic:
+        return True
+    have = canon_patronymic(p) if p else ""
+    if not have and head and relation in _CHILD_WORDS:
+        hg = person_parts(head)[0]
+        have = nominative_given(hg) if hg else ""
+    return have == _father_name(patronymic)
+
+
+def _father_name(patronymic) -> str:
+    return canon_patronymic(patronymic) if looks_like_patronymic(patronymic) else canon_given(patronymic)
+
+
+def _reordered(text, surnames, mode, threshold, same_start, given, patronymic) -> bool:
+    """Do different words of one person's text fit the surname, the given name
+    and the patronymic, whatever their order? «Гнат Степан» is Степан Гнат."""
+    words = [w for w in _names(text)]
+    tests = [lambda w: any(match_surname(w, q, mode, threshold, same_start) for q in surnames)]
+    if given:
+        tests.append(lambda w: given_form(w) == canon_given(given))
     if patronymic:
-        want = canon_patronymic(patronymic) if looks_like_patronymic(patronymic) else canon_given(patronymic)
-        have = canon_patronymic(p) if p else ""
-        if not have and head and relation in _CHILD_WORDS:
-            hg = person_parts(head)[0]
-            have = nominative_given(hg) if hg else ""
-        if have != want:
-            return None
-    return best
+        tests.append(lambda w: bool(_PATRONYMIC_END.search(norm(w)) and canon_patronymic(w) == _father_name(patronymic)))
+    if len(words) > 6:
+        return False
+    return any(all(t(w) for t, w in zip(tests, order)) for order in itertools.permutations(words, len(tests)))
 
 
 # ---------------------------------------------------------------- workbooks

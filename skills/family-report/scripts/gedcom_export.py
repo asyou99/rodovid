@@ -43,7 +43,7 @@ for _p in (HERE, os.path.join(HERE, "..", "..", "metric-index-search", "scripts"
         sys.path.insert(0, os.path.abspath(_p))
 import family_report as fr  # noqa: E402
 from family_report import CONFIRMED, FAMILY_HINT, PROBABLE, fail, ledger  # noqa: E402
-from rodovid_common import looks_like_patronymic, person_parts, same_surname, tokens  # noqa: E402
+from rodovid_common import person_checked, person_parts, same_surname, tokens  # noqa: E402
 
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 QUAY = {"оригінал": "3", "копія": "2", "витяг": "2", "знає родина": "1", "звіт": "1", "індекс": "1", "чуже дерево": "0"}
@@ -111,8 +111,6 @@ def split_name(name):
     """(given and patronymic, surname) in the order GEDCOM wants."""
     words = tokens(name)
     given, patr, surname = person_parts(name)
-    if not patr and len(words) == 3 and given == words[1] and looks_like_patronymic(words[2]):
-        surname = words[0]              # «Вербовий Степан Гнатович»
     if not surname and len(words) > 1:
         surname = next((w for w in reversed(words) if w not in (given, patr)), "")
     rest = [w for w in words if w != surname]
@@ -455,6 +453,10 @@ def build(args) -> int:
         print(("Дати без доказу передано з приміткою" if args.with_unsourced else
                "Дати й місця без доказу не передано (додасть --with-unsourced)")
               + f" ({len(ged.bare)}): " + "; ".join(ged.bare))
+    unsure = [f"{i} «{rep.people[i]['name']}» → прізвище {split_name(rep.people[i]['name'])[1] or '—'} (?)"
+              for i in ged.kept if person_checked(rep.people[i]["name"]).unsure]
+    if unsure:
+        print(f"Порядок слів в імені непевний, перевірте прізвище ({len(unsure)}): " + "; ".join(unsure))
     guarded = [i for i in ged.kept if rep.people[i]["protected"]]
     if guarded:
         how = "без імен" if args.living == "hide" else "лише ім'я"

@@ -16,6 +16,8 @@ Each hit shows year, sheet, church, record number, date, the role in which
 the surname appears (батько, мати, хрещені, поручителі, ...), the matched
 spelling with its score, the image file and the transcriber's note.
 Fuzzy hits (score < 1) are leads, not identifications: verify on the scan.
+With --given or --patronymic a person whose words fit only in another order
+(«Гнат Степан» for Степан Гнат) is shown as «з перестановкою слів».
 """
 from __future__ import annotations
 
@@ -143,7 +145,8 @@ def main(argv=None):
     out.write("| Рік | Книга | Церква | № | Дата | Роль | Написання (оцінка) | Запис | Скан | Примітка |\n")
     out.write("|---|---|---|---|---|---|---|---|---|---|\n")
     for h in hits:
-        mark = "" if h["how"] == "exact" else f" ({h['how']} {h['score']})"
+        mark = "" if h["how"] == "exact" else (
+            " (з перестановкою слів)" if h["how"] == "reordered" else f" ({h['how']} {h['score']})")
         note = (h["note"] if h["note"] not in ("None", "") else "").replace("|", "/")
         out.write(f"| {h['year']} | {h['sheet']} | {h['church']} | {h['no']} | {h['date']} | "
                   f"{h['role']} | {h['matched']}{mark} | {h['summary'].replace('|', '/')} | "

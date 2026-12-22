@@ -136,14 +136,17 @@ def parse_range(text):
 def expand_ranges(text):
     """'135–140, 142' -> [135, …, 140, 142]; scan codes and file names stay
     themselves: '3:1:AAA-1, b2.jpg' -> ['3:1:AAA-1', 'b2.jpg']."""
-    out = []
-    for part in re.split(r"[,;]", str(text or "")):
+    out, text = [], str(text or "")
+    coded = bool(_ARK.search(text) or _FILE.search(text))
+    for part in re.split(r"[,;]", text):
         named = _ARK.findall(part) or _FILE.findall(part)
         if named or "://" in part:
             out += [image_id(x) for x in named or [part]]
             continue
-        r = parse_range(re.sub(r"\([^)]*\)", " ", part))
-        if r:
+        part = re.sub(r"\([^)]*\)", " ", part)
+        r = parse_range(part)
+        # beside scan codes «… and neighbours, up to 20 in all» is not image 20
+        if r and not (coded and image_number(part) is None):
             out += list(range(r[0], r[1] + 1))
     return out
 

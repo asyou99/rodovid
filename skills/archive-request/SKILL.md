@@ -2,7 +2,7 @@
 name: archive-request
 description: "This skill should be used when the person wants a letter or request written to an archive: records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that holds the place's records, e.g. ДАПО, ДАСО, ДАХО, ДАЧО, ДАКО; or ЦДІАК / ЦДІАЛ), or 20th-century records from ГДА СБУ, the Archive of National Memory, ДРАЦС or Arolsen — drafting a request (запит) for a genealogical search or for copies of specific cases. Not for finding out where records are or whether they are online: that is source-map-ua. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАПО\", \"запит до ЦДІАК\", \"запит до СБУ\", \"запит на справу репресованого\", \"замовити фільтраційну справу\", \"замовити довідку з ЗАГСу\", \"як замовити в архіві\", \"archive request\".\n"
 metadata:
-  version: "0.11.0"
+  version: "0.11.1"
 ---
 
 # Archive request (запит до архіву)

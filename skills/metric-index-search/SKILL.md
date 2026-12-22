@@ -2,7 +2,7 @@
 name: metric-index-search
 description: "This skill should be used when searching transcribed metric-book indexes (Excel workbooks with sheets Рождения / Браки / Смерти) for a person, surname or family, reconstructing sibships, checking which churches and months a set of indexes covers, or QA-checking a transcription workbook. Trigger on \"знайди в метриках\", \"пошукай прізвище\", \"хто з Третяків\", \"всі записи про\", \"діти Якова\", \"хрещені\", \"поручителі\", \"чи повний рік\", \"покриття метрик\", \"перевір транскрипцію\", \"search the metric index\", or when xlsx files named like \"Борзнянський повіт 1890 рік метрики.xlsx\" are attached.\n"
 metadata:
-  version: "0.11.0"
+  version: "0.11.1"
 ---
 
 # Searching metric-book indexes
@@ -47,7 +47,10 @@ match sheets by name and columns by header, and fold spelling variants:
 Ukrainian/Russian/pre-reform letters (і/и/ы, є/е/ѣ, ь/ъ), surname case
 endings (Третьяк = Третяк = Третьякова), church vs. vernacular given names
 (Иоанн = Іван, Иаков = Яків, Адария = Дарія; list in `given_names.json`)
-and patronymic forms (Николаев/Николаевна → Николай).
+and patronymic forms (Николаев/Николаевна/Миколаївна/Николавна → Николай).
+A name is read in any usual order: «Третьяк Яков Антонович», «Мария дочь
+Якова», «Якова Третьяка сн Антон», «Мария Якова Третьяка дочь». When the
+order allows another reading, the scripts say so with «(?)»: check the scan.
 
 Run them as `python3 "${CLAUDE_SKILL_DIR}/scripts/search_index.py" …` (they
 import `rodovid_common.py` from the same folder, so any working directory
@@ -65,7 +68,7 @@ read the workbook some other way.
 
 | Script | Use |
 |---|---|
-| `search_index.py PATHS --surname X [--surname Y] [--given] [--patronymic] [--role] [--kind] [--years] [--church] [--mode exact\|prefix\|fuzzy]` | Every record mentioning the surname, one line per record, with the role it appears in (батько, мати, хрещені, наречений, поручителі, померлий, примітка), the spelling matched and its score, scan file and transcriber's note |
+| `search_index.py PATHS --surname X [--surname Y] [--given] [--patronymic] [--role] [--kind] [--years] [--church] [--mode exact\|prefix\|fuzzy]` | Every record mentioning the surname, one line per record, with the role it appears in (батько, мати, хрещені, наречений, поручителі, померлий, примітка), the spelling matched and its score, scan file and transcriber's note. With `--given` / `--patronymic` a person whose words fit only in another order is marked «з перестановкою слів»: a lead, not a match |
 | `families.py PATHS --surname X [--father Name] [--mode]` | Groups births by father → sibships; mothers; child deaths with the same father, the father's own death and his wife's; every other death with the surname under «Інші смерті з цим прізвищем»; recurring godparents. Flags anomalies automatically: several mothers under one father; the same mother under two fathers' names (misreading or another name form: Григорий/Георгий, Феодор Никитин/Марков, Михаил/Мирон); a father too young for a child (Радіон, 4 р., у 19-річного батька) |
 | `coverage.py PATHS [--kind] [--church]` | Records per church per month — shows missing churches and months |
 | `households.py PATHS [--surname X] [--place P] [--tolerance 2]` | Household lists (sheet «Двори»: confession registers, revisions, Rumyantsev): pairs households of successive years by names and age growth; shows who appeared and who disappeared; flags ages off by more than ±2 years (reasoning pattern 5). A paired household is a lead for pattern 6, not a proof |
@@ -89,7 +92,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/search_texts.py" <folder> --term "Верб�
 It reads docx, md, txt, xlsx, json and xml; joins words broken at the end of
 a line; folds old and Ukrainian spelling and case endings; and forgives
 misread letters (none in a short word, one per four letters, or as many as
-`--edits` says; the hit says how many differed). `--near N` keeps only places
+`--edits` says; the hit says how many differed). Words of one `--term` that
+stand in another order are found too, marked «з перестановкою слів». `--near N` keeps only places
 where all terms stand within N lines. A hit is a place to read, not a person:
 different surnames can differ by one letter. Files it could not read are
 listed (exit code 1): the search did not cover them. Printed or handwritten

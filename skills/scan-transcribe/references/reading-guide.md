@@ -66,6 +66,13 @@ identity: two "Яков Антониев" with different estates may be differen
   the image where it stands.
 - **An ending is not a surname.** «Петровъ», «Иванова» may be a patronymic.
   Write «прізвище: не вказано» rather than turning it into a surname.
+- **The father may stand before or after the child.** «Петра Бугая сн Федор,
+  понял себе девицу Марію Ивана Сороки дочь» is Федор, son of Петро Бугай, and
+  Марія, daughter of Иван Сорока; «Марія дочь Ивана» is the same order as a
+  modern patronymic. The genitive («Петра», «Ивана») is the father or the
+  husband, the nominative or accusative the person of the entry. In Ukrainian
+  books «Ковалівна», «Шульжівна» is an unmarried daughter of Коваль, Шульга: the
+  surname, not the father's given name.
 
 ## Image quality
 - Look for a better original first: another filming, the archive's own

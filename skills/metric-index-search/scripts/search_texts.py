@@ -15,6 +15,8 @@ read with their subfolders. The comparison forgives:
   - old letters and the other language (Ѳеодоръ ~ Федор, Вербовый ~ Вербовий),
   - case endings (Вербового, Вербовій), Latin look-alikes,
   - a word broken at the end of a line (Верб- / овый),
+  - the words of one --term in another order (Степан Вербовий ~ Вербовий Степан):
+    tried only when the given order is not there, and marked in the answer,
   - misread letters: about one per four; --edits sets the number, 0 = none.
 
 --term may be repeated; variants of one person or place go in one --term,
@@ -28,6 +30,7 @@ misread the name. Files that could not be read are listed.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import re
@@ -216,7 +219,18 @@ def words_of(text, following="") -> list:
 
 
 def match(words, variants):
-    """The fewest misread letters for one term in one line, or None."""
+    """(the fewest misread letters, were the words in another order?) for one
+    term in one line, or None."""
+    d = _match(words, variants)
+    if d is not None:
+        return d, False
+    other = [([p[i] for i in order], [limits[i] for i in order]) for p, limits in variants if 2 <= len(p) <= 4
+             for order in itertools.permutations(range(len(p)))]
+    d = _match(words, other)
+    return None if d is None else (d, True)
+
+
+def _match(words, variants):
     best = None
     for pattern, limits in variants:
         for i in range(len(words) - len(pattern) + 1):
@@ -242,14 +256,15 @@ def search_file(path, terms, near) -> list:
             continue
         around = {}
         for j in range(max(0, i - 1), min(len(found), i + 2)):
-            for name, d in found[j].items():
-                around[name] = min(d, around.get(name, 99))
+            around.update(found[j])
         if len(around) < near:
             continue
         where, text = lines[i]
         if text.rstrip()[-1:] in tuple(HYPHENS) and i + 1 < len(lines):
             text = f"{text.rstrip()} / {lines[i + 1][1].strip()}"
-        out.append({"file": path, "place": where, "terms": here, "together": sorted(around), "text": " ".join(text.split())})
+        out.append({"file": path, "place": where, "terms": {name: d for name, (d, _) in here.items()},
+                    "reordered": [name for name, (_, swapped) in here.items() if swapped],
+                    "together": sorted(around), "text": " ".join(text.split())})
     return out
 
 
@@ -280,14 +295,15 @@ def main(argv=None):
             hits += search_file(path, terms, args.near)
         except (OSError, ValueError, KeyError, AttributeError, TypeError, ET.ParseError, zipfile.BadZipFile) as e:
             unread.append({"file": path, "why": f"{type(e).__name__}: {e}"[:160]})
-    hits.sort(key=lambda h: (-len(h["together"]), sum(h["terms"].values()) / len(h["terms"])))
+    hits.sort(key=lambda h: (-len(h["together"]), len(h["reordered"]), sum(h["terms"].values()) / len(h["terms"])))
     if args.format == "json":
         print(json.dumps({"files": len(files), "unread": unread, "hits": hits}, ensure_ascii=False, indent=1))
         return 1 if unread else 0
     print(f"Файлів: {len(files)}, місць зі збігом: {len(hits)}"
           + (f", показано {args.limit}" if len(hits) > args.limit else ""))
     for h in hits[:args.limit]:
-        how = ", ".join(name + (f" (інших літер: {d})" if d else "") for name, d in h["terms"].items())
+        how = ", ".join(name + (f" (інших літер: {d})" if d else "")
+                        + (" (з перестановкою слів)" if name in h["reordered"] else "") for name, d in h["terms"].items())
         print(f"\n{h['file']} — {h['place']}\n  {how}\n  {cut(h['text'])}")
     if unread:
         print(f"\n⚠ Не прочитано файлів ({len(unread)}), їх пошук не охоплює:")

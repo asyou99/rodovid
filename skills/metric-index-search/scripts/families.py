@@ -28,15 +28,18 @@ import sys
 from collections import Counter, defaultdict
 
 
-from rodovid_common import (UNCERTAIN_RE, _CHILD_WORDS, _RELATION, canon_given,
-                            canon_patronymic, iter_records, match_surname, nominative_given,
-                            person_parts, same_surname, surname_key, tokens)
+from rodovid_common import (UNCERTAIN_RE, _CHILD_WORDS, canon_given, canon_patronymic, given_form,
+                            iter_records, match_surname, nominative_given, person_checked,
+                            person_parts, same_surname, split_relation, surname_key, tokens)
 
 
 
 def mother_parts(cell: str):
     text = UNCERTAIN_RE.sub("", str(cell))
     text = re.sub(r"законная жена его|жена его|законная жена", "", text, flags=re.I)
+    given, patr, surname = person_parts(text)
+    if given_form(given):
+        return given, patr or surname
     caps = [t for t in tokens(text) if t[:1].isupper() and len(t) > 1]
     if not caps:
         return "", ""
@@ -63,7 +66,7 @@ def age_text(age) -> str:
 
 
 def pkey(given, patr):
-    return f"{canon_given(given)}|{canon_patronymic(patr) if patr else ''}"
+    return f"{nominative_given(given)}|{canon_patronymic(patr) if patr else ''}"
 
 
 def full_name(*parts):
@@ -104,16 +107,19 @@ def build(args):
     fams = defaultdict(new_family)
     deaths, marriages = [], []
     other_deaths = []   # (rec, why)
+    unsure = {}         # father's cell -> how it was read, when the word order allows another reading
     born = defaultdict(set)   # (child given, father's given, surname) -> birth years
     for rec in iter_records(args.paths):
         d = rec.data
         if rec.kind == "birth" and d.get("Отец") and hit(d["Отец"]):
-            g, p, s = person_parts(d["Отец"])
-            if not g or (args.father and canon_given(g) != canon_given(args.father)):
+            g, p, s, doubt = person_checked(d["Отец"])
+            if not g or (args.father and nominative_given(g) != canon_given(args.father)):
                 continue
+            if doubt:
+                unsure.setdefault(str(d["Отец"]), {"given": g, "patronymic": p, "surname": s, "image": rec.image_label})
             key = (pkey(g, p), surname_key(s))
             if d.get("Имя") and rec.year.isdigit():
-                born[(canon_given(str(d["Имя"]).split("(")[0]), canon_given(g), surname_key(s))].add(int(rec.year))
+                born[(canon_given(str(d["Имя"]).split("(")[0]), nominative_given(g), surname_key(s))].add(int(rec.year))
             f = fams[key]
             f["names"][full_name(g, p, s)] += 1
             rank = str(d.get("Звание отца") or "").strip()
@@ -160,10 +166,13 @@ def build(args):
         cell = str(rec.data["Умерший"])
         entry = {"year": rec.year, "date": rec.date, "age": rec.get("Возраст"),
                  "image": rec.image_label, "cell": cell, "church": rec.church, "note": ""}
-        m = _RELATION.search(cell)
-        if m:
-            head, rel, dep = cell[:m.start()], m.group(1).lower(), cell[m.end():]
+        related = [row for row in split_relation(cell) if row[1]]
+        if related:
+            # who died is named last; a wife may stand between her husband and her father
+            related = [row for row in related if row[0] == related[-1][0]]
+            dep, head, rel = next((row for row in related if hit(row[1])), related[-1])
             g, p, s = person_parts(head)
+            s = s or person_parts(dep)[2]
             if not s:
                 other_deaths.append((entry, "у записі немає прізвища батька/чоловіка"))
                 continue
@@ -173,7 +182,7 @@ def build(args):
                 if not p:
                     entry["note"] = " (по батькові в записі нема — перевірити)"
                 if rel in _CHILD_WORDS:
-                    entry["name"] = dep.split()[0] if dep.split() else dep
+                    entry["name"] = dg or (dep.split()[0] if dep.split() else dep)
                     fams[keys[0]]["deaths"].append(entry)
                 else:
                     fams[keys[0]]["wife_deaths"].append(entry)
@@ -241,7 +250,7 @@ def build(args):
                 by_mother[(key[1], mkey)].append(f["names"].most_common(1)[0][0])
     dupes = [(k, sorted(set(v))) for k, v in by_mother.items() if len(set(v)) > 1]
 
-    return {"query": list(args.surname), "families": shown, "dupes": dupes, "age_flags": age_flags,
+    return {"query": list(args.surname), "families": shown, "dupes": dupes, "age_flags": age_flags, "unsure": unsure,
             "other_deaths": sorted(other_deaths, key=lambda x: (x[0]["year"], x[0]["date"])),
             "marriages": sorted(marriages, key=lambda r: (r.year, r.date))}
 
@@ -299,6 +308,14 @@ def render_md(res, out):
                       "— звірити скани: різні люди чи різне прочитання/форма імені?\n")
         out.write("\n")
 
+    if res["unsure"]:
+        out.write("## (?) Порядок слів в імені непевний\n\nПрочитано так, але слова можна зрозуміти й інакше: "
+                  "звірте зі сканом.\n\n")
+        for cell, x in res["unsure"].items():
+            out.write(f"- «{cell}» ({x['image']}): ім'я {x['given']}, по батькові {x['patronymic'] or '—'}, "
+                      f"прізвище {x['surname'] or '—'} (?)\n")
+        out.write("\n")
+
     if res["age_flags"]:
         out.write("## ⚠ Вік батька не сходиться\n\n")
         for line in res["age_flags"]:
@@ -340,6 +357,7 @@ def to_json(res):
         "same_mother_two_fathers": [{"mother": mkey.replace("|", " / "), "fathers": fathers}
                                     for (_, mkey), fathers in res["dupes"]],
         "age_flags": res["age_flags"],
+        "unsure_names": [dict(x, cell=cell) for cell, x in res["unsure"].items()],
         "other_deaths": [dict(e, why=why) for e, why in res["other_deaths"]],
         "marriages": [{"year": r.year, "date": r.date, "church": r.church, "no": r.number,
                        "record": r.summary(), "image": r.image_label} for r in res["marriages"]],

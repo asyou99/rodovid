@@ -26,6 +26,7 @@ def test_image_id(text, image):
 def test_ranges_keep_codes_and_file_names():
     assert agent_notes.expand_ranges("294–296, 299") == [294, 295, 296, 299]
     assert agent_notes.expand_ranges("3:1:TEST-A1, b2.jpg; 7 (спр. 10)") == ["3:1:TEST-A1", "b2.jpg", 7]
+    assert agent_notes.expand_ranges("3 (3:1:TEST-A1, 3:1:TEST-B1) і сусідні, разом до 20") == ["3:1:TEST-A1", "3:1:TEST-B1"]
     assert agent_notes.expand_ranges("немає") == []
 
 
