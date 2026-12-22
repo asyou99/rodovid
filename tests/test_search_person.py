@@ -53,3 +53,19 @@ def test_given_in_genitive(tmp_path):
     assert len(rows) == 1, rows
     rows = hits(tmp_path, "--surname", "Третьяк", "--given", "Петр")
     assert rows == [], rows
+
+
+def test_a_mother_is_found_under_her_husbands_surname(tmp_path):
+    write_book(tmp_path / "Вигаданий район 1947 рік ЗАГС.xlsx", {"birth": [
+        {"Город/Село": "с. Вигадане", "Церковь": "", "№ (м)": 1, "Дата рождения": "1947-01-02", "Имя": "Павло",
+         "Пол": "М", "Отец": "Бугай Петро Іванович", "Мать": "Параска Семенівна", "Файл": "001.png"},
+        {"Город/Село": "с. Вигадане", "Церковь": "", "№ (м)": 2, "Дата рождения": "1947-01-03", "Имя": "Яків",
+         "Пол": "М", "Отец": "Сорока Іван Петрович", "Мать": "Параска Семенівна", "Файл": "002.png"},
+    ]})
+    rows = hits(tmp_path, "--surname", "Бугай", "--given", "Параска")
+    assert [(r["role"], r["how"], r["image"]) for r in rows] == [("мати", "husband", rows[0]["image"])]
+    assert len(hits(tmp_path, "--surname", "Бугай", "--given", "Параска", "--patronymic", "Семен")) == 1
+    assert hits(tmp_path, "--surname", "Бугай", "--given", "Оксана") == []
+    p = run("search_index.py", tmp_path, "--surname", "Бугай", "--given", "Параска")
+    assert "(прізвище чоловіка)" in p.out and "не точні" not in p.out
+    assert "лише за прізвищем" in run("search_index.py", tmp_path, "--surname", "Бугай", "--given", "Оксана").out

@@ -95,3 +95,10 @@ def test_pages_opened_long_ago_are_listed(capsys):
     args = argparse.Namespace(extra=None, older_than=180)
     assert sources.check(args, today=dt.date(2027, 12, 1)) == 0
     assert "понад 180 дн. тому" in capsys.readouterr().out
+
+
+def test_poltava_inventories_and_restored_births_are_offered():
+    def near(years, kind):
+        return ids(sources.select(sources.load(), ["Полтавська область"], years, sources.parse_types([kind]))[0])
+    assert {"dapo-r9126-ponovleni", "commons-dapo-opysy"} <= set(near((1890, 1910), "народження"))
+    assert "dapo-r9106" in near((1945, 1946), "остарбайтер")

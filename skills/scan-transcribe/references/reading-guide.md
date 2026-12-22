@@ -25,6 +25,28 @@
 - Refilmed spreads ("INTENTIONALLY REFILMED") and "SOILED DOCUMENT"
   labels are filming artefacts; note them, do not create records twice.
 
+## Soviet forms (ЗАГС books, files, cards)
+- **A ЗАГС entry takes a whole page, often both sides.** Birth: number and date of
+  the entry, child's surname, given name, patronymic, date and place of birth;
+  father and mother each with surname, name, patronymic, age, nationality, work
+  and address; who reported it; the number of the certificate. Read the place on
+  the back too. Marriages give the surnames before and after, deaths the age,
+  the cause and who reported.
+- **Two dates.** The date of the entry and the date of the event are different
+  things; in a restored entry («поновлений», «восстановленная») they are decades
+  apart. Look for this mark and for the ground of the restoration in the margin.
+- **Numbers run on through boys and girls**, by village council and year, not
+  apart as in a metric book. An index hit shows the number, not the page.
+- **The signatures** of parents and witnesses are the person's own hand: save the
+  crop for the family.
+- **A file (filtration, criminal case) is one document of many pages:** cover with
+  ф.-оп.-спр., questionnaire, autobiography, protocols, a photograph. Read the
+  cover for the reference and the item on close relatives first.
+- **German cards and lists:** the birth date is day.month.year; the birthplace is
+  written by ear (Kotelwa, Katelwa); «gest.», «verst.» died, «led.» single,
+  «verh.» married, «Arbeitgeber» employer, «Einsatzort» place of work. The back
+  of the card and the other papers in the file may have another date: write each.
+
 ## Names and surnames
 - Patronymic forms: "Антониев" = "Антонов" (Антон/Антоний); feminine
   "Антонова", "Данилова". Patronymic = father's given name — use it to

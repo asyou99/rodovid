@@ -41,8 +41,8 @@ before reading scans, and update it as reading progresses.
 ## Steps
 
 1. Pin down place and jurisdiction for the period in question: village →
-   parish church → district (повіт/сотня/полк) → governorate. Note renames
-   and administrative changes (e.g. Kotelva: Okhtyrka povit of the Kharkiv
+   parish church → district (повіт/сотня/полк) → governorate. Note **former
+   names of the place** (search under each) and administrative changes (e.g. Kotelva: Okhtyrka povit of the Kharkiv
    governorate until the 1920s, now Poltava oblast — its metric books are
    split by years between ЦДІАК, ДАХО, ДАСО and ДАПО; Borzna sotnia of Nizhyn regiment → Borzna
    povit of Chernihiv governorate). For the 20th century add raion and

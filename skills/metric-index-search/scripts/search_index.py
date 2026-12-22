@@ -16,6 +16,8 @@ Each hit shows year, sheet, church, record number, date, the role in which
 the surname appears (батько, мати, хрещені, поручителі, ...), the matched
 spelling with its score, the image file and the transcriber's note.
 Fuzzy hits (score < 1) are leads, not identifications: verify on the scan.
+A mother without a surname of her own in the row is found under her husband's
+(«Параска Іванівна», father «Бугай Петро»): shown as «прізвище чоловіка».
 With --given or --patronymic a person whose words fit only in another order
 («Гнат Степан» for Степан Гнат) is shown as «з перестановкою слів».
 """
@@ -26,7 +28,7 @@ import csv
 import json
 import sys
 
-from rodovid_common import (fail, iter_records, match_surname, parse_kinds, person_matches,
+from rodovid_common import (Match, fail, iter_records, match_surname, parse_kinds, person_matches,
                             role_cells, split_persons)
 
 
@@ -39,6 +41,19 @@ def parse_years(spec: str | None):
         return int(a), int(b or a)
     except ValueError:
         fail(f"--years «{spec}»: потрібен рік або діапазон, напр. 1885 чи 1885-1890.")
+
+
+def under_husband(persons, father, args):
+    """The mother of a child is written without a surname, or with the maiden
+    one: in life she stood under her husband's, the one of the father's cell."""
+    if not father:
+        return None
+    for text, _, _ in persons:
+        m = person_matches(text, father, "дружина", args.surname, args.mode, args.threshold,
+                           not args.any_start, args.given, args.patronymic)
+        if m:
+            return Match(m.token, m.score, "husband" if m.how == "exact" else m.how)
+    return None
 
 
 def main(argv=None):
@@ -97,6 +112,8 @@ def main(argv=None):
                                        same_start, args.given, args.patronymic)
                     if m and (best is None or m.score > best.score):
                         best = m
+                if best is None and args.given and role == "мати":
+                    best = under_husband(persons, str(rec.data.get("Отец") or ""), args)
             else:
                 best = None
                 for q in args.surname:
@@ -141,17 +158,20 @@ def main(argv=None):
     if not hits:
         out.write("Нічого не знайдено. Відсутність у індексі ≠ відсутність у книзі: "
                   "перевірте повноту року (coverage.py) і нечитабельні записи.\n")
+        if args.given or args.patronymic:
+            out.write("Повторіть пошук лише за прізвищем: ім'я могли записати інакше, а заміжня жінка "
+                      "стоїть під прізвищем чоловіка.\n")
         return
     out.write("| Рік | Книга | Церква | № | Дата | Роль | Написання (оцінка) | Запис | Скан | Примітка |\n")
     out.write("|---|---|---|---|---|---|---|---|---|---|\n")
     for h in hits:
-        mark = "" if h["how"] == "exact" else (
-            " (з перестановкою слів)" if h["how"] == "reordered" else f" ({h['how']} {h['score']})")
+        mark = {"exact": "", "reordered": " (з перестановкою слів)", "husband": " (прізвище чоловіка)"}.get(
+            h["how"], f" ({h['how']} {h['score']})")
         note = (h["note"] if h["note"] not in ("None", "") else "").replace("|", "/")
         out.write(f"| {h['year']} | {h['sheet']} | {h['church']} | {h['no']} | {h['date']} | "
                   f"{h['role']} | {h['matched']}{mark} | {h['summary'].replace('|', '/')} | "
                   f"{h['image']} | {note[:160]} |\n")
-    fuzzy = sum(1 for h in hits if h["how"] != "exact")
+    fuzzy = sum(1 for h in hits if h["how"] not in ("exact", "husband"))
     if fuzzy:
         out.write(f"\n{fuzzy} збіг(ів) не точні — це зачіпки, їх треба звірити зі сканом.\n")
 

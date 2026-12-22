@@ -175,6 +175,14 @@ governorate):
   village. An automatic reader got only the letters А–Д of the PDF:
   open the rest in the browser. Compare with т. 4 of the consolidated
   catalog and with the FamilySearch catalog.
+- **Inventories (описи) on Wikimedia Commons: look there first.** 113 scanned
+  inventories on 22.12.2026: `commons_pages.py list "ДАПО фонд" --limit 500`
+  (`scan-transcribe`). All 17 of ф. 1011 (the file name says the povit), ф. 706
+  оп. 1–6, ф. 982 оп. 1 (recruit lists 1829–1870), most of ф. Р-9126. The titles
+  of the cases tell what the archive has before any film is opened, and also
+  what it has not: books of the village parishes of the Poltava povit are in
+  none of the 17 inventories of ф. 1011 (titles read 22.12.2026), so for them go
+  to the revisions, the recruit lists and the restored ЗАГС entries.
 - **e-resource (the archive's electronic finding aids):**
   `e-resource.poltava.archives.gov.ua`, on the same ARCHIUM platform as
   ЦДІАК's archium. Guide by period: `/guide/1/` pre-Soviet fonds,
@@ -200,8 +208,10 @@ governorate):
   only for the surname: most titles name no people. A fond may have only a
   description and no list of cases (ф. Р-9106, the filtration files).
 - **Filtration files** of repatriates (ostarbeiters, POWs): ДАПО holds a
-  large part of those of the oblast; they are in the FamilySearch
-  collection 5000364 (see «Ostarbeiters, filtration files…»).
+  large part of those of the oblast: ф. Р-9106, inventories by the letter of
+  the surname. A part is in the FamilySearch collection 5000364. Inventory 7
+  (letter М, 9,516 names) is on Commons in two volumes: `commons_pages.py list
+  "ДАПО Р-9106"` (see «Ostarbeiters, filtration files…»).
 - **Fonds used for the repression database** «Український мартиролог
   ХХ ст.» (ДАПО sent over 5,100 entries in 2021–2023): ф. 5464 прокуратура
   Полтавської області, ф. 6038 Полтавський обласний суд, ф. Р-2020
@@ -403,15 +413,22 @@ is free: the 2015 law on the archives of the communist repressive bodies
 and readers may photograph with their own camera at no cost (УІНП guide
 «Як дізнатися історію своєї родини»).
 
-1. **Name databases** (open them in the browser; their sites refuse
-   automated fetching, checked 21.12.2026):
+1. **Name databases** (open them in the browser; most of their sites refuse
+   automated fetching, checked 21.12.2026). **Search by the surname alone
+   first**, then with each form of the given name: a book prints «Никифор» where
+   the search was for «Никифір», and Russian lists have «Кирилл», «Филипп». An
+   empty answer to one form is not «не знайдено». Then search by the village and
+   read who else was arrested on the same day: groups were tried together.
    - «Український мартиролог ХХ ст.» of the State Archival Service,
      `archives.gov.ua/um.php`: life dates, occupation, arrest,
      rehabilitation, and the archive that holds the file; about 57,000
      people at launch (2020); ДАПО added over 5,100 in 2021–2023.
    - «Національний банк репресованих» of the «Реабілітовані історією»
      project, `reabit.org.ua/nbr/` (over 370,000 people; search by name,
-     birthplace, residence). Pages of reabit.org.ua have carried spam
+     birthplace, residence). In the browser the search takes an address:
+     `reabit.org.ua/nbr/?st=4&f1_type=begins&f1_str=<surname>`; a person is
+     `reabit.org.ua/nbr/?ID=<number>` (used 22.12.2026): put that link into the
+     ledger. Pages of reabit.org.ua have carried spam
      blocks: use only its own search and book files.
    - The printed oblast volumes of «Реабілітовані історією» give the case
      number. Sumy book 3 part 1 and Kharkiv book 3 parts 1–2 are on
@@ -428,7 +445,8 @@ and readers may photograph with their own camera at no cost (УІНП guide
      arrest, sentence and often the number of the case.
    - Memorial's «Жертвы политического террора в СССР» (`base.memo.ru`,
      3.1 million records, no longer updated) and «Открытый список»
-     (`openlist.wiki`, Ukrainian version `ua.openlist.wiki`): mainly people
+     (`openlist.wiki`, Ukrainian version `ua.openlist.wiki`; WebFetch reads
+     its pages): mainly people
      convicted or exiled in Russia; Ukrainian-language memory books are not
      in Memorial's base. A namesake there is a lead, not a link (reasoning
      pattern 15).
@@ -517,6 +535,22 @@ council. Church metric books went on in some parishes into the 1920s and
 - **ДАСО ф. Р-7720 on Commons:** about 11,500 files, the index by raion is
   `uk.wikisource.org/wiki/Архів:ДАСО/Р-7720` (опис 3 Велика Писарівка,
   опис 11 Охтирка).
+- **Restored births («поновлені записи») are among the best sources where the
+  metric books are lost.** In 1944–1950 grown people registered their birth
+  again: the books hold births of the 1870s–1940s with the names and patronymics
+  of both parents, and residents of the whole raion, not only of the village
+  council that keeps the book. In an inventory look for «поновлені»,
+  «відновлені», «восстановленные», and for books whose years of birth are much
+  earlier than the year of the book.
+- **Pages 1–3 of every book first.** The title often names only the raion; the
+  village councils stand on the contents page («Зміст книги», usually page 3).
+  Go through these pages of all the books of the raion, then read only the books
+  that have the council: `commons_pages.py get "<file>" --pages 1-3 --out …`.
+- **The raion changed.** Books of one village for different years lie in
+  different inventories: one raion in 1938, another in 1945. Write down the raion
+  for each period first and look in every one.
+- **A married woman stands under her husband's surname** as the mother in a
+  child's record; her maiden name is in her own birth and marriage entries.
 - **1948 books of Poltava oblast** were passed to ДАПО in spring 2025: write
   to the archive, not to the registry office.
 - These books name people who may be living: births after about 1915 are read
@@ -524,6 +558,17 @@ council. Church metric books went on in some parishes into the 1920s and
 - A khutir was registered by the village council it belonged to in that
   year: find the council first (a council list, a memoir or a 1920s
   census list names it).
+
+## Holodomor of 1932–1933: the memory book
+
+The Poltava volume of the «Національна книга пам'яті жертв Голодомору» (2008) is
+online as PDF: the site of the Holodomor Museum and
+`archive.org/details/poltavska_obl` (1,200 pages, opened 22.12.2026). The first
+has a broken text layer (letters come out as other signs), the second next to
+none, so neither a search inside nor WebFetch finds a name, and an empty search
+means nothing. Take the pages of the raion as pictures and read
+them. For the deaths of those years look also for the death books of the civil
+registry of the raion.
 
 ## Ostarbeiters, filtration files and displaced persons (1942–1950s)
 
@@ -540,6 +585,18 @@ in the Reich, about half of them from Ukraine (Arolsen Archives,
    `arolsen-archives.org/en/search-explore/inquiries`. Try German and
    Polish spellings of the name too (Шевченко → Schewtschenko,
    Szewczenko; Федір → Fedor, Feodor, Theodor).
+   - **Search by the village too.** The search field also finds the birthplace,
+     so people whose surname was written beyond recognition, and neighbours of one
+     transport, come up. Try every German spelling: for Котельва «Kotelwa» gave
+     268 rows, «Katelwa» 49 others, «Kotelewa» 14, «Kotelva» 7; for names in
+     -ове and -івка try -owo, -owe, -owka, -iwka, -ewka.
+   - Address: `collections.arolsen-archives.org/en/search?s=<word>`, a document:
+     `/en/document/<number>`. Before reading a new list press «First page»: the
+     site keeps the page number of the last search and shows an empty table.
+     Dates in the index are month/day/year. «Reference Code» tells which list
+     it is. «The service is unavailable» may last for hours: that is «не бачили».
+   - A personal file or card may name the employer, the place of work and the
+     parents and carry a photograph: open all its pages, one document at a time.
 3. **Return and filtration (1945–1950s):** every repatriate was screened
    by the NKVD/NKGB. The filtration file holds a registration sheet,
    questionnaire, interrogation record and often an autobiography that
@@ -549,7 +606,23 @@ in the Reich, about half of them from Ukraine (Arolsen Archives,
    Records, 1943–1991» (5000364): 271,000 records from the Poltava, Kyiv,
    Khmelnytskyi and Kropyvnytskyi oblast archives, searchable by name
    (checked 21.12.2026; more archives to come). Arolsen holds the ДАКО
-   (Kyiv) filtration files, not Poltava's.
+   (Kyiv) filtration files, not Poltava's. What reading them taught
+   (22.12.2026):
+   - **The index is wrong about places.** A town a hundred kilometres away stood
+     there for a man of the right village. Never reject a namesake by the place
+     in the index: open the scan first.
+   - **A file is 6–11 images in a row; the index leads to one of them.** Go to
+     the neighbours. The cover has the stamp «ф., оп., спр.»; in the
+     questionnaire the item on close relatives (no. 25 in the files read) names
+     parents, brothers and sisters with their addresses; the protocols repeat it.
+   - **One person may stand in the index twice**, under two given names, when a
+     protocol in the same file wrote another one. Signs: neighbouring images,
+     the same year, village and patronymic. It is not a sister.
+   - **Download is switched off by the contract with the archive.** Do not work
+     around it: keep the crop and the link, and put the file, by the number on the
+     cover, on the list for the archive request.
+   - The index does not cover every file: a person who is not there is «не
+     бачили», and the inventory of ф. Р-9106 or a request decides.
 4. **Compensation claims (1990s–2000s):** former forced labourers applied
    to the Ukrainian National Foundation «Взаєморозуміння і примирення»
    with questionnaires and copies of documents. The foundation was ordered

@@ -29,6 +29,11 @@ in the ledger's reasoning.
    rounded to 0/5, and off by 5 or more in old age). Compare across records; up
    to about 5 years is ordinary and only noted, a 10-year mismatch means a
    different person or a misread digit.
+   **Day and year agree, the month does not** (5 June in the family, 5 July on
+   three cards): a usual slip of a clerk or of a person asked in a foreign
+   language, copied from card to card. If the name, the place and the relatives
+   fit, the record is not rejected: write the date as it stands, with the
+   family's date beside it, and search by the whole year, not by the exact date.
 
 6. **Household continuity across censuses.** Rumyantsev 1767 → confession
    registers 1787/1790/1811 → revisions 1850/1858: the same household
@@ -79,7 +84,10 @@ in the ledger's reasoning.
     place and birth year is a lead, not a link: list every candidate
     father in the family tree with a matching given name and age, check the
     birth in the registers of that year, and remember that a married
-    woman's surname is usually her husband's.
+    woman's surname is usually her husband's. The same holds the other way: a
+    namesake is not struck out because an **index** gives another birthplace.
+    Indexes of filtration files and cards are often wrong about places; open the
+    scan and compare the parents, brothers and sisters first.
 
 16. **One act, many papers.** The church copy, the consistory copy, the index
     row, an extract issued later and a tree citing it all go back to one act:

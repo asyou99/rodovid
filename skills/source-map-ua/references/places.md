@@ -10,6 +10,13 @@ governorate; after 1919: village council → volost or raion → okruha → obla
 Raions and okruhas changed in 1923, 1930 and 1932 (`archives.md`). A raion that
 is not on the map was merged, not misspelt.
 
+**Former names first.** Before the first search find out what the place was
+called earlier (Wikipedia, «Історія міст і сіл», the handbooks of 1946–1947, the
+catalogs of metric books) and write down every name with its years. Villages were
+renamed in the 1920s–1960s and after 2016. A search under today's name that gives
+nothing is repeated under the old one before anything is concluded; the note and
+the search log keep both.
+
 Same-named villages are told apart by neighbours, river, parish, povit and
 estate taken together, never by the name alone.
 

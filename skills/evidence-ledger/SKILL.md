@@ -118,8 +118,8 @@ read retelling is a well-read retelling, not a proven fact.
 
 **When records do not agree.** Ages, spellings and estates wander from record to
 record. A difference that one person's life or one clerk's habit explains — an
-age off by up to about 5 years (more in old age and in death entries), a church
-and an everyday form of a name, козак in one book and міщанин in a later one —
+age off by up to about 5 years (more in old age and in death entries), another
+month beside the same day and year, a church and an everyday form of a name, козак in one book and міщанин in a later one —
 is written into the reasoning and does not lower the level. A contradiction is
 two records that cannot both be true of one person: two fathers, two dates of
 death, a child born to a dead mother. Then the **disputed fact** is a
