@@ -62,7 +62,7 @@
   `scan-transcribe/references/model-choice.md` names as first reader, the
   blind second reading by the model it names as second reader. The agents
   have `model: inherit` and would otherwise run on this conversation's
-  model, so pass the model explicitly every time you start `scan-reader` or
+  model, so pass the model (and the effort that file gives) explicitly every time you start `scan-reader` or
   `evidence-verifier`, and write the model you passed (not what the agent
   says about itself) into the ledger as `read_model` / `checked_model`. If
   another model cannot be started here, say so: a second reading by the

@@ -6,13 +6,24 @@ the end of this file and update the assignment here.
 
 ## Current assignment
 
-| Role | Model | `model` to pass when starting the agent |
-|---|---|---|
-| First reader of handwriting (`scan-reader`) | Fable | `"fable"` |
-| Blind second reader (`scan-reader` second pass, `evidence-verifier`) | Opus | `"opus"` |
-| Typed text: xlsx indexes, online index records, printed books, catalogs | Sonnet | `"sonnet"` |
-| Mechanical filtering of rows only | Haiku | `"haiku"` |
-| Unfit for handwriting | Sonnet, Haiku | — |
+| Role | Model | `model` to pass when starting the agent | `effort` to pass |
+|---|---|---|---|
+| First reader of handwriting (`scan-reader`) | Fable | `"fable"` | `"medium"` |
+| Blind second reader (`scan-reader` second pass, `evidence-verifier`) | Opus | `"opus"` | `"xhigh"` |
+| Typed text: xlsx indexes, online index records, printed books, catalogs | Sonnet | `"sonnet"` | not set |
+| Mechanical filtering of rows only | Haiku | `"haiku"` | not set |
+| Unfit for handwriting | Sonnet, Haiku | — | — |
+
+**Effort** (the person's decision, 22.12.2026): the first reading runs at
+medium, the blind second reading at extra high (`xhigh`, not `max`). The
+agents' own headers set neither model nor effort, because `scan-reader` works
+in both roles: pass both values every time you start a reader, and write them
+into the reading notes («модель читання», «модель перевірки» with the effort
+after it, e.g. «Opus, xhigh»). Without an explicit `effort` an agent runs at
+the effort of the conversation that started it. Where the program that starts
+agents has no way to set effort, say so once in the report and go on: the two
+readings still count as independent, because the models differ. The efforts
+were not compared in a test; the table records a choice, not a measurement.
 
 The first and the second reader must be different models. When the
 first-reader model is unavailable and the person chooses to go on with the

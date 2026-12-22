@@ -33,7 +33,7 @@ you start an agent or open the browser:
   another source, come back later. A covered window: tell the person.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
-  model that `scan-transcribe/references/model-choice.md` names. The main
+  model and effort that `scan-transcribe/references/model-choice.md` names. The main
   session plans, reasons and writes.
 - **Levels.** Only підтверджено / ймовірно / гіпотеза / не знайдено.
   «Ймовірно» is a normal working result: tell the person at once and search on
