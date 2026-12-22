@@ -1,7 +1,7 @@
 """One reading of dates and life events for every script (rodovid-agent).
 
-Records, memoirs and people write one date in many ways: «25 февраля 1930 г.»,
-«25/II 1930», «25.02.1930», «8 лютого 1930 року», «близько 1993», «між 1930 і
+Records, memoirs and people write one date in many ways: «25 февраля 1928 г.»,
+«25/II 1928», «25.02.1928», «9 лютого 1928 року», «близько 1983», «між 1928 і
 1933». parse() turns such a text into one value, so that the comparison of two
 readings, the family report and the GEDCOM file do not each read dates their
 own way. A text it does not understand gives None: nothing is made up.
@@ -94,7 +94,7 @@ def one_day(text) -> Optional[Day]:
     m = re.fullmatch(r"(\d{4})(?:-(\d\d)(?:-(\d\d))?)?", t)
     if m:
         return _valid(*(int(x or 0) for x in m.groups()))
-    # «25/II февраля 1930»: the month twice, both must say the same
+    # «25/II февраля 1928»: the month twice, both must say the same
     m = re.fullmatch(rf"{_DAY}{_SEP}(\w+)\.?(?:{_SEP}([^\W\d]+)\.?)?{_SEP}(\d{{4}})", t)
     if m:
         months = [_month(x) for x in m.group(2, 3) if x]
@@ -127,7 +127,7 @@ def parse(text) -> Optional[RecordDate]:
         if m and (day := one_day(m.group(1))):
             return RecordDate(kind, day)
     low = re.sub(r"^(?:між|межу|между|з|від|с|от)\s+", "", low)
-    m = re.fullmatch(rf"(\d{{1,2}}){_JOIN}(\d{{1,2}}\D.*)", low)            # 3–4.05.1938
+    m = re.fullmatch(rf"(\d{{1,2}}){_JOIN}(\d{{1,2}}\D.*)", low)            # 5–6.05.1935
     if m and (last := one_day(m.group(2))) and last[2] > int(m.group(1)) > 0:
         return RecordDate("BET", (last[0], last[1], int(m.group(1))), last)
     m = re.fullmatch(rf"(.*?\d{{4}}{_YEAR_WORD}){_JOIN}(\D*?\d.*)", low)

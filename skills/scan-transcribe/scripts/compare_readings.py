@@ -20,8 +20,8 @@ disagreement either (since 0.11.0): the unit of an age («24 л.» = «24»), th
 kind of place in a place field («дер. Вибли» = «Вибли», but «хут. Вибли» is
 not «село Вибли»), an abbreviated estate («мещ.» = «мѣщанинъ»), the word
 «законная» («законная жена его» in the field of the mother), the order of the
-words of one name, the form of one date («25 февраля 1930» = «25/II 1930 г.» =
-«25.02.1930», since 0.11.1). They are listed apart, under
+words of one name, the form of one date («25 февраля 1928» = «25/II 1928 г.» =
+«25.02.1928», since 0.11.1). They are listed apart, under
 «Різниться лише спосіб запису», so that nobody has to be asked about them.
 
 Decisive fields are the ones named with --decisive, or by default every
