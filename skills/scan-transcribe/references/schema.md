@@ -122,7 +122,10 @@ read this file directly — no other format, and no copying into chat.
   model it passed, not the agent's own claim).
 - **«Знімки».** One row per image in the order read. `Стан` is exactly one
   of `прочитано` / `частково` / `не прочитано`. `Знімок` is the viewer's
-  image number («Снимок N»). `Фрагмент` (optional column) is the path of
+  image number («Снимок N»). A scan opened by its own link has no number:
+  write its code `3:1:XXXX-…`; for a picture the file name (`a1.jpg`), for a
+  page of a PDF the file name and the page. Both readers write the same image
+  the same way, or the scripts cannot match them. `Фрагмент` (optional column) is the path of
   the crop saved for a matching entry: the person compares the
   transcription with it, and the ledger keeps it as `fragment`.
 - **«Поля».** One row per field read: `Знімок`, `Запис` (entry number,

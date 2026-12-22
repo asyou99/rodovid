@@ -135,14 +135,27 @@ model_family = agent_notes.model_family
 
 
 def _key(f):
-    img = f["number"] if f["number"] is not None else f["image"].strip()
+    img = " ".join(re.findall(r"\w+", str(f["id"]).casefold()))
     entry = re.sub(r"^(?:запис|двір|двор|рядок|entry)?\s*(?:№|n°|#)?\s*(?=\d)", "", " ".join(f["entry"].lower().split()))
-    return (str(img), entry, " ".join(f["field"].lower().split()))
+    return (img, entry, " ".join(f["field"].lower().split()))
+
+
+def _by_key(fields) -> dict:
+    """The rows of one reading by image, entry and field. A field that was read
+    in several rows (two godparents) is compared whole, never by its last row."""
+    out = {}
+    for f in fields:
+        k = _key(f)
+        if k not in out:
+            out[k] = f
+        elif f["value"] not in out[k]["value"].split("; "):
+            obstacles = [x for x in (out[k]["obstacle"], f["obstacle"]) if x and x not in ("—", "-")]
+            out[k] = dict(out[k], value=f"{out[k]['value']}; {f['value']}", obstacle="; ".join(obstacles))
+    return out
 
 
 def compare(first: agent_notes.Notes, second: agent_notes.Notes, decisive=None) -> dict:
-    a = {_key(f): f for f in first.fields}
-    b = {_key(f): f for f in second.fields}
+    a, b = _by_key(first.fields), _by_key(second.fields)
     wanted = {d.strip().lower() for d in decisive} if decisive else None
     keys = [k for k in b if wanted is None or k[2] in wanted]
     if wanted is not None:
@@ -150,7 +163,7 @@ def compare(first: agent_notes.Notes, second: agent_notes.Notes, decisive=None) 
     agreed, differ, uncertain, missing, form = [], [], [], [], []
     for k in keys:
         fa, fb = a.get(k), b.get(k)
-        place = {"image": k[0], "entry": (fa or fb)["entry"], "field": (fa or fb)["field"]}
+        place = {"image": str((fa or fb)["id"]), "entry": (fa or fb)["entry"], "field": (fa or fb)["field"]}
         if fa is None or fb is None:
             missing.append(dict(place, first=fa["value"] if fa else None, second=fb["value"] if fb else None))
             continue

@@ -57,9 +57,15 @@ def fail(message: str, code: int = 2):
     raise SystemExit(code)
 
 
-def ranges(nums) -> str:
-    """[121, 122, 123, 125] -> '121–123, 125'."""
-    nums = sorted(set(n for n in nums if n is not None))
+def in_order(images) -> list:
+    return sorted({i for i in images if i not in (None, "")}, key=agent_notes.image_order)
+
+
+def ranges(images) -> str:
+    """[121, 122, 123, 125] -> '121–123, 125'; scan codes and file names follow
+    the numbers one by one."""
+    names = [i for i in in_order(images) if not isinstance(i, int)]
+    nums = [i for i in in_order(images) if isinstance(i, int)]
     out, start, prev = [], None, None
     for n in nums:
         if start is None:
@@ -71,23 +77,21 @@ def ranges(nums) -> str:
             start = prev = n
     if start is not None:
         out.append(f"{start}–{prev}" if prev != start else str(start))
-    return ", ".join(out) or "—"
+    return ", ".join(out + names) or "—"
 
 
 def file_summary(n: agent_notes.Notes) -> dict:
-    read = [i["number"] for i in n.images if i["status"] == "read"]
-    partly = [i["number"] for i in n.images if i["status"] == "partly"]
-    not_read = [i["number"] for i in n.images if i["status"] == "not_read"]
-    declared = n.declared_range()
-    done = set(read) | set(partly)
-    left = set(not_read) | set(agent_notes.expand_ranges(n.left))
-    if declared:
-        left |= {x for x in range(declared[0], declared[1] + 1) if x not in done}
+    read = [i["id"] for i in n.images if i["status"] == "read"]
+    partly = [i["id"] for i in n.images if i["status"] == "partly"]
+    not_read = [i["id"] for i in n.images if i["status"] == "not_read"]
+    planned = agent_notes.expand_ranges(n.header.get("images", "")) + agent_notes.expand_ranges(n.left)
+    done = set(read) | set(partly) | {i["number"] for i in n.images if i["status"] != "not_read"}
+    left = set(not_read) | set(planned)
     return {"file": n.path, "source": n.header.get("source", ""), "dgs": n.header.get("dgs", ""),
             "range": n.header.get("images", ""), "kind": agent_notes.KIND_UA.get(n.kind, n.kind or "?"),
             "kind_code": n.kind, "model": n.model, "agent": n.header.get("agent", ""),
-            "read": sorted(set(read)), "partly": sorted(set(partly)), "not_read": sorted(set(not_read)),
-            "left": sorted(left - done), "fields": len(n.fields)}
+            "read": in_order(read), "partly": in_order(partly), "not_read": in_order(not_read),
+            "left": in_order(left - done), "done": in_order(done), "fields": len(n.fields)}
 
 
 def summary(paths) -> dict:
@@ -111,7 +115,7 @@ def summary(paths) -> dict:
         model = f["model"] or "модель не вказано"
         s[role].setdefault(model, set()).update(f["read"] + f["partly"])
         s["partly"].update(f["partly"])
-        s["done"].update(f["read"] + f["partly"])
+        s["done"].update(f["done"])
         s["left"].update(f["left"])
     sources = []
     for name, s in by_source.items():
@@ -123,7 +127,7 @@ def summary(paths) -> dict:
             "source": name,
             "first_reading": {m: ranges(v) for m, v in s["first"].items()},
             "second_reading": {m: ranges(v) for m, v in s["second"].items()},
-            "partly": sorted(s["partly"]), "left": sorted(s["left"] - s["done"]),
+            "partly": in_order(s["partly"]), "left": in_order(s["left"] - s["done"]),
             "not_independent": same,
             "line_first": "Перше читання: " + ("; ".join(f"{m} (зн. {ranges(s['first'][m])})"
                                                         for m in first_models) or "не робилось"),

@@ -59,8 +59,8 @@ class NotesError(ValueError):
 class Notes:
     path: str
     header: dict = field(default_factory=dict)
-    images: list = field(default_factory=list)     # dicts: image, number, status, found
-    fields: list = field(default_factory=list)     # dicts: image, number, entry, field, value, obstacle
+    images: list = field(default_factory=list)     # dicts: image, id, number, status, found
+    fields: list = field(default_factory=list)     # dicts: image, id, number, entry, field, value, obstacle
     left: str = ""                                 # «Лишилося: …»
     layout: str = "reader"                         # "search": index-searcher / source-scout file
 
@@ -84,9 +84,45 @@ def model_family(text) -> str:
     return words[0] if words else ""
 
 
+_ARK = re.compile(r"(?<![\w:])3:1:[a-z0-9]+(?:-[a-z0-9]+)*", re.I)          # one scan on FamilySearch
+_FILM = re.compile(r"/film/\w+\S*?[?&]i=(\d+)", re.I)                      # film viewer, counted from 0
+_FILE = re.compile(r"[^\s|,;()`]+\.(?:jpe?g|jp2|png|tiff?|webp|gif|bmp|pdf|djvu)(?!\w)", re.I)
+_LABEL = r"(?:знімок|знімка|знімки|зн|зображення|зобр|снимок|сн|кадр|скан|images?|img|scan|№|#)?[\s.:№#]*"
+# «121», «зн. 121», «121–122», «5/226»; anything more («121 зв.», «1949, акт 5») is a name
+_NUMBER_ONLY = re.compile(rf"{_LABEL}(\d+)(?:\s*[–—-]\s*\d+)?(?:\s*(?:/|із?|з|из|of)\s*\d+)?\W*", re.I)
+_NUMBER_FIRST = re.compile(rf"{_LABEL}(\d+)(?![\w:])", re.I)
+
+
+def image_id(text):
+    """What tells one image from another: the viewer's number (int) or, when
+    there is none, the scan code, the file name or the text as written (str).
+    Two different scans must never get the same id: the first digits of a
+    FamilySearch code («3:1:…») or of a file name («a1.jpg») are not a number."""
+    t = " ".join(str(text or "").replace("`", "").split())
+    ark = _ARK.search(t)
+    if ark:
+        return ark.group(0).upper()
+    film = _FILM.search(t)
+    if film:
+        return int(film.group(1)) + 1
+    if "://" in t:
+        return t
+    m = _NUMBER_ONLY.fullmatch(t)
+    if m:
+        return int(m.group(1))
+    t = re.sub(r"[^\s|]*[/\\](?=[^/\\]*$)", "", t) if _FILE.search(t) else t       # without folders
+    m = re.fullmatch(r"0*(\d+)\.\w+", t)                                       # 020.png
+    return int(m.group(1)) if m else t
+
+
 def image_number(text):
-    m = re.search(r"\d+", str(text or ""))
-    return int(m.group(0)) if m else None
+    """The viewer's number an image counts under in a range like «121–140»
+    («121 (ліва сторінка)» -> 121), or None when it is named another way."""
+    n = image_id(text)
+    if isinstance(n, int):
+        return n
+    m = None if _ARK.search(n) or _FILE.search(n) or "://" in n else _NUMBER_FIRST.match(n)
+    return int(m.group(1)) if m else None
 
 
 def parse_range(text):
@@ -98,13 +134,23 @@ def parse_range(text):
 
 
 def expand_ranges(text):
-    """'135–140, 142' -> [135, …, 140, 142]."""
+    """'135–140, 142' -> [135, …, 140, 142]; scan codes and file names stay
+    themselves: '3:1:AAA-1, b2.jpg' -> ['3:1:AAA-1', 'b2.jpg']."""
     out = []
     for part in re.split(r"[,;]", str(text or "")):
-        r = parse_range(part)
+        named = _ARK.findall(part) or _FILE.findall(part)
+        if named or "://" in part:
+            out += [image_id(x) for x in named or [part]]
+            continue
+        r = parse_range(re.sub(r"\([^)]*\)", " ", part))
         if r:
             out += list(range(r[0], r[1] + 1))
     return out
+
+
+def image_order(image):
+    """Sort key for ids: numbers first, in order, then codes and names."""
+    return (0, image, "") if isinstance(image, int) else (1, 0, str(image))
 
 
 def _cells(line):
@@ -165,11 +211,13 @@ def read_notes(path) -> Notes:
             if status is None:
                 raise NotesError(f"{path}: стан знімка «{row.get('status')}» не з переліку "
                                  "(прочитано / частково / не прочитано)")
-            notes.images.append({"image": row.get("image", ""), "number": image_number(row.get("image")),
+            notes.images.append({"image": row.get("image", ""), "id": image_id(row.get("image")),
+                                 "number": image_number(row.get("image")),
                                  "status": status, "found": row.get("found", ""),
                                  "fragment": row.get("fragment", "")})
         else:
-            notes.fields.append({"image": row.get("image", ""), "number": image_number(row.get("image")),
+            notes.fields.append({"image": row.get("image", ""), "id": image_id(row.get("image")),
+                                 "number": image_number(row.get("image")),
                                  "entry": row.get("entry", ""), "field": row.get("field", ""),
                                  "value": row.get("value", ""), "obstacle": row.get("obstacle", "")})
     return notes
