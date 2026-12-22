@@ -92,7 +92,8 @@ def test_birth_needs_no_kinship_rating(tmp_path):
 @pytest.mark.parametrize("origin,level,ok", [
     ("індекс", "confirmed", False), ("спогад: бачив сам", "confirmed", False), ("звіт", "confirmed", False),
     ("спогад: переповідає", "probable", True), ("спогад", "probable", True),
-    ("чуже дерево", "probable", False), ("чуже дерево", "hypothesis", True), ("копія", "confirmed", True)])
+    ("чуже дерево", "probable", False), ("чуже дерево", "hypothesis", True), ("копія", "confirmed", True),
+    ("слова у справі", "confirmed", True), ("допит", "probable", True), ("анкета", "probable", True)])
 def test_origin_sets_a_ceiling(tmp_path, origin, level, ok):
     p = add(tmp_path, claim(origin=origin, level=level))
     assert (p.returncode == 0) == ok, p.err

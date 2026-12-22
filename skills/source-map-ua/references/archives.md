@@ -397,6 +397,17 @@ libraries, er.kai.edu.ua) and booksellers.
 - A case number in an edition can differ from the catalogue (the Vybli
   edition gives 127-1012-181, the catalogue 127-1012-85); record both
   until the cover is checked.
+- **A reference that changed.** Fonds are renumbered and cases moved between
+  archives: an old book, a tree or a forum post may cite a number that the
+  catalogue no longer has. Keep both numbers with where each comes from, look
+  for the archive's table of old and new numbers (перевідна таблиця) in the
+  preface of the опис, and match by title, years and leaves, not by the number.
+  Until matched, the row is «не відкривали», not «не збереглося».
+- **Family and memory pages** with documents of one person (pages of the
+  killed and the repressed, a village's site, a descendant's page): look for
+  them early by surname and village. They often hold scans and photographs no
+  archive site has. Text there is «чуже дерево» or «спогад»; an attached scan
+  is read like any other scan and cited by its own reference.
 - **Forum transcriptions** (genoua.name, forum.vgd.ru — «вичитки»): good
   leads with exact references, but they are one human reading, often
   partial. Treat them like index rows: open the scan for anything a
@@ -595,6 +606,24 @@ in the Reich, about half of them from Ukraine (Arolsen Archives,
      site keeps the page number of the last search and shows an empty table.
      Dates in the index are month/day/year. «Reference Code» tells which list
      it is. «The service is unavailable» may last for hours: that is «не бачили».
+   - **Name and surname may be swapped or cut short** on a card and in the
+     index. When the usual order finds nothing, put the given name into the
+     surname field and the surname (or its first letters) into the other; a
+     German index of a book may file a person under the given name's letter.
+     Log every form tried: they are the limits of the search.
+   - **The online collection is not the whole archive.** When the cards name a
+     town and an employer but stop there, the written inquiry may bring more.
+     The inquiry page has moved before: if the address above does not open,
+     find «Inquiry» from the archive's home page.
+   - **After the town and the employer are known:** the death books of the
+     German registry office (Standesamt) of that place, now usually in the
+     town or state archive, give date, cause, birthplace and sometimes parents;
+     deaths in air raids and in camps may be in separate volumes. Town archives
+     (Stadtarchiv) keep lists of foreign workers by employer, hospital books and
+     post-war registration lists. Find the archive by the town, read what it
+     says about its «Zwangsarbeit» holdings, and prepare a short request in
+     German for the person to send. Nothing found in one volume bounds only
+     that town, period and volume.
    - A personal file or card may name the employer, the place of work and the
      parents and carry a photograph: open all its pages, one document at a time.
 3. **Return and filtration (1945–1950s):** every repatriate was screened

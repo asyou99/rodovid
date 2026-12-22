@@ -2,7 +2,7 @@
 name: scan-transcribe
 description: "This skill should be used when reading or transcribing scans: Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — ЗАГС books and case files, and the family's own handwritten papers (memoirs, letters, diaries, notes on photographs), from photos, PDFs, FamilySearch, Wikimedia Commons, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", \"розшифруй рукопис\", \"розшифруй спогади\", \"переведи листи в текст\", or when scan images are attached.\n"
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 # Transcribing record scans

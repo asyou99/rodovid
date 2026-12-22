@@ -47,7 +47,7 @@ import record_dates  # noqa: E402
 from rodovid_common import person_checked, person_parts, same_surname, tokens  # noqa: E402
 
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-QUAY = {"оригінал": "3", "копія": "2", "витяг": "2", "знає родина": "1", "звіт": "1", "індекс": "1", "чуже дерево": "0"}
+QUAY = {"оригінал": "3", "копія": "2", "витяг": "2", "знає родина": "1", "звіт": "1", "слова у справі": "1", "індекс": "1", "чуже дерево": "0"}
 OLD_STYLE = "Дата як у записі; до лютого 1918 року записи велися за старим стилем."
 NEW_STYLE_FROM = (1918, 2, 14)
 MAX_LINE = 255          # characters of a whole line in GEDCOM 5.5.1

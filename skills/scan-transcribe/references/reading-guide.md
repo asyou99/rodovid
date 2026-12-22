@@ -37,15 +37,69 @@
   apart. Look for this mark and for the ground of the restoration in the margin.
 - **Numbers run on through boys and girls**, by village council and year, not
   apart as in a metric book. An index hit shows the number, not the page.
+- **Fields that point to other records** (birth entries of the 1920s–1940s):
+  «скільки років у шлюбі» / how long the parents have lived together gives the
+  year to look for their marriage; «котра дитина», «скільки народилося /
+  скільки живих» says how many brothers and sisters to look for. Copy the
+  wording: the count may be of this mother, of this marriage, or of the living
+  only, and a number alone dates no sibling. A marriage entry often has the
+  exact birth dates of both; a death entry may list the living relatives and
+  name who reported it (it may be a hospital, not kin).
+- **Alphabetical journals (алфавітні книги).** Some raion offices kept an index
+  to their acts by first letter. It gives the act number and the date of
+  registration when the book itself is hard to reach; it is not the act. Find
+  out first which office, years and kinds of acts the volume covers, and how
+  entries are ordered inside a letter (usually by date of registration). Look
+  under the mother's and the stepfather's surname too.
+- **The front of an act is not always the even image.** When reading every
+  second image, check the act numbers: after a new gathering the front may move
+  to the other half. Count acts read, not images, and do not take the last act
+  number for the number of acts in the copy.
+- **The heading «сільрада» covers its khutirs and small villages.** If the
+  village has no book of its own, look in the book of its council, of the old
+  volost centre or of the raion office (`missing-record.md`, step 9).
 - **The signatures** of parents and witnesses are the person's own hand: save the
   crop for the family.
 - **A file (filtration, criminal case) is one document of many pages:** cover with
   ф.-оп.-спр., questionnaire, autobiography, protocols, a photograph. Read the
-  cover for the reference and the item on close relatives first.
+  cover for the reference and the item on close relatives first. For every
+  statement you copy, note the leaf, **who speaks** (the person, a witness, the
+  investigator, the court), the date and the kind of paper: these go into the
+  ledger as «слова у справі» (reasoning pattern 18). A protocol is the
+  investigator's wording of an answer; the person's own hand is in the
+  questionnaire, the autobiography and the signatures.
 - **German cards and lists:** the birth date is day.month.year; the birthplace is
   written by ear (Kotelwa, Katelwa); «gest.», «verst.» died, «led.» single,
   «verh.» married, «Arbeitgeber» employer, «Einsatzort» place of work. The back
   of the card and the other papers in the file may have another date: write each.
+
+## Confession registers and revision lists
+- **A line struck out of a household** is not a death. Look for the family in
+  the section of military men («воинские», «солдатские жены и дети») of the same
+  register: a recruit's wife and children were written there without him.
+- **Small children may be missing by rule.** Before reading a child's absence
+  as «not born yet» or «died», see how this register writes children of that age
+  in other households.
+- **The household number** may stand at fixed steps of the count of men, not at
+  the start of each family. Find the edge of a family by the words («сын его»,
+  «жена его», «вдова») and by the numbering of persons; a number alone neither
+  splits nor joins families.
+- **A revision file may be bound by the day each return was handed in**, villages
+  mixed, no contents. Go by the title of each return (village, owner, date):
+  read the headings first, and keep the images whose heading you did not see
+  outside «не знайдено».
+- **Peasants without surnames** (to the 1810s and later): start from the latest
+  list where the family is certain and go back by the age «по прошлой ревизии»,
+  the members and their ages, and the notes of arrivals and departures; check
+  the owner and the village part at every step. Such a link rests on several
+  signs together and keeps its other candidates.
+- **Supplementary revisions** (додаткові ревізькі казки) lie after the main one
+  or in their own file: people who were missed, moved or freed.
+- **An age gives two years.** Someone aged A in year Y was born in Y−A−1 or
+  Y−A (32 in 1850: 1817 or 1818). Two lists agree when their pairs overlap;
+  write the age as it stands.
+- **Stillborn children and infants who died at once** are in the births
+  («мертворожденный»): count them into the family.
 
 ## Names and surnames
 - Patronymic forms: "Антониев" = "Антонов" (Антон/Антоний); feminine
@@ -86,6 +140,10 @@ identity: two "Яков Антониев" with different estates may be differen
   stands higher up or on an earlier page: with only «12 / 14» in the row,
   do not give a full date until you have found the month heading, and name
   the image where it stands.
+- **Words of kinship in a fast hand** are the easiest to misread and change
+  the family: «снъ» dropped, «з синами» read as «зять», «братъ» for «зять»,
+  «вдова» for a name. Read such a word again on a larger crop of that line
+  alone, with the line above and below, before a link rests on it.
 - **An ending is not a surname.** «Петровъ», «Иванова» may be a patronymic.
   Write «прізвище: не вказано» rather than turning it into a surname.
 - **The father may stand before or after the child.** «Петра Бугая сн Федор,

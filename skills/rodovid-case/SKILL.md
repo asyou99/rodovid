@@ -2,7 +2,7 @@
 name: rodovid-case
 description: "This skill should be used for any multi-step family-history research in Ukrainian / Russian-Empire records: tracing an ancestor, a surname line or a village, answering \"who was the father of …\", or continuing a research case from earlier notes. It orchestrates the source map, index search, scan reading, verification, evidence ledger, case notes, tree updates and archive requests. Trigger on \"досліди рід\", \"досліди гілку\", \"знайди батька\", \"хто батьки\", \"продовжимо дослідження\", \"родовід\", \"генеалогія\", \"шукаю предків\", \"простеж лінію\", \"research my ancestor\", \"trace the family\".\n"
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 # Running a genealogy research case
@@ -138,8 +138,8 @@ what carries weight (step 4), not a toll on every step.
 - Restate the research question in one line: who, what link, which
   place and period. If two readings are possible, ask once.
 - **Start from what the family knows.** For a line that begins with the person,
-  ask once, in one message, for the nearest generations: who their parents and
-  grandparents were and whom of them they knew personally. Each such link is a
+  ask once, in one message, which papers, photos, trees and old notes they already have, and
+  who their parents and grandparents were and whom of them they knew personally. Each such link is a
   ledger row with the origin «знає родина» («підтверджено», no document
   needed); what they only heard is «спогад: переповідає». Without these rows the
   tree breaks off between the living and the first document.
@@ -164,7 +164,9 @@ question, their years, archive refs, DGS numbers and status. Pick the
 cheapest decisive source first (indexed > unindexed but small >
 large unindexed > archive request). Before a search look into the log
 (`searchlog.py find`, sheet «Журнал пошуків» of the source map): it may have
-been done already; after it, write the row.
+been done already; after it, write the row. Early, once per surname and place,
+look for other people's trees and memory pages: leads only («чуже дерево»,
+`source-map-ua`, `references/familysearch-techniques.md`).
 
 ## 2. Search indexes — into files, not into the conversation
 - Transcribed xlsx indexes: use `metric-index-search` (`search_index.py`,
@@ -411,8 +413,8 @@ levels: підтверджено / ймовірно / гіпотеза / не з
 both be true are `гіпотеза` with both readings (a small difference in age or
 spelling is not such a case: `evidence-ledger`, «When records do not agree»);
 index-only claims are at most `ймовірно`. For each claim give the origin of the
-information (оригінал, копія, витяг, індекс, знає родина, спогад, чуже дерево,
-звіт; висновок for a row drawn from others), one «Акт» label for every copy of
+information (оригінал, копія, витяг, індекс, знає родина, спогад, слова у справі,
+чуже дерево, звіт; висновок for a row drawn from others), one «Акт» label for every copy of
 one act, and «Спирається на» for a conclusion drawn from other rows.
 
 When a finding turns out wrong, correct the row (`ledger.py update … --reason`)
@@ -430,8 +432,8 @@ and papers about a person's life go there too, not only proofs of kinship.
 - Answer the question first, with the level, then the evidence table
   (`ledger.py export-md`), what was verified and by whom, rejected
   candidates, anomalies, and what is left (online vs. archive).
-- Save a case note in the format of `references/case-notes-format.md` to
-  the person's project (or as a file), plus the ledger xlsx. Write a
+- Save a case note in the format of `references/case-notes-format.md` (its first
+  line after the title is the state of the work in one word), plus the ledger xlsx. Write a
   project document once per finished step, not after every agent report:
   each rewrite re-sends the whole document. Interim progress goes into the
   conversation and the agents' note files.

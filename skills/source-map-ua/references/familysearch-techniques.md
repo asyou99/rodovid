@@ -27,6 +27,35 @@ image number field) and pressing the page's own buttons (e.g. «Следующи
 - If results stop loading or the site limits requests, pause, reduce the
   number of pages, and record which queries were not completed.
 
+## The other two doors: Full-Text and Images
+- **Full-Text Search** (`/search/full-text`) looks through machine readings of
+  books nobody indexed. On 22.12.2026 it did **not cover Cyrillic handwriting**:
+  a search for a Poltava surname and village found nothing of the region. It
+  grows; try it again when the source-map check is older than about three
+  months (one query with a surname and one with the village, in the spelling
+  of the records), and write the date and the result into the search log. An
+  empty answer there is «не бачили», never «не знайдено». Latin-script
+  records (Galicia, Poland, emigration, DP lists) it does read.
+- **Images** (`/records/images`, «Explore Historical Images») finds unindexed
+  image groups by place and years, some of which the catalog does not show.
+  When the catalog has no item for a church or a year, ask Images for the
+  place before writing «онлайн немає»; note the image group number like a DGS.
+
+## Other people's trees: leads at the start
+- Once per surname and place, early in a case, look whether somebody has
+  already put the family into a tree: FamilySearch Family Tree
+  (`/tree/find/name`, with the village as the place) and its «Genealogies»,
+  then Geni and MyHeritage through an ordinary web search for the surname with
+  the village. A rare surname pays for this at once.
+- Take from a tree only what leads to a record: names, years, villages, and
+  above all **attached scans and archive references**. Each goes into the
+  ledger as «чуже дерево» (at most «гіпотеза») and into «Побічні зачіпки» of
+  the note; the record it cites is then opened and written as its own row.
+- Trees copy each other: three trees with the same father are one claim. Look
+  who entered it and when, and whether a source hangs on it.
+- Never merge, attach or write to another person's tree from here, and do not
+  write to its owner: propose a message, the person sends it.
+
 ## From an index hit to the scan
 1. Open `https://www.familysearch.org/ark:/61903/1:1:<INDEX-ID>`.
 2. Find the image link on the page (the "image" / «изображение» link,

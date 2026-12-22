@@ -15,9 +15,26 @@
 | **Розкуркулення**: списки «куркульських» господарств, індивідуальне оподаткування, протоколи комісій, справи «лишенців» (позбавлених виборчих прав) — фонди сільрад, райвиконкомів, виборчих комісій | 1928–1933 | Head of household, family members, land, livestock, buildings, former occupation; appeals | Places a family in 1929–1931 and explains why it vanished or moved; read by raion and village council of that year (archives.md «Dekulakization») |
 | **Особові справи спецпоселенців** | 1930–1950s | Family members with ages, origin, place of exile, deaths and escapes | Kept in Russia, out of reach for now; use published memory books and databases |
 | **РАЦС/ЗАГС** civil registers | 1919– | Births, marriages, divorces, deaths | Post-revolution events. Under 75 years: ДРАЦС, extract for relatives only; over 75: the oblast archive; 1919–1930 books partly on FamilySearch («Акты гражданского состояния») |
+| **Погосподарські книги сільрад** (household books) | mid-1930s– | Every member of a household: relation to the head, birth year, work, arrivals and departures, house and livestock | The Soviet-era household list; finds children and old people with no other trace. Mostly not online: `soviet-village.md` |
+| **Особові справи, нагородні й партійні документи, списки евакуйованих** | 1920s–1980s | Autobiography, questionnaire with relatives, workplaces by years, photograph | A person's life for the «Документи» sheet; names parents and birthplace. `soviet-village.md` |
 | **Military records** (WWI, WWII) | 1914–1918, 1941–1945 | Name, patronymic, birth year and place, unit, fate | Confirms patronymics and birthplaces; links emigrant / deceased branches |
 | **Фільтраційні справи** репатріантів (остарбайтери, військовополонені) | 1943–1950s | Name, birth date and place, parents and siblings, where and for whom the person worked, camps, return | Fixes identity and family of a person deported in 1942–1943; mostly in oblast archives, Poltava ones in FamilySearch collection 5000364 |
 | **Документи примусової праці й DP** (Arolsen Archives) | 1942–1950s | Name, birth date and place, employer, camp, health insurance, DP registration, emigration | Traces a forced labourer in the Reich and a DP who stayed in the West |
+
+## Which record to look for next
+
+| The question | First | If that fails |
+|---|---|---|
+| Who were the parents | The person's birth or baptism, their marriage | Births of brothers and sisters, a household list (confession register, revision, family list, household book), a file with a questionnaire |
+| A woman's maiden name | Her marriage; her children's births where the mother is named in full | Her children's marriages, her second marriage, her brothers' papers, a restored birth entry |
+| The family between two dates | Household lists of the years between | Births, marriages and deaths of the household taken together |
+| Where they came from | Notes of arrival and departure, the marriage entry, the estate and community named («міщанин міста N») | Land, service and resettlement papers; godparents from another village (often the mother's kin) |
+| What became of someone after 1917 | ЗАГС death, repression and filtration indexes, war losses | Household books, the family's papers, a raion newspaper |
+| A recent event | Papers at home, an extract through ДРАЦС | Relatives' papers, the cemetery, the household book |
+
+This is a menu, not a promise that the record survives: check each in the
+source map. A marriage is worth an early look: it joins two families and often
+gives ages and origin.
 
 ## Hetmanate Cossack lists (1718–1762)
 

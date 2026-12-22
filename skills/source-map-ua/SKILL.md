@@ -2,7 +2,7 @@
 name: source-map-ua
 description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv, ДАКО for Kyiv) or in ЦДІАК, and what can only be ordered; also for 20th-century sources: repression case files, dekulakization, Soviet ЗАГС, ostarbeiter and filtration files. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАПО\", \"ДАЧО\", \"ДАКО\", \"ЦДІАК\", \"репресований\", \"розкуркулили\", \"спецпоселенці\", \"ЗАГС\", \"остарбайтер\", \"фільтраційна справа\", \"where are the records for\".\n"
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 # Source map for Ukrainian genealogy
@@ -72,7 +72,10 @@ before reading scans, and update it as reading progresses.
    Then list candidate record types for the period from
    `references/record-types.md` (metric books, confession registers,
    revisions, Rumyantsev Description, family lists, 1920 census, ЗАГС,
-   repression and dekulakization files, filtration files, military).
+   repression and dekulakization files, filtration files, military). For a
+   family after 1917 also `references/soviet-village.md` (household books of
+   the village council, work and award papers, a child under the mother's
+   surname).
 3. For each, check where it is held and whether it is online, using
    `references/archives.md`, in its «Search order»:
    - FamilySearch catalog entries (item list → ф.-оп.-спр., years, DGS);
@@ -180,7 +183,8 @@ before reading scans, and update it as reading progresses.
   resume exactly where they stopped.
 - Prefer the archive's own scans when FamilySearch images are damaged.
 - For techniques on FamilySearch (index → scan, fast paging, catalog
-  tables) read `references/familysearch-techniques.md`.
+  tables, Full-Text and Images, other people's trees as leads) read
+  `references/familysearch-techniques.md`.
 - `references/example-borzna-vybli.md` shows a finished map for two
   Chernihiv places; reuse its facts only when the place matches. Fond
   numbers, URLs and catalog names in it and in the Poltava and ДАЧО

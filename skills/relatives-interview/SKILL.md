@@ -2,7 +2,7 @@
 name: relatives-interview
 description: "This skill should be used when family memories can answer a research question: preparing a talk or a letter with questions to a relative, keeping the list of open questions, writing down what a relative told, or identifying and dating people on family photographs. Trigger on \"що запитати в бабусі\", \"питання до родичів\", \"поговорити з родичами\", \"розпитати дядька\", \"інтерв'ю з родичем\", \"запиши розповідь\", \"тітка розповіла\", \"хто на фото\", \"хто на світлині\", \"коли зроблено знімок\", \"підпиши фотографії\", \"questions for my grandmother\", \"interview a relative\", \"who is in this photo\"."
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 # Talking with relatives

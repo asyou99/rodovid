@@ -2,7 +2,7 @@
 name: family-report
 description: "This skill should be used when research results are to be shown to the family: a PDF report with stories, people by generation and documents, a large family tree for printing, and an interactive HTML tree where every link opens its evidence and the scan fragment — all built from the evidence ledger and the transcription workbooks (xlsx). Trigger on \"зроби звіт для родини\", \"родинний звіт\", \"намалюй дерево\", \"велике дерево для друку\", \"книга роду\", \"інтерактивне дерево\", \"покажи дерево\", \"дерево в PDF\", \"родинне видання\", \"family report\", \"print the family tree\", \"family book\".\n"
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 # Family report

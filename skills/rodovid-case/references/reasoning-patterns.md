@@ -100,3 +100,15 @@ in the ledger's reasoning.
     empty result, search the same source in the same way for a record known to
     be in it. If that does not appear, the result says something about the
     search (spelling, filter, gap in the index), not about the family.
+
+18. **Words in a case file are testimony.** An investigation, filtration or
+    court file holds many voices: the person, witnesses, the investigator, the
+    court. For each statement used, write who says it, in which role, when, and
+    what kind of paper it is; the origin is «слова у справі» (`evidence-ledger`).
+    A person naming their own parents, brothers and sisters is first-hand. The
+    same person on their land, hired labour or contacts, a neighbour's
+    denunciation and the wording of the indictment are claims of an interested
+    party: compare the questionnaire, the protocols and the verdict with each
+    other and with a record made for another purpose (a tax list, a household
+    book, a metric entry). Two protocols of one file that repeat each other are
+    one piece of evidence. Limit: a silence («родичів не має») proves nothing.

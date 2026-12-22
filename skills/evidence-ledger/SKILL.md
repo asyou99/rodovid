@@ -2,7 +2,7 @@
 name: evidence-ledger
 description: "This skill should be used whenever a genealogical finding is recorded, graded or reviewed: deciding whether a parent–child link is confirmed, probable or a hypothesis, keeping a colour-coded evidence table, or checking what a family-tree claim rests on. Trigger on \"наскільки це певно\", \"це доведено?\", \"рівень достовірності\", \"запиши знахідку\", \"таблиця доказів\", \"реєстр доказів\", \"на чому це тримається\", \"evidence\", \"confidence level\", \"is this proven\".\n"
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
 ---
 
 # Evidence ledger
@@ -97,13 +97,26 @@ separately, with the same words (підтверджено / ймовірно / �
 
 **Where the information comes from** («Походження відомостей», `origin`):
 оригінал / копія / витяг / індекс / знає родина / спогад: бачив сам / спогад:
-переповідає / спогад: невідомо / чуже дерево / звіт, or висновок for a row that
+переповідає / спогад: невідомо / слова у справі / чуже дерево / звіт, or висновок for a row that
 we draw from other rows (it needs `based_on`; no record says it, so do not call
 it «оригінал»). It caps the level: an index, a memoir
 or a report gives at most `probable`, somebody's tree only a `hypothesis`.
 - **витяг** — an official certificate or extract of a ЗАГС or an archive
   (свідоцтво, архівна довідка). It has no cap. A «Справка» that a relative or
   a researcher wrote is `звіт`.
+- **слова у справі** — what a person **said** inside an official file: a
+  questionnaire, an autobiography, an interrogation protocol, a witness's
+  statement, an appeal. The scan proves that it was said, not that it is true.
+  In `source` name the leaf; in `reasoning` say who speaks, in which role
+  (accused, witness, applicant, the investigator's summary), on which date, and
+  whether it is a statement, a testimony or a decision. What a person tells of
+  their own parents, spouse, children, brothers and sisters is first-hand and
+  may be `confirmed` like any original. What they tell of property, politics
+  or other families, what a witness or an investigator tells about them, and
+  anything said under arrest that it paid to hide or to lessen (land, hired
+  workers, relatives abroad or under arrest) is at most `probable` until an
+  independent record agrees: the script does not enforce this, you do. The
+  cover, a verdict and a certificate in the same file are `оригінал`.
 - **знає родина** — the teller knew both people personally: their parents,
   grandparents, brothers, children. The link is `confirmed` without a scan;
   `source` says who tells it, `reasoning` how they know («жив з ними до
