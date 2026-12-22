@@ -20,7 +20,8 @@ disagreement either (since 0.11.0): the unit of an age («24 л.» = «24»), th
 kind of place in a place field («дер. Вибли» = «Вибли», but «хут. Вибли» is
 not «село Вибли»), an abbreviated estate («мещ.» = «мѣщанинъ»), the word
 «законная» («законная жена его» in the field of the mother), the order of the
-words of one name. They are listed apart, under
+words of one name, the form of one date («25 февраля 1930» = «25/II 1930 г.» =
+«25.02.1930», since 0.11.1). They are listed apart, under
 «Різниться лише спосіб запису», so that nobody has to be asked about them.
 
 Decisive fields are the ones named with --decisive, or by default every
@@ -55,7 +56,10 @@ def setup_console():
 
 setup_console()
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(1, os.path.join(HERE, "..", "..", "metric-index-search", "scripts"))
 import agent_notes  # noqa: E402  (same folder)
+from record_dates import same_date  # noqa: E402  (metric-index-search)
 
 FORMAT_VERSION = 1
 _FOLD = str.maketrans({"ѣ": "е", "і": "и", "ї": "и", "ѳ": "ф", "ѵ": "и", "ё": "е"})
@@ -117,6 +121,8 @@ def _word_same(x, y) -> bool:
 def form_only(a, b, field="") -> bool:
     """Do two different strings say the same and differ only in the way they
     were written down? Letters of a name never differ here."""
+    if same_date(_UNCERTAIN.sub(" ", str(a)), _UNCERTAIN.sub(" ", str(b))):
+        return True
     place, mother = bool(_PLACE_FIELD.search(fold(field))), bool(_MOTHER_FIELD.search(fold(field)))
     (ka, wa), (kb, wb) = _plain(a, place, mother), _plain(b, place, mother)
     if not wa or len(wa) != len(wb) or (ka and kb and ka != kb):

@@ -70,6 +70,13 @@ what carries weight (step 4), not a toll on every step.
   and the screen on: otherwise screenshots hang. If they mention another
   research chat running in the same browser, warn that both will be slower
   and may disconnect.
+- **A site that does not answer; a covered window.** «Service unavailable»,
+  429, an empty page or a robot check often means that we asked too much. Write
+  down the site and the time, go on with another source, come back in some
+  minutes or later that day, one page at a time, and list what is still left. A
+  robot check is passed only by the person. When a screenshot is needed and the
+  window is covered or minimised, tell the person which window to show, and
+  meanwhile do what needs no screenshots.
 - **The main session coordinates.** Searching online indexes, reading scans
   and verifying are done by agents: `index-searcher`, `scan-reader`,
   `evidence-verifier`. Every click in the main session costs as much as its
@@ -140,6 +147,16 @@ what carries weight (step 4), not a toll on every step.
   way an archive can (`relatives-interview` skill).
 - Create the task list with these stages: source map → search → read →
   verify what carries weight → ledger → note.
+
+**The main line first.** The main line is the direct ancestors of the starting
+person. A side lead (a namesake in the next village, the file of a possible
+relative, another family in the same act) is not followed at once: write it into
+«Побічні зачіпки» of the note with the possible link, what is there already and
+the next step, and go on. When the main line is finished, or its ways are
+closed, take the leads one by one and look for the link to it. **When it is
+stuck**, first take the leads that can reach its oldest known ancestor: the
+files of the children and grandchildren of his possible brothers may name the
+common grandfather. The person can change this order.
 
 ## 1. Plan with a source map
 Use the `source-map-ua` skill: list record series that could answer the
@@ -403,6 +420,12 @@ and go through `ledger.py affected`: every conclusion that rested on it is
 changed or closed with `review`, and the note gets a «Виправлення» entry. Tell
 the person which people in the tree are concerned.
 
+**Every find leaves its document.** Write the link to the original and the
+archive number, save the crop, and note how the original can be had (downloaded,
+only seen on the site, ordered): in the ledger row and in the sheet «Документи»
+of the report workbook (`family-report`, command `documents`). Photos, signatures
+and papers about a person's life go there too, not only proofs of kinship.
+
 ## 6. Report and save
 - Answer the question first, with the level, then the evidence table
   (`ledger.py export-md`), what was verified and by whom, rejected
@@ -430,8 +453,9 @@ the person which people in the tree are concerned.
   offer the `family-report` skill (PDF, large tree, HTML from the ledger, and
   a GEDCOM file for a genealogy program).
 - Offer, do not perform: tree changes (`familysearch-tree-sync`, needs
-  approval and only for verified or clearly labelled claims) and archive
-  requests (`archive-request`).
+  approval and only for verified or clearly labelled claims) and **one** archive
+  request at the end for every case that is not online (`archive-request`), not
+  one after each find.
 
 ## Guardrails
 - No speculation presented as fact; hypotheses are labelled.

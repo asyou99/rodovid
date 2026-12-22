@@ -67,8 +67,9 @@ for each scan:
    repeat this step.
 4. Only then `zoom` into the entry or take larger screenshots.
 
-Each step is a separate `browser_batch`: `navigate`, `wait` and the
-screenshot in the first; the thumbnail double-click, `wait` and screenshot
+`navigate` is a call of its own: Chrome refuses a batch that acts on a page
+after navigating to it. Each step after it is a separate `browser_batch`:
+`wait` and the screenshot in the first; the thumbnail double-click, `wait` and screenshot
 next, if the grid opened; the second check, if needed, in the next; the
 click, `wait` and check screenshot in the next; all the zooms of the entry in
 the last. Decide the next batch from the screenshot of the previous one.

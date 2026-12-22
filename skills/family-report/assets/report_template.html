@@ -67,6 +67,24 @@ dialog button{display:block;width:100%;border:0;background:#fff;padding:8px;curs
 :focus-visible{outline:3px solid #7FB59F;outline-offset:2px}
 @media(max-width:760px){main{flex-direction:column}aside{width:auto;max-width:none;max-height:58%;border-left:0;border-top:1px solid var(--line);flex:0 0 auto}.key{font-size:12px;padding:6px 8px;bottom:8px;left:8px}header{padding:8px 12px}header h1{font-size:18px}main:has(aside:not([hidden])) .key{display:none}}
 @media print{header nav,.find,.tools,aside .close{display:none}body,html{height:auto}main{display:block}.view{overflow:visible}#v-tree{height:80vh}}
+.doc{border-top:1px solid var(--line);padding:14px 0 10px;scroll-margin-top:12px}
+.doc h4{margin:0 0 4px;font-size:17px;line-height:1.35}.doc p{margin:0 0 6px}
+.num{display:inline-block;font:700 13px/1.4 Arial,sans-serif;background:var(--accent);color:#fff;border-radius:4px;padding:1px 7px;margin-right:6px}
+.st{font:700 13px/1.4 Arial,sans-serif}
+.st.o,.st.d,.st.h{color:var(--ok)}.st.v{color:var(--mid)}.st.a,.st.n{color:var(--low)}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.pics button{border:1px solid var(--line);background:#fff;padding:0;cursor:zoom-in;text-align:left;display:flex;flex-direction:column}
+.pics img{display:block;width:100%;height:120px;object-fit:cover;object-position:top}
+.pics span{padding:4px 7px;font-size:13px;line-height:1.3}
+.go{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.go a,.go button,.bar button{display:inline-block;border:1px solid var(--accent);border-radius:6px;padding:5px 11px;color:var(--accent);background:var(--panel);text-decoration:none;font-size:15px;cursor:pointer}
+.go a:hover,.go button:hover,.bar button:hover{background:#EDF3F1}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 20px}.bar button[aria-pressed=true]{background:var(--accent);color:#fff}
+.doc textarea{width:100%;min-height:58px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;font-size:15px;color:inherit;background:var(--paper);resize:vertical}
+.doc label{display:block;font-size:14px;color:var(--muted)}
+dialog .wrap{overflow:auto;max-width:96vw;max-height:84vh}
+dialog img{cursor:zoom-in}dialog.full img{max-width:none;max-height:none;cursor:zoom-out}
+dialog .cap{margin:0;padding:8px 12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -75,6 +93,7 @@ dialog button{display:block;width:100%;border:0;background:#fff;padding:8px;curs
 <nav role="tablist" aria-label="Розділи">
 <button role="tab" data-v="tree" aria-selected="true">Дерево</button>
 <button role="tab" data-v="stories" aria-selected="false">Розповіді</button>
+<button role="tab" data-v="docs" aria-selected="false">Документи</button>
 <button role="tab" data-v="people" aria-selected="false">Люди</button>
 <button role="tab" data-v="about" aria-selected="false">Про звіт</button>
 </nav>
@@ -85,11 +104,12 @@ dialog button{display:block;width:100%;border:0;background:#fff;padding:8px;curs
 <div class="tools"><button data-z="in" aria-label="Збільшити">+</button><button data-z="out" aria-label="Зменшити">−</button><button data-z="fit" aria-label="Показати все дерево">Усе</button></div>
 <div class="key" aria-label="Позначення">%%KEY%%</div></section>
 <section class="view" id="v-stories" hidden><div class="page" id="stories"></div></section>
+<section class="view" id="v-docs" hidden><div class="page" id="docs"></div></section>
 <section class="view" id="v-people" hidden><div class="page" id="people"></div></section>
 <section class="view" id="v-about" hidden><div class="page" id="about"></div></section>
 <aside id="side" hidden aria-live="polite"></aside>
 </main>
-<dialog id="big"><img alt=""><button>Закрити</button></dialog>
+<dialog id="big"><p class="cap"></p><div class="wrap"><img alt=""></div><button>Закрити</button></dialog>
 <script id="data" type="application/json">%%DATA%%</script>
 <script>
 "use strict";
@@ -99,7 +119,26 @@ function el(tag,attrs,...kids){const n=document.createElement(tag);for(const k i
 const badge=l=>l?el("span",{class:"badge l"+(RANK[l]??0)},l):null;
 const person=(id,text)=>D.people[id]?el("button",{class:"link",type:"button",on:()=>pick(id)},text||D.people[id].name):text||id;
 function refs(ids){const known=ids.filter(i=>D.evidence[i]);return known.length?known.map((i,n)=>[n?", ":"",el("button",{class:"link",type:"button",on:()=>jump(i)},i)]).flat():[]}
-function big(src,alt){const d=$("#big");d.querySelector("img").src=src;d.querySelector("img").alt=alt;d.showModal()}
+function big(src,alt){const d=$("#big"),i=d.querySelector("img");d.classList.remove("full");i.src=src;i.alt=alt;d.querySelector(".cap").textContent=alt+". Щоб збільшити, натисніть на картинку.";d.showModal()}
+$("#big img").onclick=()=>$("#big").classList.toggle("full");
+/* documents: numbers, pictures, links to the originals, a field for corrections kept in this browser */
+const ST={"можна завантажити":["d","Можна завантажити на сайті"],"видно на сайті":["v","Видно на сайті, завантажити сайт не дає"],"замовити в архіві":["a","Онлайн немає, треба замовити в архіві"],"удома":["h","Оригінал удома, в родинному архіві"],"не прочитано":["n","Знайдено, ще не прочитано"]};
+const state=d=>d.original?["o","Оригінал уже тут"]:ST[d.state]||["",""];
+const KEEP="rodovid:"+document.title+":",kept={},N={get(k){try{return localStorage.getItem(KEEP+k)||kept[k]||""}catch{return kept[k]||""}},set(k,v){kept[k]=v;try{localStorage.setItem(KEEP+k,v)}catch{}}};
+const note=id=>N.get(id).trim();
+async function copy(text,b){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const a=el("textarea");a.value=text;document.body.append(a);a.select();try{ok=document.execCommand("copy")}catch{}a.remove()}const old=b.textContent;b.textContent=ok?"Скопійовано":"Не вдалося скопіювати";setTimeout(()=>b.textContent=old,1600)}
+function paper(d,full){const[st,words]=state(d),box=el("section",{class:"doc","data-doc":d.id,"data-st":st});
+box.append(el("h4",{},el("span",{class:"num"},d.id),d.title));if(d.date)box.append(el("p",{class:"muted"},d.date));if(d.what)box.append(el("p",{style:"white-space:pre-line"},d.what));
+if(d.pics.length)box.append(el("div",{class:"pics"},d.pics.map(p=>el("button",{type:"button","aria-label":"Збільшити: "+p.cap,on:()=>big(p.src,d.id+", "+p.cap)},el("img",{src:p.src,alt:"",loading:"lazy"}),el("span",{},p.cap)))));
+if(d.links.length)box.append(el("div",{class:"go"},d.links.filter(l=>/^https?:/.test(l.u)).map(l=>el("a",{href:l.u,target:"_blank",rel:"noopener noreferrer"},l.t+" ↗"))));
+if(words)box.append(el("p",{class:"st "+st},words));if(d.where)box.append(el("p",{class:"muted"},"Де лежить: "+d.where));
+if(d.todo)box.append(el("p",{},"Що ще з'ясувати: "+d.todo));
+const ids=refs(d.evidence);if(ids.length)box.append(el("p",{class:"muted"},"Докази: ",ids));
+if(full){if(d.people.length)box.append(el("p",{class:"muted"},"Про кого: ",d.people.map((i,n)=>[n?", ":"",person(i)]).flat()));const t=el("textarea",{id:"n-"+d.id,placeholder:"Що тут не так або що треба додати"});t.value=N.get(d.id);t.oninput=()=>N.set(d.id,t.value);box.append(el("label",{for:"n-"+d.id},"Уточнення"),t)}
+else box.append(el("div",{class:"go"},el("button",{type:"button",on:()=>toDoc(d.id)},"Написати уточнення")));
+return box}
+function toDoc(id){view("docs");only("");$("#side").hidden=true;const n=$('#docs [data-doc="'+id+'"]');n.scrollIntoView({block:"start"});n.querySelector("textarea").focus({preventScroll:true})}
+function only(s){$$("#docs .doc").forEach(n=>n.hidden=!!s&&n.dataset.st!==s);$$("#docs .bar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===s))}
 $("#big button").onclick=()=>$("#big").close();$("#big").onclick=e=>{if(e.target.id==="big")e.target.close()};
 function evidence(id){const e=D.evidence[id],box=el("section",{class:"ev",id:"ev-"+id});
 box.append(el("h4",{},e.title," ",badge(e.level)));
@@ -123,13 +162,20 @@ if(p.picture)out.push(el("button",{class:"shot",type:"button",on:()=>big(p.pictu
 if(p.protected)out.push(el("p",{class:"muted"},"Можливо, ця людина жива, тому відомості не показано."));
 const f=el("ul",{class:"facts"});for(const x of p.facts)f.append(el("li",{},el("span",{class:"muted"},x.what+": "),x.text+" ",badge(x.level)||(x.dated?el("span",{class:"muted"},"(без доказу)"):null)));if(f.children.length)out.push(f);
 if(p.kin.length){out.push(el("h3",{},"Рідні"));const k=el("ul",{class:"facts"});for(const r of p.kin){const ids=refs(r.evidence);k.append(el("li",{},el("span",{class:"muted"},r.role+": "),person(r.id)," ",badge(r.level),ids.length?" ":null,ids))}out.push(k)}
+const papers=p.protected?[]:D.docs.filter(d=>d.people.includes(id));if(papers.length){out.push(el("h3",{},"Документи ("+papers.length+")"));papers.forEach(d=>out.push(paper(d,false)))}
 if(p.bio)out.push(el("h3",{},"Життя"),el("p",{style:"white-space:pre-line"},p.bio));
 const told=D.stories.filter(s=>s.people.includes(id));if(told.length){out.push(el("h3",{},"Розповіді"));for(const s of told)out.push(el("p",{},el("button",{class:"link",type:"button",on:()=>{view("stories");document.getElementById("s-"+s.n).scrollIntoView()}},s.title)))}
 const ev=[...new Set([...p.kin.flatMap(r=>r.evidence),...p.evidence])].filter(i=>D.evidence[i]);if(ev.length){out.push(el("h3",{},"На чому це тримається"));ev.forEach(i=>out.push(evidence(i)))}
 side(...out);mark(id);if(move&&!$("#v-tree").hidden)centre(id);history.replaceState(null,"","#"+id)}
 function view(v){$$("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$$(".view").forEach(s=>s.hidden=s.id!=="v-"+v)}
 $$("nav button").forEach(b=>b.onclick=()=>{view(b.dataset.v);if(b.dataset.v!=="tree")$("#side").hidden=true});
-/* stories, people, about */
+/* documents, stories, people, about */
+if(!D.docs.length)$('[data-v="docs"]').hidden=true;
+else{const box=$("#docs"),bar=el("div",{class:"bar"}),of=s=>D.docs.filter(d=>state(d)[0]===s).length;
+box.append(el("h2",{},"Документи"),el("p",{},"У кожного документа є номер. Уточнення під документом зберігається лише в цьому браузері: скопіюйте його й передайте тому, хто веде дослідження."),el("p",{},"Якщо у вас є оригінал або кращий скан, назвіть файл номером документа, наприклад «"+D.docs[0].id+".jpg», і передайте так само."));
+for(const[s,w]of[["","Усі"],["o","Оригінал уже тут"],["d","Можна завантажити"],["v","Видно на сайті"],["a","Замовити в архіві"],["h","Удома"],["n","Ще не прочитано"]]){const c=s?of(s):D.docs.length;if(c)bar.append(el("button",{type:"button","data-f":s,"aria-pressed":String(!s),on:()=>only(s)},w+" ("+c+")"))}
+box.append(bar,el("div",{class:"go"},el("button",{type:"button",on:e=>{const all=D.docs.filter(d=>note(d.id)).map(d=>d.id+" ("+d.title+"): "+note(d.id));copy(all.length?"Уточнення до документів:\n"+all.join("\n"):"Уточнень поки немає.",e.currentTarget)}},"Скопіювати всі уточнення")));
+D.docs.forEach(d=>box.append(paper(d,true)))}
 for(const s of D.stories)$("#stories").append(el("article",{id:"s-"+s.n},el("h2",{},s.title),s.evidence.length?null:el("p",{class:"muted"},"Родинний переказ, документами не підкріплено."),el("p",{},s.text),s.people.length?el("p",{class:"muted"},"Про кого: ",s.people.map((i,n)=>[n?", ":"",person(i)]).flat()):null,s.evidence.length?el("p",{class:"muted"},"Докази: ",refs(s.evidence)):null));
 if(!D.stories.length)$("#stories").append(el("p",{class:"muted"},"Розповідей ще немає."));
 for(const g of D.generations){$("#people").append(el("h3",{},g.label));const ul=el("ul",{class:"list"});for(const id of g.people){const p=D.people[id];ul.append(el("li",{},person(id)," ",el("span",{class:"muted"},p.years)))}$("#people").append(ul)}

@@ -11,6 +11,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "mcp__(claude-in-chrome|Claude_Browser|remote-devices__Claude_Browser)__(navigate|javascript_tool|get_page_text|read_page|find|form_input)|WebFetch|WebSearch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/screenshot_reminder.py\" 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/hooks/screenshot_reminder.py\" 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }

@@ -20,7 +20,8 @@ you start an agent or open the browser:
   otherwise); quotations keep the record's own spelling.
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
-  at a time in one browser.
+  at a time in one browser. A site that does not answer: note it, go on with
+  another source, come back later. A covered window: tell the person.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model that `scan-transcribe/references/model-choice.md` names. The main
@@ -40,9 +41,9 @@ Three files:
 
 | File | For |
 |---|---|
-| `родинний-звіт.pdf` | reading and printing: first page with contents, overview of the tree, stories, people by generation, open questions, documents with fragments and transcriptions |
+| `родинний-звіт.pdf` | reading and printing: first page with contents, overview of the tree, stories, people by generation, open questions, documents with fragments and transcriptions. With `--for relatives`: the tree from the oldest ancestor with both spouses' branches, a page for each person (photo, short life, scans), and the evidence in a separate `докази.pdf` |
 | `велике-дерево.pdf` | the whole tree on one page as large as it needs (plotter, screen) |
-| `родинне-дерево.html` | one file that works offline: the tree with search and zoom; a person's card shows the relatives, the level of each link and the evidence with the scan fragment |
+| `родинне-дерево.html` | one file that works offline: the tree with search and zoom; a person's card shows the relatives, the level of each link and the evidence with the scan fragment; the tab «Документи» holds every document with its number, pictures, link to the original and a field for corrections |
 
 ## The report workbook
 
@@ -60,9 +61,10 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" from-ledger <рід>-зв
 python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" import-mentions <рід>-звіт.xlsx "<документ> — особи, місця, розбіжності.xlsx" --surname <прізвище>
 python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" mentions <рід>-звіт.xlsx                  # mentions still without a person
 python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" assign <рід>-звіт.xlsx --person P003 --mentions M012,M013
-python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" add <рід>-звіт.xlsx --sheet links --from links.json   # or people, stories, settings
+python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" add <рід>-звіт.xlsx --sheet links --from links.json   # or people, stories, documents, settings
+python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" documents <рід>-звіт.xlsx                 # scans of the ledger → «Документи»
 python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" check <рід>-звіт.xlsx
-python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" build <рід>-звіт.xlsx --out <тека> [--only html] [--living hide]
+python3 "${CLAUDE_SKILL_DIR}/scripts/family_report.py" build <рід>-звіт.xlsx --out <тека> [--only html] [--living hide] [--for relatives]
 ```
 
 The HTML needs only openpyxl. The PDF files need reportlab
@@ -76,7 +78,13 @@ Noto Serif, Liberation, Times New Roman or DejaVu are found by themselves).
    the report can be built from the transcription workbooks alone, but then no
    link is above «ймовірно»: say so before starting.
 2. **People.** `from-ledger` adds the names of the ledger; check namesakes and
-   two forms of one name before going on. Add others with
+   two forms of one name before going on. Run it again after new rows in the
+   ledger: it fills empty dates of people who are there, shows the dates that
+   differ and changes nothing that is filled in. Whoever should stay out goes
+   into the field «Не додавати з реєстру» on the sheet «Звіт». It takes a date
+   from a row whose event says birth or death («народження», «хрещення»,
+   «смерть», «розстріл», «загинув»), so keep to one event per ledger row:
+   «арешт, розстріл» with one date says nothing about either. Add others with
    `add --sheet people`: fields id, name, maiden, sex (ч / ж), birth,
    birth_place, death, death_place, occupation, living (так / ні), evidence,
    bio, photo.
@@ -101,10 +109,20 @@ Noto Serif, Liberation, Times New Roman or DejaVu are found by themselves).
    as a guess in the sentence itself («ймовірно», «за спогадом онуки»). Quote a
    memoir briefly and say whose it is. A story without evidence is labelled
    «родинний переказ». Leave out invented scenes, feelings and dialogue.
-6. **`check`** before every build. Fix «Треба виправити»; go through «Зверніть
+6. **Documents.** `documents` makes a row for every scan of the ledger; add the
+   other papers (photos, letters, awards, work cards) with `add --sheet
+   documents`: title, date, people (IDs), what, ref (where it is kept), link (one
+   per line, «Анкета https://…»), state (можна завантажити / видно на сайті /
+   замовити в архіві / удома / не прочитано), pictures (one per line, «файл |
+   підпис», path from the workbook), evidence, todo. The numbers Д01… never
+   change, because people refer to them; new documents go to the end. When the
+   person sends an original, save it as `оригінали/Д08….jpg` next to the workbook
+   and build again: it becomes the first picture of that document. A document
+   whose crop shows a living person needs another crop.
+7. **`check`** before every build. Fix «Треба виправити»; go through «Зверніть
    увагу» with the person where it needs their knowledge (who is living, which
    of two fathers).
-7. **`build`**, then look at the result yourself: open the pages as pictures
+8. **`build`** (for the family take `--for relatives`), then look at the result yourself: open the pages as pictures
    if you can, check that names are not cut, the lines lead to the right
    people, the fragments show the right entry. Give the person the files and
    say what is confirmed, what is not, and who is shown by name only.

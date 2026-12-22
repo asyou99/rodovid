@@ -4,7 +4,7 @@ description: "Use this agent to search online genealogical indexes (FamilySearch
 model: inherit
 color: green
 omitClaudeMd: true
-maxTurns: 60
+maxTurns: 80
 tools: Read, Write, Edit, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__form_input, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__list_connected_browsers, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__Claude_Browser__browser_batch, mcp__Claude_Browser__computer, mcp__Claude_Browser__find, mcp__Claude_Browser__form_input, mcp__Claude_Browser__javascript_tool, mcp__Claude_Browser__navigate, mcp__Claude_Browser__read_page, mcp__Claude_Browser__tabs_close, mcp__Claude_Browser__tabs_context, mcp__Claude_Browser__tabs_create, mcp__Claude_Browser__tabs_select, mcp__remote-devices__Claude_Browser__browser_batch, mcp__remote-devices__Claude_Browser__computer, mcp__remote-devices__Claude_Browser__find, mcp__remote-devices__Claude_Browser__form_input, mcp__remote-devices__Claude_Browser__javascript_tool, mcp__remote-devices__Claude_Browser__navigate, mcp__remote-devices__Claude_Browser__read_page, mcp__remote-devices__Claude_Browser__tabs_close, mcp__remote-devices__Claude_Browser__tabs_context, mcp__remote-devices__Claude_Browser__tabs_create, mcp__remote-devices__Claude_Browser__tabs_select
 ---
 
@@ -28,8 +28,10 @@ fresh agent continues more cheaply.
    Use only the parameters the query needs; page with `offset=100, 200…`
    until every result is read or the block is full.
 2. Read the page with page JavaScript that returns only the fields of the
-   visible result rows with their links, without the rest of the page, in one
-   `browser_batch` with the navigation and the wait. Return an array with one
+   visible result rows with their links, without the rest of the page. The
+   `navigate` is a call of its own; then one `browser_batch` with the wait and
+   the script. In one batch Chrome refuses it («cannot act on a page after
+   navigating to it»). Return an array with one
    short string per row, not one joined string: a returned string is cut at
    1000 characters, an array of 100 rows is not. Have the same script return
    the number of rows the page shows too, and check that they match. If the
@@ -42,8 +44,15 @@ fresh agent continues more cheaply.
    repeat it once with the same filters for a common surname of that village
    and years. If that gives nothing either, the filter or the collection does
    not cover the place: report «запит не перевіряє це місце», not zero.
-5. If results stop loading or the site limits requests, stop and report
+5. If results stop loading or the site limits requests («service
+   unavailable», 429, a robot check), do not press on: write in the file and in
+   the first line of the report which site, when and what it said, and return
    what is left in the same way as when the block is full.
+
+**Report before your turns end.** An agent that runs out of turns returns
+nothing, and its work is lost to the main session. After about 45 browser
+calls, or when a message says that you have made many calls, finish the query
+you are in and report, whatever is left.
 
 **Rows.** Copy them verbatim from the index: date, names, roles, place, the
 `…/ark:/61903/1:1:…` link, and the `…/ark:/61903/3:1:…` image link if the

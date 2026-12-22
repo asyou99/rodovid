@@ -65,3 +65,45 @@ def test_plan_census_blocks_of_ten():
     res = json.loads(run("readlog.py", "plan", "--from", "121", "--to", "160", "--kind", "census",
                          "--format", "json").out)
     assert res["block"] == 10 and res["blocks"] == 4
+
+
+NOTES = """# Нотатки агента
+- Джерело: {source}
+- DGS: {dgs}
+- Знімки: {images}
+- Вид читання: {kind}
+- Модель: {model}
+- Агент: scan-reader
+
+## Знімки
+| Знімок | Стан | Знайдено | Фрагмент |
+|---|---|---|---|
+| {images} | прочитано | акт | — |
+"""
+
+
+def two(tmp_path, first, second, images=("12", "12"), dgs=("—", "—")):
+    a = write(tmp_path / "a.md", NOTES.format(source=first, dgs=dgs[0], images=images[0], kind="перше читання",
+                                              model="alpha-model"))
+    b = write(tmp_path / "b.md", NOTES.format(source=second, dgs=dgs[1], images=images[1], kind="друге читання",
+                                              model="beta-model"))
+    return json.loads(run("readlog.py", "summary", a, b, "--format", "json").out)["sources"]
+
+
+def test_one_source_in_two_wordings_is_one_source(tmp_path):
+    code = "3:1:3QHJ-TEST-ABC"
+    for first, second, more in (
+            ("ДАПО, ф. 1011, оп. 14; спр. 10, акт c", "ДАПО, ф. 1011 оп. 14 — спр. 10 — акт c", {}),
+            ("ДАПО, ф. 1011, оп. 14, спр. 10", "ДАПО 1011-14-10, метрична книга", {}),
+            ("метрична книга Котельви", "Котельва, народження 1888", {"dgs": ("007767513", "7767513")}),
+            ("FamilySearch, картки", "картка працівника", {"images": (code, code)}),
+            ("спр. 10, акт c", "спр. 10 — акт c", {})):
+        src = two(tmp_path, first, second, **more)
+        assert len(src) == 1, (first, second)
+        assert "alpha-model" in src[0]["line_first"] and "beta-model" in src[0]["line_second"]
+
+
+def test_other_files_of_one_fond_stay_apart(tmp_path):
+    assert len(two(tmp_path, "ДАПО, ф. 1011, оп. 14, спр. 10", "ДАПО, ф. 1011, оп. 14, спр. 11")) == 2
+    assert len(two(tmp_path, "Котельва", "Котельва", dgs=("007767513", "007767514"))) == 2
+    assert len(two(tmp_path, "Котельва", "Опішня")) == 2

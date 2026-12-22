@@ -9,6 +9,7 @@
   searchlog.py add     рід-карта-джерел.xlsx --from пошуки.json     # one row or a list
   searchlog.py find    рід-карта-джерел.xlsx --text Вербов          # was this already searched?
   searchlog.py redo    рід-карта-джерел.xlsx --text Грушач --why "прізвище читається Грукач"
+  searchlog.py update  рід-карта-джерел.xlsx --id 14 --json '{"result": "не бачили", …}' --why "села немає в джерелі"
   searchlog.py summary рід-карта-джерел.xlsx                        # exit 1 when a row is not in order
 
 The log is the sheet «Журнал пошуків» of the source-map workbook (or of any
@@ -24,18 +25,22 @@ for a record known to be there: «знайдено: …» or «не знайде
 read one after another also «суцільне читання: …» with what shows that nothing
 was skipped («номери 1–214 без пропусків»), result,
 found — links or ledger IDs, limits — what this answer does not cover, retry —
-when or on what ground to repeat, by.
+when or on what ground to repeat, by, place_covered — does the source hold this
+place at all: «так: 214 рядків із Котельви» (what shows it), «ні» or «не за
+місцем» (a source that is not arranged by place).
 
 Results: знайдено, зачіпка (something to check), не знайдено, не бачили, не
 вдалося (the page did not load or could not be read, a limit, no access, the
 control search failed). «Не знайдено» is written only with filters, roles,
-reviewed, limits and a control that worked. «Не бачили» is for a search or a
+reviewed, limits, a control that worked and place_covered: a source that does not
+hold the village has not answered the question. «Не бачили» is for a search or a
 reading that was done and showed nothing, but has no control — usually one
 copied from an older note: it needs reviewed and limits, and may be repeated.
 
 The same goal in the same source with the same query and filters is refused:
 name the new ground in `retry`-style words with --again "…". `redo` marks the
 searches that used a name or place read wrongly: they get the result «повторити».
+`update` corrects one row; the old values and the reason stay in «Коли повторити».
 """
 from __future__ import annotations
 
@@ -82,7 +87,9 @@ COLUMNS = [
     ("query", "Запит дослівно", 26), ("filters", "Фільтри", 24), ("roles", "Які ролі охоплює джерело", 24),
     ("reviewed", "Що переглянуто", 22), ("control", "Контрольний пошук", 26), ("result", "Результат", 14),
     ("found", "Знайдене", 34), ("limits", "Чого це не охоплює", 36), ("retry", "Коли повторити", 28), ("by", "Хто", 16),
+    ("place_covered", "Чи є в джерелі це місце", 26),
 ]
+ADDED = {"place_covered"}            # columns that older logs do not have
 KEYS = [k for k, _, _ in COLUMNS]
 TITLE = {k: t for k, t, _ in COLUMNS}
 BY_TITLE = {t.lower(): k for k, t, _ in COLUMNS}
@@ -104,8 +111,9 @@ def _fold(v) -> str:
     return " ".join(_text(v).lower().split())
 
 
-def problems(r: dict, today=None) -> list:
-    """What stops a row from having its result."""
+def problems(r: dict, today=None, new=False) -> list:
+    """What stops a row from having its result. `new`: a row written now; what
+    was not asked in older versions is not demanded from the rows they left."""
     today = today or dt.date.today()
     out = []
     for key in ("goal", "source", "query"):
@@ -130,18 +138,28 @@ def problems(r: dict, today=None) -> list:
         out.append(f"«{NOT_FOUND}» лише тоді, коли контрольний пошук відомого запису вдався («знайдено: …») або сторінки "
                    f"прочитано підряд («суцільне читання: …»); контроль не вдався — «{FAILED}», контролю не було — "
                    f"«{UNSURE}»")
+    place = r.get("place_covered", "").lower()
+    if result == NOT_FOUND and re.match(r"(?:ні|немає|нема|не охоплює|no)\b", place):
+        out.append(f"у джерелі немає цього місця, тож відповіді воно не дало: результат «{UNSURE}»")
+    elif result == NOT_FOUND and new and not re.match(r"(?:так|є)\s*[:,(—-]\s*\S|не за місцем\b", place):
+        out.append(f"«{NOT_FOUND}» потребує «{TITLE['place_covered']}» (place_covered): «так: <з чого видно>» або "
+                   f"«не за місцем»; якщо місця там немає чи це не перевірено — «{UNSURE}»")
     if result == UNSURE and re.match(r"не знайдено\b", control):
         out.append(f"контрольний пошук нічого не дав, тож помилка в самому пошуку: результат «{FAILED}»")
     return out
 
 
+def _head(ws, col, title, width):
+    cell = ws.cell(row=1, column=col, value=title)
+    cell.font = Font(bold=True, color="FFFFFF")
+    cell.fill = PatternFill("solid", fgColor="44546A")
+    cell.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.column_dimensions[cell.column_letter].width = width
+
+
 def _header(ws):
     for i, (_, title, width) in enumerate(COLUMNS, start=1):
-        cell = ws.cell(row=1, column=i, value=title)
-        cell.font = Font(bold=True, color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="44546A")
-        cell.alignment = Alignment(wrap_text=True, vertical="top")
-        ws.column_dimensions[cell.column_letter].width = width
+        _head(ws, i, title, width)
     ws.freeze_panes = "C2"
 
 
@@ -165,6 +183,11 @@ def _open(path, create=False):
         _header(wb.create_sheet(SHEET))
     ws = wb[SHEET]
     heads = {_fold(c.value): c.column for c in ws[1]}
+    for i, (key, title, width) in enumerate(COLUMNS, start=1):
+        if key in ADDED and title.lower() not in heads:
+            col = max(heads.values()) + 1
+            _head(ws, col, title, width)
+            heads[title.lower()] = col
     lost = [t for _, t, _ in COLUMNS if t.lower() not in heads]
     if lost:
         fail(f"На аркуші «{SHEET}» немає стовпців: {', '.join(lost)}.")
@@ -193,20 +216,25 @@ def _key(r) -> tuple:
     return tuple(_fold(r.get(k)) for k in ("goal", "source", "query", "filters"))
 
 
+def _named(obj) -> dict:
+    """One JSON object with English keys, whatever keys it came with."""
+    if not isinstance(obj, dict):
+        fail("Кожен рядок — це об'єкт JSON з полями.")
+    bad = [k for k in obj if _fold(k) not in KEYS and _fold(k) not in BY_TITLE]
+    if bad:
+        fail(f"Невідомі поля {', '.join(bad)} — нічого не записано. Дозволено: {', '.join(KEYS[1:])}.")
+    return {BY_TITLE.get(_fold(k), _fold(k)): _text(v) for k, v in obj.items()}
+
+
 def add(path, given, again=None, today=None):
     today = today or dt.date.today()
     given = given if isinstance(given, list) else [given]
     rows, errors = [], []
     for obj in given:
-        if not isinstance(obj, dict):
-            fail("Кожен рядок — це об'єкт JSON з полями.")
-        bad = [k for k in obj if _fold(k) not in KEYS and _fold(k) not in BY_TITLE]
-        if bad:
-            fail(f"Невідомі поля {', '.join(bad)} — нічого не записано. Дозволено: {', '.join(KEYS[1:])}.")
-        r = {BY_TITLE.get(_fold(k), _fold(k)): _text(v) for k, v in obj.items()}
+        r = _named(obj)
         r["date"] = r.get("date") or today.isoformat()
         r["result"] = _fold(r.get("result"))
-        wrong = problems(r, today)
+        wrong = problems(r, today, new=True)
         if r["result"] == REDO:
             wrong.append("результат «повторити» ставить лише команда redo")
         if wrong:
@@ -275,6 +303,38 @@ def redo(path, text, why):
         print(_line(r))
 
 
+def update(path, number, given, why, today=None):
+    """Correct one row; it goes through the same checks as a new one."""
+    today = today or dt.date.today()
+    given = _named(given)
+    wb, ws, cols = _open(path)
+    row = next((r for r in _rows(ws, cols) if r["id"] == str(number).lstrip("№ ")), None)
+    if not row:
+        fail(f"У журналі немає рядка № {number}.")
+    if not why.strip():
+        fail("Нічого не змінено: у --why напишіть, чому рядок виправлено.")
+    given.pop("id", None)
+    if "result" in given:
+        given["result"] = _fold(given["result"])
+        if given["result"] == REDO:
+            fail("Нічого не змінено: результат «повторити» ставить лише команда redo.")
+    changed = {k: v for k, v in given.items() if v != row.get(k, "")}
+    if not changed:
+        print(f"№ {row['id']}: усе вже так, нічого не змінено.")
+        return
+    new = dict(row, **changed)
+    wrong = problems(new, today, new="result" in changed)
+    if wrong:
+        fail(f"№ {row['id']}: нічого не змінено. " + "; ".join(wrong) + ".")
+    was = "; ".join(f"{TITLE[k]}: «{row[k]}»" for k in changed if row.get(k) and k != "retry")
+    note = f"виправлено {today.isoformat()}: {why.strip()}" + (f" (було: {was})" if was else "")
+    new["retry"] = "; ".join(x for x in (new["retry"], note) if x)
+    _write(ws, row["_row"], new, cols)
+    wb.save(path)
+    print(f"Виправлено № {row['id']}: " + ", ".join(TITLE[k] for k in changed) + ".")
+    print(_line(new))
+
+
 def summary(path, today=None) -> int:
     _, ws, cols = _open(path)
     rows = _rows(ws, cols)
@@ -326,6 +386,11 @@ def main(argv=None):
     p = sub.add_parser("redo", help="mark searches made with a wrong name, place or date"); p.add_argument("file")
     p.add_argument("--text", required=True, help="the old spelling or date used in goal, query or filters")
     p.add_argument("--why", required=True)
+    p = sub.add_parser("update", help="correct one row; the old values stay in the row"); p.add_argument("file")
+    p.add_argument("--id", required=True, help="number of the row, column «№»")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--json", help="only the fields that change"); g.add_argument("--from", dest="src")
+    p.add_argument("--why", required=True)
     p = sub.add_parser("summary", help="what is open, what was not found and within which limits")
     p.add_argument("file")
     args = ap.parse_args(argv)
@@ -335,6 +400,8 @@ def main(argv=None):
         find(args.file, args.text)
     elif args.cmd == "redo":
         redo(args.file, args.text, args.why)
+    elif args.cmd == "update":
+        update(args.file, args.id, read_json(args.json, args.src), args.why)
     else:
         return summary(args.file)
     return 0

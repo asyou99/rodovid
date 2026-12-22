@@ -58,6 +58,25 @@ def test_hook_matches_every_browser():
     assert not re.fullmatch(matcher, "mcp__Claude_Browser__navigate")
 
 
+def test_text_calls_reach_the_hook_too():
+    """The agents that read pages as text are counted by calls."""
+    with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as fh:
+        matchers = [h["matcher"] for h in json.load(fh)["hooks"]["PostToolUse"]]
+    for tool in ("mcp__claude-in-chrome__navigate", "mcp__remote-devices__Claude_Browser__javascript_tool",
+                 "mcp__Claude_Browser__computer", "WebFetch", "WebSearch"):
+        assert sum(bool(re.fullmatch(m, tool)) for m in matchers) == 1, tool
+    assert not any(re.fullmatch(m, tool) for m in matchers for tool in ("Bash", "Read", "Edit"))
+
+
+def test_no_agent_is_told_to_navigate_inside_a_batch():
+    """Chrome refuses it: «cannot act on a page after navigating to it»."""
+    for name in ("index-searcher", "source-scout", "scan-reader", "evidence-verifier"):
+        with open(os.path.join(ROOT, "agents", name + ".md"), encoding="utf-8") as fh:
+            body = " ".join(fh.read().split())
+        assert "navigat" in body and "a call of its own" in body, name
+        assert "`browser_batch` with the navigation" not in body and "`navigate`, `wait`" not in body, name
+
+
 def test_hook_counts_builtin_browser_screenshots():
     import sys
     sys.path.insert(0, os.path.join(ROOT, "hooks"))

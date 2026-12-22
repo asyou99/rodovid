@@ -11,7 +11,8 @@
   readlog.py plan --from 121 --to 320 --kind headings # mapping: blocks of 50
 
 `summary` reads the agent notes files (references/schema.md, «Agent notes
-file») — readers keep them, so the log does not depend on what an agent
+file») — readers keep them, and a source is known by its archive reference, film
+and scan codes, not by the wording. So the log does not depend on what an agent
 says in its report: which images were read, which only partly, which are
 left, and by which model. The lines «Перше читання: …» and «Друге
 читання: …» for the transcription report come from here.
@@ -25,6 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import signal
 import sys
 from collections import OrderedDict
@@ -80,6 +82,39 @@ def ranges(images) -> str:
     return ", ".join(out + names) or "—"
 
 
+_FOND = re.compile(r"\bф(?:онд)?\.?\s*((?:[рпн]\s*-?\s*)?\d+)", re.I)
+_OPYS = re.compile(r"\bоп(?:ис|ись)?\.?\s*(\d+(?:-?[а-яіїєґ]\b)?)", re.I)
+_CASE = re.compile(r"\b(?:спр(?:ава|ави)?|д(?:ело)?)\.?\s*(\d+(?:-?[а-яіїєґ]\b)?)", re.I)
+_SHORT_REF = re.compile(r"(?<![\w-])((?:[рпн]-?)?\d+)[-/](\d+[а-яіїєґ]?)[-/](\d+[а-яіїєґ]?)(?![\w-])", re.I)
+
+
+def source_key(n: agent_notes.Notes) -> dict:
+    """What tells one source from another however it is worded: the archive
+    reference, the film (DGS), the codes of its scans, the bare words."""
+    text = n.header.get("source", "")
+    plain = lambda x: re.sub(r"[\s-]", "", x.lower())                                    # noqa: E731
+    fond, opys, cases = _FOND.search(text), _OPYS.search(text), _CASE.findall(text)
+    ref = None
+    if fond and cases:
+        ref = (plain(fond.group(1)), plain(opys.group(1)) if opys else "", frozenset(map(plain, cases)))
+    elif _SHORT_REF.search(text):
+        f, o, c = _SHORT_REF.search(text).groups()
+        ref = (plain(f), plain(o), frozenset([plain(c)]))
+    dgs = re.search(r"\d{6,}", n.header.get("dgs", ""))
+    return {"ref": ref, "dgs": dgs.group(0).lstrip("0") if dgs else "",
+            "scans": {str(i["id"]) for i in n.images if str(i["id"]).startswith("3:1:")},
+            "words": " ".join(re.findall(r"\w+", text.lower()))}
+
+
+def same_source(a: dict, b: dict) -> bool:
+    if a["scans"] & b["scans"]:
+        return True
+    for k in ("ref", "dgs"):
+        if a[k] and b[k] and a[k] != b[k]:
+            return False
+    return bool(a["ref"] and a["ref"] == b["ref"] or a["dgs"] and a["dgs"] == b["dgs"] or a["words"] == b["words"])
+
+
 def file_summary(n: agent_notes.Notes) -> dict:
     read = [i["id"] for i in n.images if i["status"] == "read"]
     partly = [i["id"] for i in n.images if i["status"] == "partly"]
@@ -95,7 +130,7 @@ def file_summary(n: agent_notes.Notes) -> dict:
 
 
 def summary(paths) -> dict:
-    files, search = [], []
+    files, search, keys = [], [], []
     for p in paths:
         try:
             n = agent_notes.read_notes(p)
@@ -105,11 +140,17 @@ def summary(paths) -> dict:
             search.append(n.path)          # index-searcher / source-scout: not a reading
             continue
         files.append(file_summary(n))
-    by_source = OrderedDict()
-    for f in files:
-        s = by_source.setdefault(" ".join((f["source"] or "?").split()),
-                                 {"first": {}, "second": {}, "other": {}, "partly": set(), "left": set(),
-                                  "done": set()})
+        keys.append(source_key(n))
+    by_source, known = OrderedDict(), []            # known: (key of a file, name of its group)
+    for f, key in zip(files, keys):
+        name = next((g for k, g in known if same_source(k, key)), None)
+        if name is None:
+            name = " ".join((f["source"] or "?").split())
+            if name in by_source:                    # another film or file under the same words
+                name += f" · {'DGS ' + key['dgs'] if key['dgs'] else 'інший файл'} ({len(by_source) + 1})"
+        known.append((key, name))
+        s = by_source.setdefault(name, {"first": {}, "second": {}, "other": {}, "partly": set(), "left": set(),
+                                        "done": set()})
         role = "first" if f["kind_code"] in ("first", "surname", "full", "mapping") else (
             "second" if f["kind_code"] == "second" else "other")
         model = f["model"] or "модель не вказано"

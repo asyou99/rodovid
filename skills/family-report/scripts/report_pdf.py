@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import datetime as dt
 import glob
+import io
 import os
 import sys
 from html import escape
 
+from family_report import nice_date
 from report_html import RATINGS_NOTE, facts, grouped, kin
 from report_tree import CARD_W, INK, LABEL_W, LEVEL_STYLE, MUTED, PAD, Tree, wrap
 
@@ -188,33 +190,40 @@ def _paras(text, style):
 
 
 def _image(path, width, height):
+    """The picture as large as it fits, stored at 200 dots per inch: a page of
+    scans must not make a file nobody can send."""
+    from PIL import Image as Picture, ImageOps      # reportlab needs Pillow itself
     from reportlab.platypus import Image
-    from reportlab.lib.utils import ImageReader
     try:
-        w, h = ImageReader(path).getSize()
-        k = min(width / w, height / h, 1)
-        return Image(path, w * k, h * k, hAlign="LEFT")
+        with Picture.open(path) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            k = min(width / im.width, height / im.height, 1)
+            w, h = im.width * k, im.height * k
+            im.thumbnail((max(1, int(w * 200 / 72)), max(1, int(h * 200 / 72))))
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=82)
+        buf.seek(0)
+        return Image(buf, w, h, hAlign="LEFT")
     except Exception:                              # not a picture, or a damaged one
         return None
 
 
-def _close_people(rep) -> set:
-    """The root, the ancestors to the third generation, the partner and the children."""
-    out, layer = {rep.root}, {rep.root}
-    for _ in range(3):
-        layer = {q for p in layer for q, _ in rep.parents.get(p, ())}
+def _close_people(rep, generations=3) -> set:
+    """The root, the ancestors to the given generation (None: all of them), the
+    partner with the same ancestors when all are shown, and the children."""
+    partners = {q for q, _ in rep.spouses.get(rep.root, ())}
+    out = {rep.root} | (partners if generations is None else set())
+    layer = set(out)
+    while layer and generations != 0:
+        layer = {q for p in layer for q, _ in rep.parents.get(p, ())} - out
         out |= layer
-    out |= {q for q, _ in rep.spouses.get(rep.root, ())} | {q for q, _ in rep.children.get(rep.root, ())}
-    return out
+        generations = None if generations is None else generations - 1
+    return out | partners | {q for q, _ in rep.children.get(rep.root, ())}
 
 
-def _overview(rep, tree, width, height):
-    """The whole tree when it stays readable on the page, else the close family."""
+def _drawing(small, k, width):
+    """The tree and its key as two blocks of a page."""
     from reportlab.platypus import Flowable
-    small, whole = tree, True
-    if min(width / tree.width, height / tree.height) < 0.5:
-        small, whole = Tree(rep, _close_people(rep)), False
-    k = min(width / small.width, height / small.height, 1)
 
     class Drawing(Flowable):
         def __init__(self):
@@ -237,19 +246,24 @@ def _overview(rep, tree, width, height):
         def draw(self):
             _legend(self.canv, 0, 6)
 
-    return Drawing(), Key(), whole
+    return Drawing(), Key()
 
 
-def write_report(rep, tree, path, fonts) -> str:
-    from reportlab.lib.pagesizes import A4, landscape
-    from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, NextPageTemplate, PageBreak, PageTemplate,
-                                    Paragraph, Spacer)
-    from reportlab.platypus.tableofcontents import TableOfContents
-    st = _styles()
-    P = lambda text, s="body": Paragraph(text, st[s])                    # noqa: E731
-    title = rep.settings.get("Назва") or "Родинний звіт"
-    margin = 56
-    wide, tall = landscape(A4)
+def _overview(rep, tree, width, height):
+    """The whole tree when it stays readable on the page, else the close family."""
+    small, whole = tree, True
+    if min(width / tree.width, height / tree.height) < 0.5:
+        small, whole = Tree(rep, _close_people(rep)), False
+    drawing, key = _drawing(small, min(width / small.width, height / small.height, 1), width)
+    return drawing, key, whole
+
+
+def _open(path, title, author, wide, contents=False):
+    """(document, styles, paragraph maker, width of the text) with the page
+    templates «page» and «wide» (the page of the tree, its size given)."""
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph
+    st, margin = _styles(), 56
 
     def footer(canvas, doc):
         canvas.saveState()
@@ -267,36 +281,126 @@ def write_report(rep, tree, path, fonts) -> str:
                 key = f"h{id(flowable)}"
                 self.canv.bookmarkPage(key)
                 self.canv.addOutlineEntry(flowable.getPlainText(), key, level, closed=level > 0)
-                if level == 0:
+                if contents and level == 0:
                     self.notify("TOCEntry", (0, flowable.getPlainText(), self.page, key))
 
-    doc = Doc(path, pagesize=A4, title=title, author=rep.settings.get("Уклав") or "", leftMargin=margin,
-              rightMargin=margin, topMargin=margin, bottomMargin=margin)
+    doc = Doc(path, pagesize=A4, title=title, author=author, leftMargin=margin, rightMargin=margin, topMargin=margin,
+              bottomMargin=margin)
     doc.addPageTemplates([
         PageTemplate("page", [Frame(margin, margin, A4[0] - 2 * margin, A4[1] - 2 * margin, 0, 0, 0, 0)],
                      onPage=footer, pagesize=A4),
-        PageTemplate("wide", [Frame(36, 48, wide - 72, tall - 84, 0, 0, 0, 0)], onPage=footer, pagesize=(wide, tall)),
+        PageTemplate("wide", [Frame(36, 48, wide[0] - 72, wide[1] - 84, 0, 0, 0, 0)], onPage=footer, pagesize=wide),
     ])
-    body_w = A4[0] - 2 * margin
-    stories, evidence = rep.shown_stories(), rep.used_evidence()
-    gen = rep.generations()
-    link_count = {lv: sum(l["level"] == lv for l in rep.links) for lv in LEVEL_STYLE}
+    return doc, st, (lambda text, s="body": Paragraph(text, st[s])), A4[0] - 2 * margin
 
-    # first page
+
+def _first_page(rep, title, st, P, count):
+    from reportlab.platypus import Spacer
+    from reportlab.platypus.tableofcontents import TableOfContents
     flow = [Spacer(1, 70), P(escape(title), "title")]
     if rep.settings.get("Підзаголовок"):
         flow.append(P(escape(rep.settings["Підзаголовок"]), "sub"))
     flow += _paras(rep.settings.get("Вступ", ""), st["body"])
-    flow.append(P(f"Людей у звіті: {len(rep.people)}, поколінь: {max(gen.values()) - min(gen.values()) + 1}, "
-                  f"родинних зв'язків: {len(rep.links)} ("
-                  + ", ".join(f"{_level(k)}: {v}" for k, v in link_count.items()) + ")."))
-    flow.append(P(escape(RATINGS_NOTE), "small"))
+    flow += count
     if any(p["protected"] for p in rep.people.values()) and rep.living != "full":
         flow.append(P("Про людей, які живі або можуть бути живі, відомостей тут немає.", "small"))
     by = f"Уклад: {escape(rep.settings['Уклав'])}. " if rep.settings.get("Уклав") else ""
     flow.append(P(by + "Стан на " + dt.date.today().strftime("%d.%m.%Y") + ".", "small"))
-    toc = TableOfContents(levelStyles=[st["toc"]], dotsMinLevel=0)
-    flow += [Spacer(1, 18), toc]
+    return flow + [Spacer(1, 18), TableOfContents(levelStyles=[st["toc"]], dotsMinLevel=0)]
+
+
+def _stories(rep, stories, st, P, refs=True):
+    from reportlab.platypus import PageBreak
+    if not stories:
+        return []
+    flow = [P("Розповіді", "h1")]
+    for s in stories:
+        flow.append(P(escape(s["title"]), "h2"))
+        if not s["evidence_ids"]:
+            flow.append(P("Родинний переказ, документами не підкріплено.", "small"))
+        flow += _paras(s["text"], st["body"])
+        if s["evidence_ids"] and refs:
+            flow.append(P("Докази: " + _refs(s["evidence_ids"]), "small"))
+    return flow + [PageBreak()]
+
+
+def _name(rep, pid) -> str:
+    p = rep.people[pid]
+    return escape(rep.shown_name(pid)) + (f" (дівоче {escape(p['maiden'])})" if p["maiden"] and rep.details(pid) else "")
+
+
+def _facts(rep, pid, P, refs=True):
+    """Dates, occupation and relatives of one person, one line each."""
+    out = []
+    for f in facts(rep, pid):
+        mark = _level(f["level"]) or ("без доказу" if f["dated"] else "")
+        if not refs and f["level"] == "підтверджено":
+            mark = ""
+        out.append(P(f"{escape(f['what'])}: {escape(f['text'])}" + (f" ({mark})" if mark else ""), "fact"))
+    for r in kin(rep, pid):
+        if r["role"].startswith(("Брат", "Сестра")):
+            continue
+        proof = f", {_refs(r['evidence'])}" if r["evidence"] and refs else ""
+        mark = "" if not refs and r["level"] == "підтверджено" else f" ({_level(r['level'])}{proof})"
+        out.append(P(f"{escape(r['role'])}: {escape(rep.shown_name(r['id']))}{mark}", "fact"))
+    if not rep.details(pid):
+        out.append(P("Можливо, ця людина жива, тому відомості не показано.", "small"))
+    return out
+
+
+def _evidence(rep, evidence, st, P, body_w):
+    from reportlab.platypus import KeepTogether, Paragraph, Spacer
+    flow = [P("Документи й докази", "h1"),
+            P("E — рядок реєстру доказів, M — згадка в розшифрованому документі.", "small")]
+    for eid in evidence:
+        c = rep.card(eid)
+        block = [Paragraph(f'<a name="{eid}"/>{eid}. {escape(c["title"])} — {_level(c["level"])}', st["h3"])]
+        place = ", ".join(x for x in (c["date"], c["place"]) if x)
+        rows = [("Джерело", c["source"]), ("Знімок", c["image"]), ("Коли й де", place),
+                ("Походження", c["origin"])] + list(c["ratings"]) + [
+                ("Інші кандидати", c["candidates"]),
+                ("За текстом" if eid[0] == "M" else "Обґрунтування", c["reasoning"]), ("Перевірив", c["checked"])]
+        block += [P(f'<font color="{MUTED}">{escape(k)}:</font> {escape(v)}', "fact") for k, v in rows if v]
+        if c["link"].startswith(("http://", "https://")):
+            block.append(P(f'<a href="{escape(c["link"], True)}" color="#214E42"><u>Відкрити скан</u></a>', "fact"))
+        flow.append(KeepTogether(block))
+        if c["transcript"]:
+            flow += _paras(c["transcript"], st["quote"])
+        shot = _image(c["file"], body_w, 330) if c["file"] else None
+        if shot:
+            flow += [shot, Spacer(1, 8)]
+    return flow
+
+
+def _papers(rep, st, P):
+    """The list of documents: number, what it is, where the original is."""
+    docs = rep.shown_documents()
+    if not docs:
+        return []
+    flow = [P("Перелік документів", "h1"), P("За номером документ можна знайти на сторінці HTML.", "small")]
+    for d in docs:
+        links = " ".join(f'<a href="{escape(url, True)}" color="#214E42"><u>{escape(words)}</u></a>'
+                         for words, url in d["links"])
+        state = "оригінал уже є" if d["original"] else d["state"]
+        text = ". ".join(x.rstrip(".") for x in (escape(nice_date(d["date"])), escape(d["ref"]), escape(state)) if x)
+        flow.append(P(f"<b>{escape(d['id'])}</b> {escape(d['title'])}" + (f". {text}" if text else "")
+                      + (f". {links}" if links else ""), "fact"))
+    return flow
+
+
+def write_report(rep, tree, path, fonts) -> str:
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import KeepTogether, NextPageTemplate, PageBreak
+    title = rep.settings.get("Назва") or "Родинний звіт"
+    wide, tall = landscape(A4)
+    doc, st, P, body_w = _open(path, title, rep.settings.get("Уклав") or "", (wide, tall), contents=True)
+    stories, evidence = rep.shown_stories(), rep.used_evidence()
+    gen = rep.generations()
+    link_count = {lv: sum(l["level"] == lv for l in rep.links) for lv in LEVEL_STYLE}
+    flow = _first_page(rep, title, st, P, [
+        P(f"Людей у звіті: {len(rep.people)}, поколінь: {max(gen.values()) - min(gen.values()) + 1}, "
+          f"родинних зв'язків: {len(rep.links)} (" + ", ".join(f"{_level(k)}: {v}" for k, v in link_count.items())
+          + ")."), P(escape(RATINGS_NOTE), "small")])
 
     # overview
     drawing, key, whole = _overview(rep, tree, wide - 74, tall - 84 - 74)
@@ -305,67 +409,131 @@ def write_report(rep, tree, path, fonts) -> str:
     if not whole:
         flow.append(P("Повне дерево — в окремому файлі «велике-дерево.pdf» і на сторінці HTML.", "small"))
     flow += [NextPageTemplate("page"), PageBreak()]
-
-    if stories:
-        flow.append(P("Розповіді", "h1"))
-        for s in stories:
-            flow.append(P(escape(s["title"]), "h2"))
-            if not s["evidence_ids"]:
-                flow.append(P("Родинний переказ, документами не підкріплено.", "small"))
-            flow += _paras(s["text"], st["body"])
-            if s["evidence_ids"]:
-                flow.append(P("Докази: " + _refs(s["evidence_ids"]), "small"))
-        flow.append(PageBreak())
+    flow += _stories(rep, stories, st, P)
 
     # people
     flow.append(P("Люди за поколіннями", "h1"))
     for label, ids in grouped(rep):
         for pid in ids:
             p = rep.people[pid]
-            head = escape(rep.shown_name(pid))
-            if p["maiden"] and rep.details(pid):
-                head += f" (дівоче {escape(p['maiden'])})"
-            block = ([P(escape(label), "h2")] if pid == ids[0] else []) + [P(head, "h3")]
+            block = ([P(escape(label), "h2")] if pid == ids[0] else []) + [P(_name(rep, pid), "h3")]
             photo = rep.file_of(p["photo"]) if rep.details(pid) else None
             if photo and _image(photo, 130, 160):
                 block.append(_image(photo, 130, 160))
-            for f in facts(rep, pid):
-                mark = _level(f["level"]) or ("без доказу" if f["dated"] else "")
-                block.append(P(f"{escape(f['what'])}: {escape(f['text'])}" + (f" ({mark})" if mark else ""), "fact"))
-            for r in kin(rep, pid):
-                if r["role"].startswith(("Брат", "Сестра")):
-                    continue
-                proof = f", {_refs(r['evidence'])}" if r["evidence"] else ""
-                block.append(P(f"{escape(r['role'])}: {escape(rep.shown_name(r['id']))} ({_level(r['level'])}{proof})",
-                               "fact"))
-            if not rep.details(pid):
-                block.append(P("Можливо, ця людина жива, тому відомості не показано.", "small"))
-            flow.append(KeepTogether(block))
+            flow.append(KeepTogether(block + _facts(rep, pid, P)))
             if p["bio"] and rep.details(pid):
                 flow += _paras(p["bio"], st["body"])
 
     flow += _open_questions(rep, evidence, P)
-
+    flow += _papers(rep, st, P)
     if evidence:
-        flow += [PageBreak(), P("Документи й докази", "h1"),
-                 P("E — рядок реєстру доказів, M — згадка в розшифрованому документі.", "small")]
-        for eid in evidence:
-            c = rep.card(eid)
-            block = [Paragraph(f'<a name="{eid}"/>{eid}. {escape(c["title"])} — {_level(c["level"])}', st["h3"])]
-            place = ", ".join(x for x in (c["date"], c["place"]) if x)
-            rows = [("Джерело", c["source"]), ("Знімок", c["image"]), ("Коли й де", place),
-                    ("Походження", c["origin"])] + list(c["ratings"]) + [
-                    ("Інші кандидати", c["candidates"]),
-                    ("За текстом" if eid[0] == "M" else "Обґрунтування", c["reasoning"]), ("Перевірив", c["checked"])]
-            block += [P(f'<font color="{MUTED}">{escape(k)}:</font> {escape(v)}', "fact") for k, v in rows if v]
-            if c["link"].startswith(("http://", "https://")):
-                block.append(P(f'<a href="{escape(c["link"], True)}" color="#214E42"><u>Відкрити скан</u></a>', "fact"))
-            flow.append(KeepTogether(block))
-            if c["transcript"]:
-                flow += _paras(c["transcript"], st["quote"])
-            shot = _image(c["file"], body_w, 330) if c["file"] else None
-            if shot:
-                flow += [shot, Spacer(1, 8)]
+        flow += [PageBreak()] + _evidence(rep, evidence, st, P, body_w)
+    doc.multiBuild(flow)
+    return path
+
+
+def write_evidence(rep, path, fonts) -> str:
+    """What the family book rests on, as a file of its own."""
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import Spacer
+    title = (rep.settings.get("Назва") or "Родинний звіт") + ": докази"
+    doc, st, P, body_w = _open(path, title, rep.settings.get("Уклав") or "", landscape(A4))
+    doc.multiBuild([P(escape(title), "title"), P(escape(RATINGS_NOTE), "small"), Spacer(1, 12)]
+                   + _evidence(rep, rep.used_evidence(), st, P, body_w))
+    return path
+
+
+def _grid(pictures, body_w, P):
+    """Pictures with captions, two in a row."""
+    from reportlab.platypus import Spacer, Table, TableStyle
+    cells, w = [], (body_w - 12) / 2
+    for path, caption in pictures:
+        shot = _image(path, w, 190)
+        if shot:
+            cells.append([shot, Spacer(1, 4), P(escape(caption), "small")])
+    if not cells:
+        return []
+    if len(cells) % 2:
+        cells.append("")
+    table = Table([cells[i:i + 2] for i in range(0, len(cells), 2)], colWidths=[w + 6] * 2, hAlign="LEFT")
+    table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                               ("RIGHTPADDING", (0, 0), (-1, -1), 6)]))
+    return [table]
+
+
+PICTURES_ON_A_PAGE = 4
+SHARED = 3                   # a document about more people than this says little about one of them
+
+
+def write_family_book(rep, tree, path, fonts) -> str:
+    """The report for relatives: the tree from the oldest ancestor with the
+    branches of both spouses, then a page for each person with the photo, the
+    life and the scans. The evidence goes into a file of its own."""
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.platypus import KeepTogether, NextPageTemplate, PageBreak, Spacer, Table, TableStyle
+    title = rep.settings.get("Назва") or "Родинний звіт"
+    wide, tall = landscape(A4)
+    small = tree if min((wide - 74) / tree.width, (tall - 158) / tree.height) >= 0.5 else Tree(rep, _close_people(rep, None))
+    k = min((wide - 74) / small.width, (tall - 158) / small.height, 1)
+    if k < 0.5:                                    # a larger sheet instead of letters nobody can read
+        k = 0.5
+        wide, tall = max(wide, small.width * k + 76), max(tall, small.height * k + 160)
+    doc, st, P, body_w = _open(path, title, rep.settings.get("Уклав") or "", (wide, tall), contents=True)
+    flow = _first_page(rep, title, st, P, [
+        P("Там, де зв'язок або дату ще не доведено, у дужках стоїть «ймовірно» чи «гіпотеза». На чому тримається "
+          "кожне твердження, сказано в окремому файлі «докази.pdf».", "small")])
+    drawing, key = _drawing(small, k, wide - 74)
+    flow += [NextPageTemplate("wide"), PageBreak(), P("Родинне дерево", "h1"), key, drawing]
+    if small is not tree:
+        flow.append(P("Тут прямі предки; усіх показано у файлі «велике-дерево.pdf» і на сторінці HTML.", "small"))
+    flow += [NextPageTemplate("page"), PageBreak()]
+    flow += _stories(rep, rep.shown_stories(), st, P, refs=False)
+
+    papers = {}
+    for d in rep.shown_documents():
+        for pid in d["people_ids"]:
+            papers.setdefault(pid, []).append(d)
+    direct, layer = {rep.root}, {rep.root}
+    while layer:
+        layer = {q for p in layer for q, _ in rep.parents.get(p, ())} - direct
+        direct |= layer
+    flow.append(P("Люди", "h1"))
+    brief, first = [], True
+    for label, ids in grouped(rep):
+        for pid in ids:
+            p, mine = rep.people[pid], papers.get(pid, []) if rep.details(pid) else []
+            mine = sorted(mine, key=lambda d: len(d["people_ids"]))        # the papers about this very person first
+            photo = rep.file_of(p["photo"]) if rep.details(pid) else None
+            own = [d for d in mine if len(d["people_ids"]) <= SHARED]
+            if not (rep.details(pid) and (p["bio"] or photo or own or p["birth"] or p["death"])):
+                brief.append((pid, mine))
+                continue
+            if not first:
+                flow.append(PageBreak())
+            first = False
+            flow.append(P(_name(rep, pid), "h2"))
+            if pid in direct and pid != rep.root:         # «Батьки» would be wrong for an uncle
+                flow.append(P(escape(label), "small"))
+            lines, face = _facts(rep, pid, P, refs=False), _image(photo, 150, 190) if photo else None
+            if face:
+                side = Table([[lines, face]], colWidths=[body_w - 162, 162], hAlign="LEFT")
+                side.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (0, 0), 0)]))
+                lines = [side]
+            flow += lines + _paras(p["bio"], st["body"])
+            shots = [(f, f"{d['id']}. {d['title']}" + (f": {c}" if c != "Фрагмент" else ""))
+                     for d in mine for f, c in d["shots"][:1]]
+            if shots:
+                flow += [Spacer(1, 6)] + _grid(shots[:PICTURES_ON_A_PAGE], body_w, P)
+            shown = {c.split(".")[0] for _, c in shots[:PICTURES_ON_A_PAGE]}
+            rest = [f"{d['id']} {d['title']}" for d in mine if d["id"] not in shown]
+            if rest:
+                flow.append(P("Ще документи на сторінці HTML: " + escape("; ".join(rest)) + ".", "small"))
+    if brief:
+        flow += ([] if first else [PageBreak()]) + [P("Про кого знаємо ще мало", "h2")]
+        for pid, mine in brief:
+            also = [P("Документи: " + escape(", ".join(d["id"] for d in mine)), "fact")] if mine else []
+            flow.append(KeepTogether([P(_name(rep, pid), "h3")] + _facts(rep, pid, P, refs=False) + also))
+    flow += _open_questions(rep, (), P, searched=False)
     doc.multiBuild(flow)
     return path
 
@@ -374,9 +542,9 @@ def _refs(ids) -> str:
     return ", ".join(f'<a href="#{i}" color="#214E42">{i}</a>' for i in ids)
 
 
-def _open_questions(rep, evidence, P):
+def _open_questions(rep, evidence, P, searched=True):
     weak = [l for l in rep.links if l["level"] == "гіпотеза"]
-    lost = [r for r in rep.ledger.values() if r["level"] == "не знайдено"]
+    lost = [r for r in rep.ledger.values() if r["level"] == "не знайдено"] if searched else []
     if not weak and not lost:
         return []
     out = [P("Що ще треба з'ясувати", "h1")]

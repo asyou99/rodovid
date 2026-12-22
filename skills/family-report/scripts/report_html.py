@@ -15,7 +15,7 @@ from family_report import nice_date
 from report_tree import LEVEL_STYLE, generation_label
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "report_template.html")
-MAX_SIDE = 1500
+MAX_SIDE, PAGE_SIDE = 1500, 1800
 RATINGS_NOTE = ("Рівень кожного зв'язку взято з реєстру доказів. «Підтверджено»: запис прочитали незалежно двічі, "
                 "доведено, що він саме про цю людину, і він прямо називає спорідненість. «Ймовірно»: щось із цього "
                 "ще не перевірено. «Гіпотеза»: припущення, яке треба довести.")
@@ -42,6 +42,31 @@ def picture(path):
     except Exception:                              # not a picture, or a damaged one
         return ""
     return f"data:{kind};base64," + base64.b64encode(raw).decode("ascii")
+
+
+def scan(path):
+    """A page to be read: WebP keeps handwriting sharp in a small file."""
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(path) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((PAGE_SIDE, PAGE_SIDE))
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", quality=58, method=6)
+        return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:                              # no Pillow, no WebP in it, or not a picture
+        return picture(path)
+
+
+def documents(rep) -> list:
+    out = []
+    for d in rep.shown_documents():
+        pics = [{"src": scan(path), "cap": caption} for path, caption in d["shots"]]
+        out.append({"id": d["id"], "title": d["title"], "date": nice_date(d["date"]), "people": d["people_ids"],
+                    "what": d["what"], "where": d["ref"], "state": d["state"], "original": d["original"],
+                    "links": [{"t": words, "u": url} for words, url in d["links"]],
+                    "pics": [p for p in pics if p["src"]], "evidence": d["evidence_ids"], "todo": d["todo"]})
+    return out
 
 
 def years(rep, pid) -> str:
@@ -139,7 +164,7 @@ def write(rep, tree, path) -> str:
         card = rep.card(eid)
         card["picture"] = picture(card.pop("file"))
         evidence[eid] = card
-    data = {"root": rep.root, "people": people, "evidence": evidence,
+    data = {"docs": documents(rep), "root": rep.root, "people": people, "evidence": evidence,
             "stories": [{"n": n, "title": s["title"], "text": s["text"], "people": s["people_ids"],
                          "evidence": s["evidence_ids"]} for n, s in enumerate(stories)],
             "generations": [{"label": label, "people": ids} for label, ids in grouped(rep)],

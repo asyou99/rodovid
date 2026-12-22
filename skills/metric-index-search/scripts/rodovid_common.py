@@ -18,6 +18,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import NamedTuple
 
+from record_dates import MONTH_ABBR, MONTH_FORMS
+
 
 def setup_console():
     """UTF-8 output on any console (Windows cp1252/cp866 included) and quiet
@@ -173,37 +175,15 @@ def surname_core(tok: str) -> str:
 
 
 # ---------------------------------------------------------------- months
-_MONTH_FORMS = [
-    # Russian nominative and genitive (pre-reform letters are folded by norm),
-    # Ukrainian nominative and genitive, old «генварь»
-    ("январь", "января", "генварь", "генваря", "січень", "січня"),
-    ("февраль", "февраля", "лютий", "лютого"),
-    ("март", "марта", "березень", "березня"),
-    ("апрель", "апреля", "квітень", "квітня"),
-    ("май", "мая", "майя", "травень", "травня"),
-    ("июнь", "июня", "червень", "червня"),
-    ("июль", "июля", "липень", "липня"),
-    ("август", "августа", "серпень", "серпня"),
-    ("сентябрь", "сентября", "вересень", "вересня"),
-    ("октябрь", "октября", "жовтень", "жовтня"),
-    ("ноябрь", "ноября", "листопад", "листопада"),
-    ("декабрь", "декабря", "грудень", "грудня"),
-]
-_MONTH_ABBR = [("янв", "генв", "січ"), ("фев", "лют"), ("мар", "бер"), ("апр", "квіт"),
-               ("мая", "трав"), ("июн", "черв"), ("июл", "лип"), ("авг", "серп"),
-               ("сен", "сент", "вер"), ("окт", "жовт"), ("ноя", "нояб", "лис", "листоп"),
-               ("дек", "груд")]
-
-
 _MONTH_LOOKUP = {}
 _MONTH_ABBR_LOOKUP = {}
 
 
 def _build_month_lookup():
-    for i, forms in enumerate(_MONTH_FORMS, start=1):
+    for i, forms in enumerate(MONTH_FORMS, start=1):
         for f in forms:
             _MONTH_LOOKUP[norm(f)] = i
-    for i, forms in enumerate(_MONTH_ABBR, start=1):
+    for i, forms in enumerate(MONTH_ABBR, start=1):
         for f in forms:
             _MONTH_ABBR_LOOKUP[norm(f)] = i
 

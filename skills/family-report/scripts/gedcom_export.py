@@ -43,6 +43,7 @@ for _p in (HERE, os.path.join(HERE, "..", "..", "metric-index-search", "scripts"
         sys.path.insert(0, os.path.abspath(_p))
 import family_report as fr  # noqa: E402
 from family_report import CONFIRMED, FAMILY_HINT, PROBABLE, fail, ledger  # noqa: E402
+import record_dates  # noqa: E402
 from rodovid_common import person_checked, person_parts, same_surname, tokens  # noqa: E402
 
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
@@ -55,32 +56,9 @@ NATURE = {"рідний": "birth", "усиновлення": "adopted", "опі�
 
 
 # -------------------------------------------------------------------- dates
-def _day(y, m, d):
-    try:
-        dt.date(y, m, d)
-        return f"{d} {MONTHS[m - 1]} {y}"
-    except ValueError:
-        return f"{d} {MONTHS[m - 1]} {y}" if (m, d) == (2, 29) and y % 4 == 0 else None    # 29.02.1900, old style
-
-
-def one_date(text):
-    """(GEDCOM date, (y, m, d) or None) for one plain date, or (None, None)."""
-    t = text.strip().rstrip(".").replace(" р", "").strip()
-    m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", t)
-    if m:
-        y, mo, d = map(int, m.groups())
-        g = _day(y, mo, d) if 1 <= mo <= 12 else None
-        return (g, (y, mo, d)) if g else (None, None)
-    m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", t)
-    if m:
-        d, mo, y = map(int, m.groups())
-        g = _day(y, mo, d) if 1 <= mo <= 12 else None
-        return (g, (y, mo, d)) if g else (None, None)
-    m = re.fullmatch(r"(\d{4})-(\d\d)", t) or re.fullmatch(r"(?P<m>\d{1,2})\.(?P<y>\d{4})", t)
-    if m:
-        y, mo = (int(m.group("y")), int(m.group("m"))) if m.groupdict() else map(int, m.groups())
-        return (f"{MONTHS[mo - 1]} {y}", None) if 1 <= mo <= 12 else (None, None)
-    return (t, None) if re.fullmatch(r"\d{4}", t) else (None, None)
+def _value(day) -> str:
+    y, m, d = day
+    return " ".join(str(x) for x in (d or "", MONTHS[m - 1] if m else "", y) if x)
 
 
 def gedcom_date(text, julian=False):
@@ -89,21 +67,15 @@ def gedcom_date(text, julian=False):
     t = " ".join(str(text or "").split())
     if not t:
         return None, False
-    low = t.lower()
-    for pattern, tag in ((r"(?:≈|~|бл\.?|близько|прибл\.?|приблизно|около|ок\.)\s*(.+)", "ABT"),
-                         (r"(?:до|раніше|перед)\s+(.+)", "BEF"), (r"(?:після|пізніше|по)\s+(.+)", "AFT")):
-        m = re.fullmatch(pattern, low)
-        if m:
-            g, _ = one_date(m.group(1))
-            return (f"{tag} {g}", False) if g else (f"({t})", False)
-    m = re.fullmatch(r"(\d{4})\s*(?:-|–|—|/|або|чи)\s*(\d{4})", low)
-    if m and m.group(1) < m.group(2):
-        return f"BET {m.group(1)} AND {m.group(2)}", False
-    g, ymd = one_date(low)
-    if not g:
+    got = record_dates.parse(t)
+    if not got:
         return f"({t})", False
-    old = bool(ymd and ymd < NEW_STYLE_FROM)
-    return (f"@#DJULIAN@ {g}" if old and julian else g), old
+    if got.kind == "BET":
+        return f"BET {_value(got.first)} AND {_value(got.last)}", False
+    if got.kind:
+        return f"{got.kind} {_value(got.first)}", False
+    old = bool(got.first[2]) and got.first < NEW_STYLE_FROM
+    return ("@#DJULIAN@ " if old and julian else "") + _value(got.first), old
 
 
 # -------------------------------------------------------------------- names
@@ -253,8 +225,8 @@ class Gedcom:
         else:
             if p["sex"]:
                 self.put(1, "SEX", {"ч": "M", "ж": "F"}[p["sex"]])
-            for field, tag, what, pattern in (("birth", "BIRT", "народження", r"народж|рожд|хрещ|крещ|birth|bapt"),
-                                              ("death", "DEAT", "смерті", r"смерт|помер|похов|умер|death|died|burial")):
+            for field, tag, what, pattern in (("birth", "BIRT", "народження", record_dates.BIRTH),
+                                              ("death", "DEAT", "смерті", record_dates.DEATH)):
                 self.fact(p, field, tag, what, pattern)
             if p["occupation"] and self.unsourced:
                 self.put(1, "OCCU", p["occupation"])

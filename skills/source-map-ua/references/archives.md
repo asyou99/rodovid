@@ -16,8 +16,8 @@ the question**:
    (which years survive at all). The plugin's current research centres on the
    Poltava region, so its worked example comes first: ДАПО for the old
    Poltava governorate and for Soviet records of today's Poltava oblast;
-   ДАСО and ДАХО for places that belonged to the Kharkiv governorate until
-   the 1920s (e.g. Kotelva).
+   ДАСО, ДАХО and ДАПО ф. 1011 оп. 14 for places that belonged to the Kharkiv
+   governorate until the 1920s (e.g. Kotelva).
 3. **ЦДІАК** for 18th-century records of the Hetmanate and of Sloboda
    Ukraine.
 4. **The inter-archive search portal** (one search over the finding aids of
@@ -107,7 +107,8 @@ north-eastern edge belonged to the Kharkiv governorate. Example: Kotelva
 Kharkiv vicegerency (1780–1796), the Sloboda-Ukrainian governorate (from
 1797) and the Kharkiv governorate (from 1835); it was a raion centre in
 1923–1930 and again from 1939 (Енциклопедія Сучасної України, esu.com.ua).
-Its church records follow the old governorate, not today's oblast:
+Its church records are split between four archives by years, so one of them
+never answers for the place:
 - 1761–1797 metric books of Kotelva churches: ЦДІАК ф. 1975 оп. 1 and
   ф. 2013 оп. 1, FamilySearch DGS 4810597, 4810615;
 - 1880s–1890s metric books: ДАСО (Sumy) ф. 745 «Церкви Ахтырского
@@ -118,13 +119,16 @@ confirm each item in the FamilySearch catalog before citing it.
   and Вознесенська churches; the volunteers' index files it under Valky povit)
   and спр. 11 (1829, 236 pages), scanned on Wikimedia Commons — so ДАХО ф. 40
   has Kotelva books: look through the whole опис 110.
+- **1876–1917 metric books, almost every year: ДАПО ф. 1011 оп. 14** (Okhtyrka
+  and Bohodukhiv povits; titles read 22.12.2026). Спр. 1–42: six churches of
+  Kotelva, with Mlynky and Derevky; спр. 43–55, 1882–1909: Rublivka,
+  Marianske, Bryhadyrivka, Lykhachivka, Filenkove. Up to version 0.11.0 this
+  reference said «not ДАПО»: that was wrong.
 - 1938–1950 civil registry of the Kotelva raion: ДАПО ф. Р-9126 оп. 32, on
   Commons («Soviet civil registry»).
-For a
-village of the old Okhtyrka povit, look first in ДАСО (Okhtyrka is now in
-Sumy oblast) and ДАХО (Kharkiv, the old governorate's own fonds), and in
-ДАПО for Soviet years. The ДАПО catalog below says its fond 1011 also
-holds parts of the Kharkiv governorate: check it too.
+For a village of the old Okhtyrka or Bohodukhiv povit look in ДАПО (ф. 1011
+оп. 14, then Soviet years), ДАСО (Okhtyrka is now in Sumy oblast) and ДАХО
+(Kharkiv, the old governorate's own fonds).
 In 1930–1939 Kotelva was not a raion centre: find the raion and oblast
 it belonged to then, and that raion's fonds (executive committee, ЗАГС)
 in the archive of that oblast today. The same check applies to every
@@ -187,6 +191,14 @@ governorate):
   mark of digitized cases: the lists are built in the browser, so open
   them there and do not conclude that a fond is missing from what a
   fetch shows.
+  **Many Soviet cases are scanned there** (opened in the
+  browser 22.12.2026): e.g. ф. Р-363, Р-2020, Р-3388. A case page is
+  `/files/<id>/`, its scans `/file-viewer/<id>`. The search over case titles
+  takes an address:
+  `/search/act?q=<word>&search_type=all&fond_number=0` (or one fond number).
+  Search for the village council, the raion and the okruha of those years, not
+  only for the surname: most titles name no people. A fond may have only a
+  description and no list of cases (ф. Р-9106, the filtration files).
 - **Filtration files** of repatriates (ostarbeiters, POWs): ДАПО holds a
   large part of those of the oblast; they are in the FamilySearch
   collection 5000364 (see «Ostarbeiters, filtration files…»).
@@ -203,7 +215,13 @@ governorate):
   Lubny okrug executive committee, оп. 1 (855 cases, 1923–1930; the опис names
   lists of «кулаків, позбавлених виборчих прав»); ф. Р-3388 the commission on
   the occupiers' crimes, 1943–1944 (1,647 cases: people's statements, damage
-  acts, lists of the shot by raion; described on portal.ehri-project.eu).
+  acts, lists of the shot by raion; described on portal.ehri-project.eu; scans
+  on e-resource, where the damage lists go by village council and name the
+  households); **ф. Р-363** Poltava okrug executive committee: оп. 4 спр. 28
+  and 29 are the protocols of the raion and okrug commissions on the
+  dekulakized of 1930 with lists of people, scanned; ф. Р-2020 the people's
+  court of Poltava, cases of the 1930s with the accused named in the titles,
+  part of them scanned.
   Named by another kit, pages not opened: ф. Р-1503 and Р-3872 (religious
   communities, 1922), ф. Р-3257 (povit offices, 1919–1923).
 - **Requests:** in person, by post or by e-mail; forms and e-mail
@@ -398,8 +416,16 @@ and readers may photograph with their own camera at no cost (УІНП guide
    - The printed oblast volumes of «Реабілітовані історією» give the case
      number. Sumy book 3 part 1 and Kharkiv book 3 parts 1–2 are on
      archive.org (item `reabilitirovany_istoriyeyu_x`): use them for
-     places of the old Kharkiv governorate. No Poltava volume was found
-     online (21.12.2026); look for it in Poltava libraries.
+     places of the old Kharkiv governorate; all Kharkiv parts are also in the
+     item `kharkiv-1-2`. **All five books of the Poltava oblast are there too**
+     (opened 22.12.2026): `archive.org/details/poltava-1-2`, `poltava-2-2`
+     (А–К), `poltava-3-2` (К–П), `poltava-4-2` (П–Я), `poltava-5-2`. Use
+     «Search inside» on the page of the book, first for the surname, then for
+     the village: each book ends with an index of places. The text under the
+     pages comes from automatic recognition: it misreads digits (1895 → 1995)
+     and loses entries, so an empty answer proves nothing, and a find is quoted
+     from the page itself. An entry gives birth year and place, occupation,
+     arrest, sentence and often the number of the case.
    - Memorial's «Жертвы политического террора в СССР» (`base.memo.ru`,
      3.1 million records, no longer updated) and «Открытый список»
      (`openlist.wiki`, Ukrainian version `ua.openlist.wiki`): mainly people
@@ -559,8 +585,11 @@ records (stage 2), not in a filtration file.
   sources, e.g. «Генеральне слідство про маєтності Ніжинського полку
   1729–1730» (Василенко, 1901) — estates, not rank-and-file names.
 - **WWI**: gwar.mil.ru — casualty cards, loss lists (birthplace given).
-- **WWII**: pamyat-naroda.ru, obd-memorial.ru, podvignaroda.ru,
-  memory-book.com.ua; forced labour and filtration: «Ostarbeiters,
+- **WWII**: pamyat-naroda.ru, obd-memorial.ru, podvignaroda.ru (on
+  22.12.2026 pamyat-naroda.ru showed a robot check: the person opens it
+  themselves). Did not work that day: memory-book.com.ua (the host says that
+  the site is unavailable) and the Poltava «Книга Пам'яті» on histpol.pl.ua
+  (invalid certificate: do not go past the browser's warning). Forced labour and filtration: «Ostarbeiters,
   filtration files…» above.
 
 ## Access notes for the agent

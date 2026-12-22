@@ -854,7 +854,10 @@ def _journal(wb, entries):
 
 
 def _open_reviews(rows, journal) -> dict:
-    """{dependent ID: [IDs corrected after its last own change or review]}."""
+    """{dependent ID: [IDs corrected after its last own change or review]}.
+
+    The journal keeps which rows rested on the corrected one at that moment. A
+    row written later was drawn from the corrected value and does not wait."""
     last_own, out = {}, {}
     for n, e in enumerate(journal):
         if e["kind"] in (CORRECTION, REVIEWED):
@@ -862,8 +865,9 @@ def _open_reviews(rows, journal) -> dict:
     for n, e in enumerate(journal):
         if e["kind"] != CORRECTION:
             continue
+        rested = ids_in(e["review"])
         for dep in _dependents(rows, e["id"]):
-            if last_own.get(dep, -1) < n and e["id"] not in out.setdefault(dep, []):
+            if dep in rested and last_own.get(dep, -1) < n and e["id"] not in out.setdefault(dep, []):
                 out[dep].append(e["id"])
     return {k: v for k, v in out.items() if v}
 

@@ -35,6 +35,13 @@
   and the screen on: otherwise screenshots hang. If they mention another
   research chat running in the same browser, warn that both will be slower
   and may disconnect.
+- **A site that does not answer; a covered window.** «Service unavailable»,
+  429, an empty page or a robot check often means that we asked too much. Write
+  down the site and the time, go on with another source, come back in some
+  minutes or later that day, one page at a time, and list what is still left. A
+  robot check is passed only by the person. When a screenshot is needed and the
+  window is covered or minimised, tell the person which window to show, and
+  meanwhile do what needs no screenshots.
 - **The main session coordinates.** Searching online indexes, reading scans
   and verifying are done by agents: `index-searcher`, `scan-reader`,
   `evidence-verifier`. Every click in the main session costs as much as its

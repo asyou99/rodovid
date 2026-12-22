@@ -129,3 +129,15 @@ def test_circle_of_conclusions_does_not_hang(led):
 def test_review_needs_a_reason_and_a_row(led):
     assert run("ledger.py", "review", led, "--id", "E002", "--reason", " ").returncode != 0
     assert run("ledger.py", "review", led, "--id", "E099", "--reason", "так").returncode != 0
+
+
+def test_a_conclusion_written_after_the_correction_does_not_wait(led):
+    run("ledger.py", "update", led, "--id", "E004", "--claim", "хрещений батько 1888", "--reason", "графа інша")
+    run("ledger.py", "add", led, "--json", json.dumps(
+        {"person": "Петро Бугай", "claim": "сусід Тихона", "source": "висновок", "level": "hypothesis",
+         "based_on": "E001, E004"}, ensure_ascii=False))
+    p = run("ledger.py", "affected", led)
+    assert p.returncode == 0, p.out                                  # E005 was drawn from the corrected row
+    run("ledger.py", "update", led, "--id", "E004", "--claim", "поручитель 1889", "--reason", "інший рік")
+    p = run("ledger.py", "affected", led)
+    assert p.returncode == 1 and "E005" in p.out                      # the next correction does concern it

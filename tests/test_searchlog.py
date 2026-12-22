@@ -7,7 +7,8 @@ from conftest import run
 
 EMPTY = {"goal": "хрещення Степана Вербового", "source": "покажчик Котельви", "query": "Вербовий Степан",
          "filters": "1885–1890", "roles": "дитина, батьки", "reviewed": "14 із 14 рядків",
-         "control": "знайдено: Сокирко Параска, 1891", "limits": "поручителі", "result": "не знайдено"}
+         "control": "знайдено: Сокирко Параска, 1891", "limits": "поручителі", "result": "не знайдено",
+         "place_covered": "так: 214 рядків із Котельви"}
 
 
 def add(book, row, *more):
@@ -16,7 +17,7 @@ def add(book, row, *more):
 
 def test_not_found_needs_its_limits_and_a_control_search(tmp_path):
     book = tmp_path / "журнал.xlsx"
-    for key in ("filters", "roles", "reviewed", "limits", "control"):
+    for key in ("filters", "roles", "reviewed", "limits", "control", "place_covered"):
         p = add(book, {k: v for k, v in EMPTY.items() if k != key})
         assert p.returncode == 2 and not book.exists(), key
     p = add(book, dict(EMPTY, control="не знайдено: Сокирко Параска"))
@@ -40,7 +41,8 @@ def test_a_reading_without_a_control_is_neither_found_nor_failed(tmp_path):
     assert p.returncode == 2 and "не вдалося" in p.err
     assert add(book, old).returncode == 0
     assert add(book, old).returncode == 2                       # the same again needs a ground
-    full = dict(old, date="2026-12-01", filters="1890", roles="дитина", control="знайдено: Дзюба", result="не знайдено")
+    full = dict(old, date="2026-12-01", filters="1890", roles="дитина", control="знайдено: Дзюба", result="не знайдено",
+                place_covered="так: Котельва є в переліку")
     assert add(book, dict(old, result="не знайдено")).returncode == 2
     assert add(book, full).returncode == 0
     p = run("searchlog.py", "summary", book)
@@ -104,3 +106,46 @@ def test_ukrainian_titles_and_unknown_fields(tmp_path):
     p = add(book, {"Кого чи що шукали": "a", "Де": "b", "Запит дослівно": "c", "Результат": "не вдалося"})
     assert p.returncode == 0, p.err
     assert add(book, {"goal": "a", "хто": "b", "колір": "c"}).returncode == 2
+
+
+def test_a_source_without_the_village_has_not_answered(tmp_path):
+    book = tmp_path / "ж.xlsx"
+    p = add(book, dict(EMPTY, place_covered="ні"))
+    assert p.returncode == 2 and "не бачили" in p.err and not book.exists()
+    assert add(book, dict(EMPTY, place_covered="так")).returncode == 2             # says nothing about how it is known
+    assert add(book, dict(EMPTY, place_covered="не за місцем")).returncode == 0
+    assert add(book, dict(EMPTY, query="Вербовий", place_covered="ні", result="не бачили")).returncode == 0
+
+
+def test_a_row_can_be_corrected_and_keeps_what_it_said(tmp_path):
+    book = tmp_path / "ж.xlsx"
+    add(book, EMPTY)
+    fix = lambda obj, *more: run("searchlog.py", "update", book, "--id", "1", "--json",             # noqa: E731
+                                 json.dumps(obj, ensure_ascii=False), *more)
+    assert fix({"result": "не бачили"}).returncode == 2                                            # why?
+    assert fix({"result": "знайдено"}, "--why", "є").returncode == 2                               # no link
+    assert fix({"result": "повторити"}, "--why", "є").returncode == 2
+    p = fix({"result": "не бачили", "place_covered": "ні"}, "--why", "Котельви в покажчику немає")
+    assert p.returncode == 0, p.err
+    ws = openpyxl.load_workbook(book)["Журнал пошуків"]
+    row = dict(zip([c.value for c in ws[1]], [c.value for c in ws[2]]))
+    assert row["Результат"] == "не бачили" and row["Чи є в джерелі це місце"] == "ні"
+    assert "Котельви в покажчику немає" in row["Коли повторити"] and "«не знайдено»" in row["Коли повторити"]
+    assert ws.max_row == 2 and "нічого не змінено" in fix({"result": "не бачили"}, "--why", "є").out
+    p = run("searchlog.py", "update", book, "--id", "9", "--json", "{}", "--why", "є")
+    assert p.returncode == 2 and "немає рядка" in p.err
+
+
+def test_a_log_from_an_older_version_goes_on_working(tmp_path):
+    book = tmp_path / "ж.xlsx"
+    add(book, EMPTY)
+    wb = openpyxl.load_workbook(book)
+    ws = wb["Журнал пошуків"]
+    ws.delete_cols([c.value for c in ws[1]].index("Чи є в джерелі це місце") + 1)
+    wb.save(book)
+    assert run("searchlog.py", "summary", book).returncode == 0
+    assert "№ 1" in run("searchlog.py", "find", book, "--text", "Вербов").out
+    assert add(book, dict(EMPTY, query="Вербова")).returncode == 0
+    ws = openpyxl.load_workbook(book)["Журнал пошуків"]
+    col = [c.value for c in ws[1]].index("Чи є в джерелі це місце") + 1
+    assert ws.cell(2, col).value is None and ws.cell(3, col).value.startswith("так")

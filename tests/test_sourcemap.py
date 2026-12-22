@@ -2,6 +2,9 @@
 import datetime as dt
 import json
 
+import pytest
+import sourcemap as sm
+
 from conftest import run
 
 TODAY = dt.date.today()
@@ -116,3 +119,23 @@ def test_reconcile_lists(tmp_path):
     f = tmp_path / "map.xlsx"
     p = run("sourcemap.py", "add", f, "--from", out)
     assert p.returncode == 0, p.err
+
+
+@pytest.mark.parametrize("line,cases,desc", [
+    ("ф. Р-9126 оп. 32 спр. 33, 34, 35", "33 34 35", ""),
+    ("ф. 1011, оп. 1, спр. 2, 5–7 метричні книги", "2 5 6 7", "метричні книги"),
+    ("1011-1-33, 34 і 36", "33 34 36", ""), ("ф. 1011 оп. 1 спр. 12а, спр. 13", "12а 13", ""),
+    ("ф. 1011, оп. 1, спр. 5, 1890–1895, шлюби", "5", "1890–1895, шлюби"),
+    ("ф. 1011, оп. 1, спр. 1890, 1891", "1890 1891", ""), ("ф. 1011 оп. 1 спр. 33, 34 арк.", "33", "34 арк."),
+    ("ф. 1011 оп. 1 спр. 5, 12 квітня 1890", "5", "12 квітня 1890"),
+    ("ф. 1011 оп. 1 спр. 5, 12.04.1890", "5", "12.04.1890"), ("1011-1-5, 1882 рік", "5", "1882 рік")])
+def test_lists_of_cases(line, cases, desc):
+    refs, text = sm.parse_ref_line(line)
+    assert " ".join(r[3] for r in refs) == cases and text == desc
+
+
+def test_a_second_reference_in_one_line_is_not_lost_silently(tmp_path):
+    f = tmp_path / "a.txt"
+    f.write_text("ф. 1011 оп. 1 спр. 5; ф. 1011 оп. 2 спр. 7\n", encoding="utf-8")
+    cases, skipped = sm.read_case_list(str(f))
+    assert len(cases) == 1 and "ще один шифр" in skipped[0]

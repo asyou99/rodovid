@@ -20,7 +20,8 @@ you start an agent or open the browser:
   otherwise); quotations keep the record's own spelling.
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
-  at a time in one browser.
+  at a time in one browser. A site that does not answer: note it, go on with
+  another source, come back later. A covered window: tell the person.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model that `scan-transcribe/references/model-choice.md` names. The main
@@ -36,11 +37,18 @@ you start an agent or open the browser:
 Archives answer precise requests faster and cheaper. Build the request
 from the source map and the ledger, not from scratch.
 
+**One joint request, at the end.** Cases that are not online are collected in
+the source map (status «онлайн немає → запит») while the research goes on, and
+asked for together when the online sources are exhausted. Do not offer a request
+after every find. Send one earlier only when the person asks, or when the next
+step of the main line hangs on that one case.
+
 ## Gather first
 - Which archive: the one that holds the cases (from the source map). For a
   thematic search, the state archive of the oblast that covers the place
   today or that holds the old governorate's records (check border
-  changes: Kotelva's pre-1920s records are in ДАСО and ЦДІАК, not ДАПО);
+  changes: Kotelva's church records are split between ДАПО, ДАСО, ДАХО and
+  ЦДІАК by years, see `archives.md`);
   ЦДІАК for 18th-century records, ЦДІАЛ for Galicia. Address the request
   to that archive, never to one by default. For 20th-century records see
   «20th-century requests» below.

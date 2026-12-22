@@ -399,6 +399,13 @@ _LONG = re.compile(
 _SHORT = re.compile(
     r"(?<![\w-])(?P<pre>[РПНPHрпн]-?)?(?P<f>\d+)[-/](?P<o>\d+" + _LETTER + r")[-/]"
     r"(?P<c>\d+" + _LETTER + r")(?:\s*(?:–|—|\.\.)\s*(?P<c2>\d+))?(?![\w])")
+# the next number of a list «спр. 33, 34 і 36–38»: not sheets, a date or a year
+_NEXT = re.compile(
+    r"\s*(?:[,;]|\s(?:і|й|та|и)\s)\s*(?:спр(?:ава|ави)?\.?\s*)?(?P<c>\d+" + _LETTER + r")"
+    r"(?:\s*(?:–|—|-|\.\.)\s*(?P<c2>\d+))?(?![\w/-]|[.:]\d)"
+    r"(?!\s*(?:арк|л\b|лл\b|зн|кадр|стор|стр|с\.|рр?\b|р[оі]к|гг?\b|год|док|шт|справ|№|"
+    r"січ|лют|берез|квіт|трав|черв|лип|серп|верес|жовт|листоп|груд|"
+    r"янв|фев|март|апр|ма[йя]\b|июн|июл|авг|сент|окт|нояб|дек))", re.I)
 _LATIN = str.maketrans({"P": "Р", "H": "Н", "р": "Р", "п": "П", "н": "Н"})
 _URL = re.compile(r"https?://\S+")
 
@@ -409,23 +416,42 @@ def _part(s: str) -> str:
     return (m.group(1) or "0") + m.group(2) if m else s.strip().lower()
 
 
+def _span(case: str, last, shown: str) -> list:
+    if not last:
+        return [case]
+    if not case.isdigit() or not int(case) < int(last) <= int(case) + 1000:
+        raise MapError(f"Незрозумілий діапазон справ: «{shown}».")
+    return [str(n) for n in range(int(case), int(last) + 1)]
+
+
+def _is_year(m, before: str) -> bool:
+    """«спр. 5, 1890–1895»: a year after the case, unless the cases themselves
+    have such numbers («спр. 1890, 1891»)."""
+    n, prev = int(re.match(r"\d+", m.group("c")).group(0)), int(re.match(r"\d+", before).group(0))
+    return 1600 <= n <= 2030 and not prev < n <= prev + 50
+
+
 def parse_ref_line(line: str):
     """One line of a case list → (refs, description) or None when it has no reference.
 
     Reference forms: «1011-1-123», «1011/1/123», «Р-2020-1-5», «ф. 1011, оп. 1, спр. 123»;
-    a range of cases: «спр. 63–65», «1011-1-63–65» or «1011-1-63..65»."""
+    a range of cases: «спр. 63–65», «1011-1-63–65» or «1011-1-63..65»; a list:
+    «спр. 33, 34, 36–38»."""
     found = [m for m in (_LONG.search(line), _SHORT.search(line)) if m]
     if not found:
         return None
     m = min(found, key=lambda x: x.start())
     pre = re.sub(r"[\s-]", "", m.group("pre") or "").translate(_LATIN).upper()
     fond, opys, case = str(int(m.group("f"))), _part(m.group("o")), _part(m.group("c"))
-    cases = [case]
-    if m.group("c2"):
-        if not case.isdigit() or not int(case) < int(m.group("c2")) <= int(case) + 1000:
-            raise MapError(f"Незрозумілий діапазон справ: «{m.group(0)}».")
-        cases = [str(n) for n in range(int(case), int(m.group("c2")) + 1)]
-    desc = (line[:m.start()] + " " + line[m.end():]).strip(" \t|;,—–-")
+    cases, end = _span(case, m.group("c2"), m.group(0)), m.end()
+    while True:
+        more = _NEXT.match(line, end)
+        if not more or _is_year(more, cases[-1]):
+            break
+        cases += [c for c in _span(_part(more.group("c")), more.group("c2"), more.group(0).strip(" ,;"))
+                  if c not in cases]
+        end = more.end()
+    desc = (line[:m.start()] + " " + line[end:]).strip(" \t|;,—–-")
     return [(pre, fond, opys, c) for c in cases], " ".join(desc.split())
 
 
@@ -454,6 +480,10 @@ def read_case_list(path):
         keys, desc = parsed
         for k in keys:
             cases.setdefault(k, desc)
+        other = [m.group(0) for m in (_LONG.search(desc), _SHORT.search(_URL.sub(" ", desc))) if m]
+        if other:
+            skipped.append(f"{path}:{n}: у рядку є ще один шифр («{other[0]}»), взято лише перший; "
+                           "пишіть кожну справу окремим рядком")
     return cases, skipped
 
 
@@ -488,7 +518,7 @@ def reconcile(fs_path, archive_path, archive_name=None, json_out=None, today=Non
         for a, f in letter:
             print(f"  архів {_ref(a)} = FamilySearch {_ref(f)}")
     if skipped_fs or skipped_ar:
-        print(f"\nРядки без шифру ф.-оп.-спр., пропущено: {len(skipped_fs) + len(skipped_ar)}")
+        print(f"\nРядки без шифру ф.-оп.-спр. або взяті не повністю: {len(skipped_fs) + len(skipped_ar)}")
         for s in skipped_fs + skipped_ar:
             print(f"  {s}")
     if json_out:

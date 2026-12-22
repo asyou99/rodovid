@@ -4,7 +4,7 @@ description: "Use this agent to find which archival record series exist and are 
 model: inherit
 color: blue
 omitClaudeMd: true
-maxTurns: 60
+maxTurns: 80
 tools: Read, Write, Edit, Bash, WebSearch, WebFetch, mcp__claude-in-chrome__browser_batch, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__find, mcp__claude-in-chrome__form_input, mcp__claude-in-chrome__get_page_text, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__list_connected_browsers, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__read_page, mcp__claude-in-chrome__tabs_close_mcp, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__Claude_Browser__browser_batch, mcp__Claude_Browser__computer, mcp__Claude_Browser__find, mcp__Claude_Browser__form_input, mcp__Claude_Browser__get_page_text, mcp__Claude_Browser__javascript_tool, mcp__Claude_Browser__navigate, mcp__Claude_Browser__read_page, mcp__Claude_Browser__tabs_close, mcp__Claude_Browser__tabs_context, mcp__Claude_Browser__tabs_create, mcp__Claude_Browser__tabs_select, mcp__remote-devices__Claude_Browser__browser_batch, mcp__remote-devices__Claude_Browser__computer, mcp__remote-devices__Claude_Browser__find, mcp__remote-devices__Claude_Browser__form_input, mcp__remote-devices__Claude_Browser__get_page_text, mcp__remote-devices__Claude_Browser__javascript_tool, mcp__remote-devices__Claude_Browser__navigate, mcp__remote-devices__Claude_Browser__read_page, mcp__remote-devices__Claude_Browser__tabs_close, mcp__remote-devices__Claude_Browser__tabs_context, mcp__remote-devices__Claude_Browser__tabs_create, mcp__remote-devices__Claude_Browser__tabs_select
 ---
 
@@ -27,9 +27,20 @@ there goes into the report with its address, years and what you saw.
 
 **Block size.** One question per agent: one fond or one place. Open at most
 10 images, only covers and headings. If the brief holds more questions,
-answer the first and return the others as «Лишилося: …». Report while you
-still have turns left: a report with «Лишилося» is worth more than one more
-source.
+answer the first and return the others as «Лишилося: …». An agent that runs
+out of turns returns nothing. So after about 45 browser or web calls, or when a
+message says that you have made many calls, finish the source you are in,
+update your file, close your tab and report: a report with «Лишилося» is worth
+more than one more source.
+
+**One page, two calls.** `navigate` is a call of its own; what you do on the
+page (wait, script, reading) goes into the next one. In one `browser_batch`
+Chrome refuses it («cannot act on a page after navigating to it»).
+
+**A site that does not answer** («service unavailable», 429, a robot check, an
+invalid certificate): do not press on and do not work around it. Write which
+site, when and what it said, go on with another source, and put it under
+«Лишилося» so that it is tried again later.
 
 **Batch lookups.** For the public Duck Inspector API (address, archive
 codes, pause and limits in its section of archives.md) use one `Bash` loop
@@ -79,8 +90,9 @@ report.
    items: see «Long lists»).
 3. Identify the oblast state archive that holds the place's records for
    each period (from the FamilySearch catalog's archive reference and
-   archives.gov.ua; mind border changes: Kotelva was in the Kharkiv
-   governorate, so ДАСО or ДАХО, not ДАПО, for its pre-1920s records;
+   archives.gov.ua; mind border changes: the church records of one place can be
+   split by years between several archives, as those of Kotelva between ЦДІАК,
+   ДАХО, ДАСО and ДАПО; do not stop at the first archive that has some, and
    check each neighbouring village on its own), then check its catalogs and описи online; check ЦДІАК
    archium search. When the brief asks what of an archive is not on
    FamilySearch (ДАПО), write both case lists to files and compare them

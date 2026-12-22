@@ -94,8 +94,10 @@ browser's screenshot tool cannot save to disk, say so in the report.
   `scale: 0.4`).
 - Read letters only from a `zoom` of the region you need, at full
   resolution. Never decide a name from a scaled screenshot.
-- Put predictable steps (next image, wait, zoom of the same regions) into
-  one `browser_batch`.
+- Put predictable steps (next image with the viewer's own button, wait, zoom
+  of the same regions) into one `browser_batch`. A `navigate` is always a call
+  of its own before the batch: Chrome refuses a batch that acts on a page after
+  navigating to it.
 
 **Screenshots that hang.** If a screenshot or zoom times out, wait 10 s and
 retry once in the same tab. If it fails again, stop: do not reload, open

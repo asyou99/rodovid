@@ -20,7 +20,8 @@ you start an agent or open the browser:
   otherwise); quotations keep the record's own spelling.
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
-  at a time in one browser.
+  at a time in one browser. A site that does not answer: note it, go on with
+  another source, come back later. A covered window: tell the person.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model that `scan-transcribe/references/model-choice.md` names. The main
@@ -42,8 +43,8 @@ before reading scans, and update it as reading progresses.
 1. Pin down place and jurisdiction for the period in question: village →
    parish church → district (повіт/сотня/полк) → governorate. Note renames
    and administrative changes (e.g. Kotelva: Okhtyrka povit of the Kharkiv
-   governorate until the 1920s, now Poltava oblast — the metric books found
-   so far are in ЦДІАК and ДАСО, not ДАПО; Borzna sotnia of Nizhyn regiment → Borzna
+   governorate until the 1920s, now Poltava oblast — its metric books are
+   split by years between ЦДІАК, ДАХО, ДАСО and ДАПО; Borzna sotnia of Nizhyn regiment → Borzna
    povit of Chernihiv governorate). For the 20th century add raion and
    okruha for each year: they changed in 1923, 1930 and 1932. Parish
    matters more than village: neighbouring hamlets were baptized in one
@@ -126,18 +127,24 @@ before reading scans, and update it as reading progresses.
    whether it found anything or not:
 
    ```
-   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" add  <map.xlsx> --json '{"goal": "…", "source": "…", "query": "…", "filters": "…", "roles": "…", "reviewed": "14 із 14 рядків", "control": "знайдено: …", "limits": "…", "result": "не знайдено"}'
+   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" add  <map.xlsx> --json '{"goal": "…", "source": "…", "query": "…", "filters": "…", "roles": "…", "reviewed": "14 із 14 рядків", "control": "знайдено: …", "limits": "…", "place_covered": "так: …", "result": "не знайдено"}'
    python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" find <map.xlsx> --text Вербовий            # what was asked already
    python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" redo <map.xlsx> --text Вербовий --why "…"  # after a corrected name or place
+   python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" update <map.xlsx> --id 14 --json '{"result": "не бачили"}' --why "…"  # a wrong row
    python3 "${CLAUDE_SKILL_DIR}/scripts/searchlog.py" summary <map.xlsx>
    ```
 
-   Results: `знайдено` (with the link), `зачіпка`, `не знайдено`, `не бачили`,
+   Results: `знайдено` (with the link), `зачіпка` (a side lead: it also goes into
+   «Побічні зачіпки» of the note and waits for the main line), `не знайдено`, `не бачили`,
    `не вдалося` (error, limit, no access, unreadable page). «не знайдено» is
    accepted, here and in the ledger, only with the filters, the roles covered, how many results were
    looked through, what the search does not cover, and a control: a search that
    found a known record, or for pages read one after another «суцільне
    читання: …» with what shows that none was skipped (the entry numbers).
+   It also needs `place_covered`: does this source hold the village at all?
+   «так: 214 рядків із Котельви» says what shows it, «не за місцем» is for a
+   source not arranged by place. A collection without the village has not
+   answered: that is «не бачили», with the gap in `limits`.
    A search or reading that was done and showed nothing, but has no control, is
    «не бачили», not «не вдалося»: usually one copied from an older note. Such a
    row keeps its own `date` (or «не записано») and says in `by` who did it.

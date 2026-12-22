@@ -6,7 +6,7 @@ import json
 import sources
 from conftest import run
 
-DAY = dt.date(2026, 12, 21)
+DAY = dt.date(2026, 12, 22)
 
 
 def ids(rows):
@@ -35,7 +35,7 @@ def test_place_is_found_by_any_form_of_its_name():
 
 def test_kotelva_metric_books_come_from_the_old_governorate():
     near, wide = sources.select(sources.load(), ["Котельва"], (1880, 1900), sources.parse_types(["метрики"]))
-    assert {"daho-40", "daso-745"} <= set(ids(near))
+    assert {"daho-40", "daso-745", "dapo-1011-14"} <= set(ids(near))        # split between the archives by years
     assert "dapo-r9126-32" not in ids(near)          # Soviet years only
     assert all("україна" in sources.parts(r["місця"]) for r in wide)
 

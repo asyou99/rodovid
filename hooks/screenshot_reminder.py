@@ -6,8 +6,11 @@
 
 Every screenshot stays in the context and makes each later step dearer. The
 hook counts screenshots and zooms per session and per agent and adds a short
-reminder when a threshold is crossed. It never blocks anything: on any error
-it prints nothing and exits with 0.
+reminder when a threshold is crossed. The agents that read text pages
+(index-searcher, source-scout) take few screenshots but have a limit of turns
+and end without a report when they reach it: for them every browser or web call
+counts. The hook never blocks anything: on any error it prints nothing and
+exits with 0.
 """
 from __future__ import annotations
 
@@ -36,7 +39,18 @@ RULES = {
         "You have taken many screenshots. Finish the current entry and report which entries were "
         "not verified."
     )),
+    "index-searcher": (50, 10, (
+        "You have made many calls, and an agent that runs out of turns returns nothing. Finish the "
+        "current query, write its rows into the file, close your own tab and return the report with "
+        "«Не виконано: …» for the rest. Do not start another query."
+    )),
+    "source-scout": (50, 10, (
+        "You have made many calls, and an agent that runs out of turns returns nothing. Finish the "
+        "current source, write it into the file, close your own tab and return the report with "
+        "«Лишилося: …» for the rest. Do not open another source."
+    )),
 }
+BY_CALLS = {"index-searcher", "source-scout"}      # every call counts, not only screenshots
 
 
 def count_shots(tool_name: str, tool_input: dict) -> int:
@@ -52,9 +66,13 @@ def count_shots(tool_name: str, tool_input: dict) -> int:
     return 0
 
 
+def _kind(agent_type: str | None) -> str | None:
+    return agent_type.removeprefix("rodovid-agent:") if agent_type is not None else None
+
+
 def reminder(agent_type: str | None, before: int, after: int) -> str | None:
     """Text to add when the count crossed a threshold; None otherwise."""
-    kind = agent_type.removeprefix("rodovid-agent:") if agent_type is not None else None
+    kind = _kind(agent_type)
     if kind not in RULES:
         return None
     first, step, text = RULES[kind]
@@ -81,15 +99,16 @@ def _write_count(path: Path, count: int) -> None:
 
 def _run(raw: bytes, state_dir: Path) -> str:
     data = json.loads(raw)
-    shots = count_shots(data["tool_name"], data["tool_input"])
+    agent_id = data.get("agent_id")
+    agent_type = (data.get("agent_type") or "") if agent_id else None
+    shots = 1 if _kind(agent_type) in BY_CALLS else count_shots(data["tool_name"], data["tool_input"])
     if not shots:
         return ""
-    agent_id = data.get("agent_id")
     key = "__".join(re.sub(r"[^A-Za-z0-9_-]", "", str(x)) for x in (data["session_id"], agent_id or "main"))
     state = state_dir / key
     before = _read_count(state)
     _write_count(state, before + shots)
-    text = reminder((data.get("agent_type") or "") if agent_id else None, before, before + shots)
+    text = reminder(agent_type, before, before + shots)
     if not text:
         return ""
     return json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
