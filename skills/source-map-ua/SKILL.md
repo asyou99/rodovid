@@ -2,7 +2,7 @@
 name: source-map-ua
 description: "This skill should be used when planning where to look for an ancestor in Ukrainian (Russian Empire / Hetmanate era) records: which archive, fond, опис and справа, which years survive, what is digitized on FamilySearch, in the oblast archive that holds the place's records (e.g. ДАПО for Poltava, ДАСО or ДАХО for the old Kharkiv governorate, ДАЧО for Chernihiv, ДАКО for Kyiv) or in ЦДІАК, and what can only be ordered; also for 20th-century sources: repression case files, dekulakization, Soviet ЗАГС, ostarbeiter and filtration files. Trigger on \"де шукати\", \"які джерела є\", \"карта джерел\", \"що є онлайн\", \"чи збереглися метрики\", \"ревізька казка\", \"сповідний розпис\", \"Румянцевський опис\", \"DGS\", \"каталог FamilySearch\", \"обласний архів\", \"ДАПО\", \"ДАЧО\", \"ДАКО\", \"ЦДІАК\", \"репресований\", \"розкуркулили\", \"спецпоселенці\", \"ЗАГС\", \"остарбайтер\", \"фільтраційна справа\", \"where are the records for\".\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Source map for Ukrainian genealogy
@@ -21,7 +21,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main
@@ -99,6 +100,11 @@ before reading scans, and update it as reading progresses.
      to be online (batch API, «Duck Inspector» in `references/archives.md`);
    - **printed editions and forum transcriptions** of the same record
      («Printed editions and volunteer transcriptions»);
+   - **machine-read banks and volunteer tables**, before a new reading of
+     many pages: is the book's text searchable already («Machine-read banks,
+     volunteer tables and connectors»)? Conditions and paid searches first go
+     to the person;
+   - newspapers for the 20th century («Old newspapers»);
    - for 1917–1950s: the sections «Repressions», «Dekulakization»,
      «Soviet civil registry» and «Ostarbeiters» of `references/archives.md`;
    - archives of other regions (ДАЧО, ДАКО, ЦДІАЛ) last, only when the
@@ -119,8 +125,9 @@ before reading scans, and update it as reading progresses.
    Row keys: record, years, archive, ref, online, our_place, status,
    fs_checked, duck_checked, archive_checked (dates of the three checks),
    note. Status values: `прочитано`, `переглянуто опис`, `частково (зн.
-   a–b)`, `не відкривали`, `онлайн немає → запит`, `не збереглося` — the
-   script refuses any other. If that path does not exist (some hosts do
+   a–b)`, `не відкривали`, `онлайн, потрібен вхід чи оплата` (the exact address
+   is known, only the person can open it), `онлайн немає → запит`, `не
+   збереглося` — the script refuses any other. If that path does not exist (some hosts do
    not fill in the placeholder), look for the script in plugin folders
    only:
    `find "$HOME/.claude/plugins" /mnt /sessions -maxdepth 8 -path "*/skills/source-map-ua/scripts/sourcemap.py" 2>/dev/null | head -1`.

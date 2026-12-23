@@ -93,3 +93,15 @@ def test_stems():
     forms = ["Вербовий", "Вербового", "Вербовому", "Вербовый", "Вербовая", "Вербова", "Вербової", "Вербовыхъ"]
     assert len({st.stem(w) for w in forms}) == 1, {w: st.stem(w) for w in forms}
     assert st.stem("Верба") != st.stem("Вербовий")
+
+
+def test_tables_saved_as_text(texts):
+    (texts / "сповідка.csv").write_text('№,Ім\'я,Місце\n1,"Вербовий, Степан",сл. Котельва\n\n2,Дзюба,\n', encoding="utf-8")
+    (texts / "ревізія.tsv").write_text("двір\tголова\n12\tГнат Вербовий\n", encoding="utf-8")
+    (texts / "крапка.csv").write_text("село;прізвище\nРублівка;Вербовий\n", encoding="utf-8")
+    p, got = hits(texts, "--term", "Вербовий", "--edits", "0")
+    rows = {h["file"].replace("\\", "/").rsplit("/", 1)[-1]: (h["place"], h["text"]) for h in got["hits"]}
+    assert p.returncode == 0
+    assert rows["сповідка.csv"] == ("рядок 2", "1 | Вербовий, Степан | сл. Котельва")
+    assert rows["ревізія.tsv"] == ("рядок 2", "12 | Гнат Вербовий")
+    assert rows["крапка.csv"] == ("рядок 2", "Рублівка | Вербовий")

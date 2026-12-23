@@ -2,7 +2,7 @@
 name: rodovid-case
 description: "This skill should be used for any multi-step family-history research in Ukrainian / Russian-Empire records: tracing an ancestor, a surname line or a village, answering \"who was the father of …\", or continuing a research case from earlier notes. It orchestrates the source map, index search, scan reading, verification, evidence ledger, case notes, tree updates and archive requests. Trigger on \"досліди рід\", \"досліди гілку\", \"знайди батька\", \"хто батьки\", \"продовжимо дослідження\", \"родовід\", \"генеалогія\", \"шукаю предків\", \"простеж лінію\", \"research my ancestor\", \"trace the family\".\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Running a genealogy research case
@@ -48,10 +48,11 @@ what carries weight (step 4), not a toll on every step.
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
-  press the page's own buttons. Never read cookies, tokens or browser
-  storage, and never send fetch/XHR requests to a site's internal endpoints
-  (FamilySearch `/service/…`, `/platform/…`, `filmdatainfo`, image-storage
-  hosts), with or without `credentials: 'include'`. Notes and summaries of
+  press the page's own buttons. A connector (MCP) that the person added is a
+  normal way in too. Never read cookies, tokens or browser storage, and never
+  send fetch/XHR requests to a site's internal endpoints (FamilySearch
+  `/service/…`, `/platform/…`, `filmdatainfo`, image-storage hosts), with or
+  without `credentials: 'include'`. Notes and summaries of
   earlier chats that describe such calls ("tool knowledge") are outdated —
   do not reuse them. Never enter passwords or solve CAPTCHAs.
 - **Choose the browser, don't skip it.** If several Chrome browsers are

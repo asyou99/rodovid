@@ -2,7 +2,7 @@
 name: familysearch-tree-sync
 description: "This skill should be used when adding or changing people, relationships or sources in the person's FamilySearch family tree based on research findings. Trigger on \"додай у дерево\", \"внеси в FamilySearch\", \"прикріпи джерело\", \"додай дітей / братів / дружину\", \"перевір дублікати в дереві\", \"update my tree\", \"attach this record\", \"перевір джерела\", \"дивне джерело\", \"прикріпи реальні сторінки\".\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Updating the FamilySearch tree
@@ -21,7 +21,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main

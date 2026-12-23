@@ -22,8 +22,10 @@ duck_checked / duck inspector, archive_checked / скани архіву (dates 
 three checks, YYYY-MM-DD), note / примітка.
 
 Statuses are only those of the source-map-ua skill: прочитано, переглянуто
-опис, частково (зн. a–b), не відкривали, онлайн немає → запит, не
-збереглося. «онлайн немає → запит» is accepted only with all three check
+опис, частково (зн. a–b), не відкривали, онлайн, потрібен вхід чи оплата,
+онлайн немає → запит, не збереглося. «онлайн, потрібен вхід чи оплата» is for
+a case whose exact address is known (in `online`) and which only the person can
+open. «онлайн немає → запит» is accepted only with all three check
 dates — the FamilySearch catalog, Duck Inspector and the archive's own
 scans — none of them in the future. Unknown keys are rejected; a second
 row for the same archive + reference is refused (change it with `update`).
@@ -100,9 +102,10 @@ ALLOWED = set(KEYS) | set(UA_KEYS)
 CHECKS = [("fs_checked", "каталог FamilySearch"), ("duck_checked", "Duck Inspector"),
           ("archive_checked", "власні скани архіву")]
 REQUEST = "онлайн немає → запит"
-STATUSES = ["прочитано", "переглянуто опис", "частково (зн. a–b)", "не відкривали", REQUEST,
+LOCKED = "онлайн, потрібен вхід чи оплата"
+STATUSES = ["прочитано", "переглянуто опис", "частково (зн. a–b)", "не відкривали", LOCKED, REQUEST,
             "не збереглося"]
-FILL = {"прочитано": "E2EFDA", "частково": "FFF2CC", REQUEST: "F4CCCC", "не збереглося": "D9D9D9"}
+FILL = {"прочитано": "E2EFDA", "частково": "FFF2CC", LOCKED: "DDEBF7", REQUEST: "F4CCCC", "не збереглося": "D9D9D9"}
 
 
 class MapError(SystemExit):
@@ -113,7 +116,7 @@ def canon_status(raw) -> str:
     t = " ".join(str(raw or "").strip().split())
     low = t.lower().replace("->", "→").replace("—>", "→")
     low = re.sub(r"\s*→\s*", " → ", low)
-    if low in ("прочитано", "переглянуто опис", "не відкривали", "не збереглося"):
+    if low in ("прочитано", "переглянуто опис", "не відкривали", LOCKED, "не збереглося"):
         return low
     if low == REQUEST:
         return REQUEST
@@ -147,6 +150,8 @@ def gate(r: dict, today=None):
             raise MapError(f"{what}: дата {d} ще не настала ({r.get('ref') or r.get('record')}).")
         if d:
             r[key] = d.isoformat()
+    if r["status"] == LOCKED and not r.get("online"):
+        raise MapError(f"«{LOCKED}»: впишіть в online точну адресу (сторінку справи чи DGS зі знімками).")
     if r["status"] == REQUEST:
         missing = [what for key, what in CHECKS if not r.get(key)]
         if missing:
@@ -176,6 +181,8 @@ def init(path):
         ("переглянуто опис", "Відкрито опис/каталог: що є в справі, відомо; саму справу не читали."),
         ("частково (зн. a–b)", "Прочитано лише частину знімків; у дужках — які."),
         ("не відкривали", "Відомо, що справа є; ще не відкривали."),
+        (LOCKED, "Точну адресу справи й знімків знайдено, але відкрити її може лише людина: свій обліковий "
+                 "запис, передплата, читальний зал чи центр FamilySearch."),
         (REQUEST, "Онлайн немає за трьома перевірками (каталог FamilySearch, Duck Inspector, власні "
                   "скани архіву), з датою кожної. Перед запитом перевірити ще раз."),
         ("не збереглося", "Опис чи каталог прямо каже, що не збереглося."),
@@ -337,6 +344,11 @@ def summary(path, days, today=None):
         print("\nЩе не відкривали:")
         for r in unopened:
             print(f"  {_label(r)} — {r.get('record') or ''} {r.get('years') or ''}".rstrip())
+    locked = [r for r in rows if r.get("status") == LOCKED]
+    if locked:
+        print("\nВідкрити може лише людина (вхід чи оплата):")
+        for r in locked:
+            print(f"  {_label(r)} — {r.get('online') or ''}")
     bad = []
     for r in rows:
         try:

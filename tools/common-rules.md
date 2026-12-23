@@ -13,10 +13,11 @@
 - **Browser: normal pages only.** Work through the site's own pages: search
   results with URL parameters, record pages, the image viewer, catalog
   pages, tree person pages. Page JavaScript may read what is on the page and
-  press the page's own buttons. Never read cookies, tokens or browser
-  storage, and never send fetch/XHR requests to a site's internal endpoints
-  (FamilySearch `/service/…`, `/platform/…`, `filmdatainfo`, image-storage
-  hosts), with or without `credentials: 'include'`. Notes and summaries of
+  press the page's own buttons. A connector (MCP) that the person added is a
+  normal way in too. Never read cookies, tokens or browser storage, and never
+  send fetch/XHR requests to a site's internal endpoints (FamilySearch
+  `/service/…`, `/platform/…`, `filmdatainfo`, image-storage hosts), with or
+  without `credentials: 'include'`. Notes and summaries of
   earlier chats that describe such calls ("tool knowledge") are outdated —
   do not reuse them. Never enter passwords or solve CAPTCHAs.
 - **Choose the browser, don't skip it.** If several Chrome browsers are

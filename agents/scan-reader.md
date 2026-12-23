@@ -56,6 +56,11 @@ so at the top of your report and keep the same tables in it.
 3. Scan every entry for the targets, including variants (Грушук /
    Грушак / Грушач / Грушун), roles as godparents and guarantors, and
    widows (-иха). Zoom before deciding any name or number.
+   In a confession register, revision list or other household list, also note
+   households written **without a surname** when a head, his sons or their ages
+   in the brief fit: give them as «без прізвища» under «Можливі родичі поруч».
+   If you see where the village, the parish or the estate block begins or
+   ends, write the image and what comes next.
 4. Transcribe each matching entry in full, original language and the
    record's own letters (ѣ, і, ъ as written — `schema.md`, «Spelling»),
    marking `(?)` for uncertain words and `[неразборчиво]` for illegible

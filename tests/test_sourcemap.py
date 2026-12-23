@@ -139,3 +139,15 @@ def test_a_second_reference_in_one_line_is_not_lost_silently(tmp_path):
     f.write_text("ф. 1011 оп. 1 спр. 5; ф. 1011 оп. 2 спр. 7\n", encoding="utf-8")
     cases, skipped = sm.read_case_list(str(f))
     assert len(cases) == 1 and "ще один шифр" in skipped[0]
+
+
+def test_a_case_only_the_person_can_open_needs_its_address(tmp_path):
+    f = tmp_path / "map.xlsx"
+    row = {"record": "Газета, 1937", "ref": "5-5-5", "status": "Онлайн, потрібен вхід чи оплата"}
+    p = add(f, row)
+    assert p.returncode != 0 and "точну адресу" in p.err
+    assert add(f, dict(row, online="https://example.org/5")).returncode == 0
+    p = run("sourcemap.py", "summary", f)
+    assert "Відкрити може лише людина" in p.out and "https://example.org/5" in p.out
+    p = run("sourcemap.py", "archive-request", f)
+    assert "5-5-5" not in p.out                          # it is online: nothing to order

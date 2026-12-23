@@ -234,6 +234,12 @@ governorate):
   part of them scanned.
   Named by another kit, pages not opened: ф. Р-1503 and Р-3872 (religious
   communities, 1922), ф. Р-3257 (povit offices, 1919–1923).
+  Named by researchers in public discussions, pages not opened either: ф. Р-1287
+  (court cases of the 1920s, people of Kotelva and Dykanka in the titles),
+  ф. Р-1502 (governorate revolutionary tribunal, 1921–1922), ф. П-50 (files on
+  admission to the party, 1930s, with questionnaires); by the reference of
+  «Нишпорка»: ф. Р-3465 and Р-3749 (minutes of the villages' poor peasants'
+  committees, 1920–1921, by volost).
 - **Requests:** in person, by post or by e-mail; forms and e-mail
   addresses are on the site; answer within one month; requests from
   Russia and Belarus are not accepted (Суспільне Полтава, 18.11.2023).
@@ -412,6 +418,73 @@ libraries, er.kai.edu.ua) and booksellers.
   leads with exact references, but they are one human reading, often
   partial. Treat them like index rows: open the scan for anything a
   conclusion rests on.
+
+## Machine-read banks, volunteer tables and connectors
+
+Since 2026 several services keep text that a machine has already read from
+archive books, or tables that volunteers typed by hand. Ask them **before** a
+new reading of many pages: the book may be searchable already. Checked
+23.12.2026.
+
+| Service | What it has | How to ask |
+|---|---|---|
+| **Супряга** of the project «Нишпорка», `nyshporka.online/supriaha` | Machine text of about 72,000 books: ЦДІАК 12,228, ДАПО 5,577, ДАСО 2,181, ДАХО 1,342 | Catalogue by reference («40-110-11») or by village without sign-in. Search inside the text after sign-in, or through the connector `https://nyshporka.online/connector/mcp` |
+| **Корені**, `koreni.org.ua` | 1,354 volunteer tables, 713,000 rows, data under ODbL | On the site; or download `github.com/undead404/koreni` once and search the folder `data/csv` with `search_texts.py`, without the network |
+| **Предок**, `predok.ai` | People and sources from many bases, all tables of «Корені» among them | After sign-in, or the connector `https://api.predok.ai/mcp` |
+| **OpenHeritage**, `openheritage.online` | A catalogue of over 4 million source descriptions by place, old maps, cemeteries | Connector `https://openheritage.online/mcp`, no sign-in |
+
+- **A connector (MCP) is a normal way in when the person added it themselves**
+  (`claude.ai/customize/connectors`). Signing in is the person's step. The main
+  session asks connectors: the agents have no such tools. If the tools are not
+  in the conversation, say so and go on with the rest.
+- **Conditions first.** Before the first query with a family name tell the
+  person what the service does with it, and wait for a yes. Нишпорка: a query
+  is consent that its text and the lines found may train its models; an account
+  has three starting searches, then one free each week; a search that found
+  nothing is not counted; opening all lines may cost more. Look at the balance,
+  use the free calls first (places, books, inventories, earlier searches of
+  this account), and spend a paid search only on a question agreed with the
+  person.
+- **Read only.** Never send, propose or correct data in such a service unless
+  the person asks for exactly that.
+- **Машинний текст — зачіпка.** A machine confuses letters in a fast hand, so a
+  hit is a page to open and an empty answer is «не бачили», never «не
+  знайдено». Many services write modern letters for old ones (ѣ → е, і → и):
+  quote the record from the scan, not from that text. The ledger row gets the
+  archive reference, the leaf and the scan; the service goes into the note.
+- **Look for a book by its reference, not only by the village:** a card may
+  name another village of the same case. Two places of one name in different
+  regiments or povits are told apart by the regiment on the card.
+- **A table that lists a mixed case leaf by leaf** is worth more than its names:
+  it says on which leaves your parish stands. Put such a case into the source
+  map as «не відкривали» with the leaves in the note.
+
+## Old newspapers
+
+A raion newspaper names village people the archives do not: work teams, awards,
+court notices, obituaries. LIBRARIA (`libraria.ua`) searches the text of
+Ukrainian newspapers of the 19th–20th centuries free of charge and shows the
+pages by subscription, for personal use only (its terms, read 23.12.2026). The
+person signs in and pays; the agent reads what is open. The rules below come
+from the «Читальня» guide of the Mistok project, which measured them on
+villages of the Kyiv region:
+
+- **The search looks for a form, not for a word.** Search each case form apart:
+  «Котельва», «Котельви», «Котельві», «Котельву»; for a name of two words put
+  both words into the same case.
+- **Take the spellings from the archive's описи,** where the village stands as
+  offices wrote it. Before 1918 add «ѣ» and «ъ» at the end.
+- **A raion newspaper changed its name** several times (1930s, 1941, 1944,
+  1950s): find the chain of names first, then search each. The issues of one
+  year may lie elsewhere (Wikimedia Commons, the oblast library).
+- **The page number is where the article begins.** Turn the pages on: the note
+  may stand further on, and a cutting may break it in two.
+- **Search the neighbours too:** a note about your village may stand under the
+  next village or the raion centre, above all if its name is a common word.
+- **A control word before believing a zero:** search a word that must be there
+  (the raion centre). A zero for it means that the search is broken: «не
+  вдалося». Check in the same way that the filter by years changes the number
+  of results.
 
 ## Repressions 1920s–1950s: case files, databases, requests
 

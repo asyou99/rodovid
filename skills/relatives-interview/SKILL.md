@@ -2,7 +2,7 @@
 name: relatives-interview
 description: "This skill should be used when family memories can answer a research question: preparing a talk or a letter with questions to a relative, keeping the list of open questions, writing down what a relative told, or identifying and dating people on family photographs. Trigger on \"що запитати в бабусі\", \"питання до родичів\", \"поговорити з родичами\", \"розпитати дядька\", \"інтерв'ю з родичем\", \"запиши розповідь\", \"тітка розповіла\", \"хто на фото\", \"хто на світлині\", \"коли зроблено знімок\", \"підпиши фотографії\", \"questions for my grandmother\", \"interview a relative\", \"who is in this photo\"."
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Talking with relatives
@@ -21,7 +21,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main
@@ -105,7 +106,9 @@ add what the find opened.
    years (`source-map-ua`; for places that are gone, its
    `references/places.md`).
 5. A date stays as it was told («після війни», «ще до колгоспу»). A year that
-   we work out from it goes into the reasoning, marked as ours.
+   we work out from it goes into the reasoning, marked as ours. A church feast
+   («народився на Покрову») becomes a day with `old_dates.py feast Покрова 1927`
+   (`metric-index-search/scripts`): «близько», with the teller's words beside it.
 6. A story that contradicts a document, or itself, is not thrown away: all
    versions are kept with their sources, and the answer to the person says in
    words what does not fit («після війни» does not fit a death in 1944), not

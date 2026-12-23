@@ -106,3 +106,54 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## open-genealogy-harness
+
+Набір для дослідження родоводу, автор gutshotexist (коміт d2960fe):
+https://github.com/gutshotexist/open-genealogy-harness. Ліцензія Apache 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+
+Звідти від версії 0.13.0 взято ідеї з методики (`docs/methodology.md`); тексти й
+код написано заново, жодного файлу не скопійовано:
+
+- два проходи по блоку парафії, межі блоку, двори без прізвища; стани окремими
+  блоками; обидві половини розвороту ревізії; порівняння двох ревізій таблицею
+  (`scan-transcribe`, `reading-guide.md`; `agents/scan-reader.md`);
+- стан «точну адресу знайдено, потрібен вхід чи оплата» (`sourcemap.py`).
+
+Обхід перевірок «я не робот» (CapSolver, CamoFox) не взято.
+
+## imennyk
+
+Набір для індексування записів, автор solvek (коміт f155648):
+https://github.com/solvek/imennyk, Copyright the Imennyk contributors.
+Ліцензія Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+Від версії 0.13.0 взято спостереження про будову сторінок ревізій і актів
+РАЦС (`references/document-types/`): зворот акта на наступному знімку,
+нумерація за сільрадами, другий примірник, рядки-заголовки в ревізії, збіг
+підсумків, який не доводить імен. Тексти написано заново.
+
+## chytalnia і genealogy-mcp
+
+- «Читальня» проєкту «Місток»: https://github.com/mistok-wiki/chytalnia. Від
+  версії 0.13.0 взято правила пошуку в LIBRARIA (`source-map-ua`,
+  `archives.md`, «Old newspapers»), переказані своїми словами.
+- genealogy-mcp: https://github.com/igormel81/genealogy-mcp. Від версії 0.13.0
+  взято ідею дати за церковним святом і буквених чисел (`old_dates.py`); перелік
+  свят і код свої.
+
+Обидва під ліцензією MIT, текст якої наведено вище:
+
+```
+Copyright (c) 2026 Volodymyr Stetsenko
+Copyright (c) 2026 Igor Melnikov
+```
+
+## Сервіси й дані, які плагін лише називає
+
+- Корені: https://github.com/undead404/koreni, дані під ODbL, код під MIT. У
+  плагіні даних немає, є лише опис і одна адреса справи з таблиці.
+- Нишпорка: https://github.com/SERGIUSH-UA/nyshporka, AGPL 3.0. Коду й текстів
+  звідти немає; з довідника взято лише номери двох фондів ДАПО (Р-3465, Р-3749).
+- Предок: https://github.com/solvek/predok, MIT. Адреси сервісів.

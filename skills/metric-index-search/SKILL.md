@@ -2,7 +2,7 @@
 name: metric-index-search
 description: "This skill should be used when searching transcribed metric-book indexes (Excel workbooks with sheets Рождения / Браки / Смерти) for a person, surname or family, reconstructing sibships, checking which churches and months a set of indexes covers, or QA-checking a transcription workbook. Trigger on \"знайди в метриках\", \"пошукай прізвище\", \"хто з Третяків\", \"всі записи про\", \"діти Якова\", \"хрещені\", \"поручителі\", \"чи повний рік\", \"покриття метрик\", \"перевір транскрипцію\", \"search the metric index\", or when xlsx files named like \"Борзнянський повіт 1890 рік метрики.xlsx\" are attached.\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Searching metric-book indexes
@@ -30,7 +30,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main
@@ -73,6 +74,7 @@ read the workbook some other way.
 | `families.py PATHS --surname X [--father Name] [--mode]` | Groups births by father → sibships; mothers; child deaths with the same father, the father's own death and his wife's; every other death with the surname under «Інші смерті з цим прізвищем»; recurring godparents. Flags anomalies automatically: several mothers under one father; the same mother under two fathers' names (misreading or another name form: Григорий/Георгий, Феодор Никитин/Марков, Михаил/Мирон); a father too young for a child (Радіон, 4 р., у 19-річного батька) |
 | `coverage.py PATHS [--kind] [--church]` | Records per church per month — shows missing churches and months |
 | `households.py PATHS [--surname X] [--place P] [--tolerance 2]` | Household lists (sheet «Двори»: confession registers, revisions, Rumyantsev): pairs households of successive years by names and age growth; shows who appeared and who disappeared; flags ages off by more than ±2 years (reasoning pattern 5). A paired household is a lead for pattern 6, not a proof |
+| `old_dates.py feast NAME YEAR`, `old_dates.py convert DATE [--from new]`, `old_dates.py number LETTERS` | A church feast or fast as a date in both calendars with the weekday; old style ↔ new style; a number written with Cyrillic letters |
 | `check_transcription.py PATHS [--strict]` | QA of a workbook: schema, numbering gaps/duplicates per year, place and church, date consistency, sex vs. counter column, implausible ages, share of uncertain readings per column; `--strict` exits with 1 when there is a «помилка» |
 
 `families.py`, `households.py`, `coverage.py` and `check_transcription.py`
@@ -90,7 +92,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/search_texts.py" <folder or files> --term "
 python3 "${CLAUDE_SKILL_DIR}/scripts/search_texts.py" <folder> --term "Вербовий" --term "Гнат|Игнатій" --near 3
 ```
 
-It reads docx, md, txt, xlsx, json and xml; joins words broken at the end of
+It reads docx, md, txt, xlsx, csv, tsv, json and xml; joins words broken at the end of
 a line; folds old and Ukrainian spelling and case endings; and forgives
 misread letters (none in a short word, one per four letters, or as many as
 `--edits` says; the hit says how many differed). Words of one `--term` that
@@ -99,6 +101,11 @@ where all terms stand within N lines. A hit is a place to read, not a person:
 different surnames can differ by one letter. Files it could not read are
 listed (exit code 1): the search did not cover them. Printed or handwritten
 pages without a transcription are not covered either.
+
+A folder of volunteer tables (the project «Корені»: `data/csv` of
+`github.com/undead404/koreni`, downloaded once) is searched the same way, with
+`--edits 0` first: 713,000 rows take about a quarter of a minute. Such a row is
+someone's reading of a record: a lead with an address.
 
 ## Online index results go into a workbook first
 

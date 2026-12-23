@@ -6,7 +6,7 @@ import json
 import sources
 from conftest import run
 
-DAY = dt.date(2026, 12, 22)
+DAY = dt.date(2026, 12, 23)
 
 
 def ids(rows):
@@ -15,7 +15,7 @@ def ids(rows):
 
 def test_the_table_is_in_order():
     rows = sources.load()
-    assert len(rows) >= 45
+    assert len(rows) >= 70
     assert sources.problems(rows, DAY) == []
 
 

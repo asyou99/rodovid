@@ -2,7 +2,7 @@
 name: archive-request
 description: "This skill should be used when the person wants a letter or request written to an archive: records needed for a family search are not online and must be requested from a Ukrainian archive (the state archive of the oblast that holds the place's records, e.g. ДАПО, ДАСО, ДАХО, ДАЧО, ДАКО; or ЦДІАК / ЦДІАЛ), or 20th-century records from ГДА СБУ, the Archive of National Memory, ДРАЦС or Arolsen — drafting a request (запит) for a genealogical search or for copies of specific cases. Not for finding out where records are or whether they are online: that is source-map-ua. Trigger on \"напиши запит до архіву\", \"замовити копію справи\", \"лист до обласного архіву\", \"лист до ДАПО\", \"запит до ЦДІАК\", \"запит до СБУ\", \"запит на справу репресованого\", \"замовити фільтраційну справу\", \"замовити довідку з ЗАГСу\", \"як замовити в архіві\", \"archive request\".\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Archive request (запит до архіву)
@@ -21,7 +21,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main

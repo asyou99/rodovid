@@ -9,8 +9,14 @@
   іѡаннъ), superscript letters (о҃, вдова → "вдва"), Cyrillic numerals
   (а=1, в=2, г=3, д=4, є=5, ѕ=6, з=7, и=8, ѳ=9, і=10, к=20, л=30, м=40,
   н=50, ѯ=60, ѻ=70, п=80, ч=90, р=100; ҂ before a letter = thousands).
+  `old_dates.py number ҂аѱѯє` (in `metric-index-search/scripts`) adds them up
+  and refuses a combination that cannot be a number: a sign of a misreading.
 - Months: "генварь" = январь; dates are Julian (Old Style). Do not
   convert unless asked; say "ст. ст." when giving them.
+- **A feast or a weekday instead of a date** («на Покровъ», «въ неделю»):
+  `old_dates.py feast Покрова 1893` gives the day in both calendars with the
+  weekday. A weekday beside a date checks the reading of both; if they do not
+  agree, read the date, the month heading and the year again.
 
 ## Layout of a metric spread (1830s–1918 printed forms)
 - Births: left page — counters мужеска / женска пола, month and day of
@@ -55,6 +61,18 @@
   second image, check the act numbers: after a new gathering the front may move
   to the other half. Count acts read, not images, and do not take the last act
   number for the number of acts in the copy.
+- **The back of an act is on the next image.** In a book of forms filmed as
+  spreads the front of act N is on the right, and its back (work, address,
+  documents shown, signatures) on the left half of the next image; the left
+  half you see beside it belongs to the act before. Never join the two halves
+  of one image without checking the numbers.
+- **The number of an act needs its council.** Numbers begin again at 1 for each
+  village council of the raion: cite «сільрада, № акта, рік». The contents page
+  («Зміст») gives the councils with their sheets; an act missing there may be
+  bound elsewhere in the volume. A book marked «другий примірник» may repeat
+  the acts of another case: compare the first and last act before reading it.
+- **Forms from about 1949** ask for the year and place of birth of the bride
+  and groom in the place of the age: read that field first.
 - **The heading «сільрада» covers its khutirs and small villages.** If the
   village has no book of its own, look in the book of its council, of the old
   volost centre or of the raion office (`missing-record.md`, step 9).
@@ -74,6 +92,25 @@
   of the card and the other papers in the file may have another date: write each.
 
 ## Confession registers and revision lists
+- **Two passes over the block of a parish or village.** First read it whole and
+  write down its edges: first and last leaf, and what stands before and after.
+  Then go through it for the question: the surname in its variants, **households
+  with no surname** whose names and ages fit, widows, people moved from one
+  household to another, notes of departure. In lists of the 18th century the
+  surname of the very household you need is often not written, so a pass by
+  surname alone gives «не бачили», not «не знайдено».
+- **Estates stand in blocks of their own.** Cossacks, посполиті, a landlord's
+  and the state peasants of one village are written apart, sometimes in
+  separate files. A family missing from one block has not been looked for in
+  the village until the others are read too: they changed estate.
+- **Both halves of a revision spread are one record.** Men are on the left,
+  women on the right, matched by the family number, not by height; a woman's
+  row says whose wife or daughter she is. Read the age at the last revision,
+  the age now and the reason of departure. A row like «Луки Демянова сыновья:»
+  is a heading that names the father, not a person. The age then plus the years
+  between (7 or 8 from 1850 to 1857–1858) checks the digits.
+- **Totals that agree do not prove the names.** They count heads: every name is
+  compared with the scan apart from that.
 - **A line struck out of a household** is not a death. Look for the family in
   the section of military men («воинские», «солдатские жены и дети») of the same
   register: a recruit's wife and children were written there without him.
@@ -91,7 +128,9 @@
 - **Peasants without surnames** (to the 1810s and later): start from the latest
   list where the family is certain and go back by the age «по прошлой ревизии»,
   the members and their ages, and the notes of arrivals and departures; check
-  the owner and the village part at every step. Such a link rests on several
+  the owner and the village part at every step. Put the two lists side by side
+  in a small table: name, age then, age expected, age found, brothers and
+  cousins of one grandfather, owner, household number. Such a link rests on several
   signs together and keeps its other candidates.
 - **Supplementary revisions** (додаткові ревізькі казки) lie after the main one
   or in their own file: people who were missed, moved or freed.

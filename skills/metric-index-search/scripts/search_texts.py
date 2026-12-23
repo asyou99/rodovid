@@ -9,9 +9,9 @@
   search_texts.py Розшифровки/ --term "Вербовий|Вербовой" --term "Гнат|Игнатій" --near 2
   search_texts.py спогади.docx нотатки.md --term Сокирко --edits 0 --format json
 
-Reads .docx, .md, .txt, .xlsx (every sheet, row by row), .json (text lines) and
-the page formats of handwriting recognition, PAGE XML and ALTO; folders are
-read with their subfolders. The comparison forgives:
+Reads .docx, .md, .txt, .xlsx (every sheet, row by row), .csv and .tsv (row by
+row), .json (text lines) and the page formats of handwriting recognition, PAGE
+XML and ALTO; folders are read with their subfolders. The comparison forgives:
   - old letters and the other language (Ѳеодоръ ~ Федор, Вербовый ~ Вербовий),
   - case endings (Вербового, Вербовій), Latin look-alikes,
   - a word broken at the end of a line (Верб- / овый),
@@ -30,6 +30,8 @@ misread the name. Files that could not be read are listed.
 from __future__ import annotations
 
 import argparse
+import csv
+import functools
 import itertools
 import json
 import os
@@ -42,7 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from rodovid_common import fail, norm  # noqa: E402
 
-SUFFIXES = (".docx", ".md", ".txt", ".xlsx", ".json", ".xml")
+SUFFIXES = (".docx", ".md", ".txt", ".xlsx", ".csv", ".tsv", ".json", ".xml")
 HYPHENS = "-‐‑­—–¬="
 WORD = re.compile(r"[^\W\d_]+(?:['’ʼ-][^\W\d_]+)*")
 # endings of names and places, longest first; cut from both sides of a comparison
@@ -52,6 +54,7 @@ ENDINGS = ("ыми", "ими", "ого", "аго", "его", "ому", "ему",
 MAX_XML = 200 * 1024 * 1024
 
 
+@functools.lru_cache(maxsize=200_000)
 def stem(word: str) -> str:
     """The word without its case ending; at least four letters stay."""
     w = norm(word).replace("-", "")
@@ -166,6 +169,18 @@ def _xlsx(path):
         wb.close()
 
 
+def _table(path):
+    """Rows of a table saved as text; the separator is the one its first line
+    has most of."""
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        head = fh.readline()
+        fh.seek(0)
+        for n, row in enumerate(csv.reader(fh, delimiter=max(",;\t", key=head.count)), 1):
+            cells = [" ".join(c.split()) for c in row if c.strip()]
+            if cells:
+                yield f"рядок {n}", " | ".join(cells)
+
+
 def _plain(path):
     with open(path, encoding="utf-8-sig") as fh:
         page = 1
@@ -174,7 +189,8 @@ def _plain(path):
             yield f"рядок {n}" + (f", с. {page}" if page > 1 else ""), line.rstrip("\n")
 
 
-READERS = {".docx": _docx, ".xml": _page_xml, ".json": _json, ".xlsx": _xlsx, ".md": _plain, ".txt": _plain}
+READERS = {".docx": _docx, ".xml": _page_xml, ".json": _json, ".xlsx": _xlsx, ".csv": _table,
+           ".tsv": _table, ".md": _plain, ".txt": _plain}
 
 
 def files_of(paths) -> list:
@@ -293,7 +309,8 @@ def main(argv=None):
     for path in files:
         try:
             hits += search_file(path, terms, args.near)
-        except (OSError, ValueError, KeyError, AttributeError, TypeError, ET.ParseError, zipfile.BadZipFile) as e:
+        except (OSError, ValueError, KeyError, AttributeError, TypeError, csv.Error, ET.ParseError,
+                zipfile.BadZipFile) as e:
             unread.append({"file": path, "why": f"{type(e).__name__}: {e}"[:160]})
     hits.sort(key=lambda h: (-len(h["together"]), len(h["reordered"]), sum(h["terms"].values()) / len(h["terms"])))
     if args.format == "json":

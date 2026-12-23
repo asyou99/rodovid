@@ -1,6 +1,6 @@
 # Privacy Policy — rodovid-agent
 
-Last updated: 2026-12-21
+Last updated: 2026-12-23
 
 rodovid-agent is a Claude plugin made of skills, agents and local Python
 scripts. It has no server, no telemetry and no account of its own. The
@@ -51,7 +51,8 @@ It does not see or keep page content or screenshots.
 
 The plugin works through the user's own browser (Claude in Chrome or
 Claude's built-in browser), using the sites' normal pages. Without the browser
-it reads only two public services, Duck Inspector and Wikimedia:
+it reads only two public services, Duck Inspector and Wikimedia, and the
+connectors that the user added to Claude:
 
 | Service | What is sent | When |
 |---|---|---|
@@ -63,6 +64,9 @@ it reads only two public services, Duck Inspector and Wikimedia:
 | Inter-archive search portal (searcharchives.net.ua) | Search terms (places, institutions, surnames) and page views | Finding fonds and cases in 13 archives |
 | Wikimedia Commons (commons.wikimedia.org), script `commons_pages.py`, without the browser | The name of a file or its beginning and page numbers — no names of people; the site sees the user's IP address, as with any visit | Saving pages of scanned books |
 | Duck Inspector (inspector.duckarchive.com) | Archive reference codes (archive, fond, опис, case) — no names of people | Checking which cases have online copies |
+| Нишпорка (nyshporka.online), Предок (predok.ai), OpenHeritage (openheritage.online): in the browser, or through a connector that the user added to Claude | Search terms (names, places, reference codes). Нишпорка says that a query is consent to use its text and the lines found for training its models | Finding books whose text a machine has read, and sources by place. The first query with a family name only after the user agrees |
+| Корені (koreni.org.ua) | Search terms and page views; nothing when the tables are downloaded and searched on the user's machine | Volunteers' tables |
+| LIBRARIA (libraria.ua) and other sites of the source catalogue (db.geroika.org.ua, inventarium.org.ua, ludy.pp.ua) | Search terms and page views; the user signs in and pays | Newspapers, soldiers of 1917–1924, estate inventories, spread of surnames |
 | Library catalogues and genealogy forums (e.g. resource.history.org.ua, genoua.name, forum.vgd.ru) | Search terms and page views | Finding printed editions and volunteer transcriptions |
 
 Each service handles this data under its own privacy policy. The plugin

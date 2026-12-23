@@ -2,7 +2,7 @@
 name: scan-transcribe
 description: "This skill should be used when reading or transcribing scans: Ukrainian and Russian-Empire church records and censuses — metric books (метричні книги), confession registers (сповідні розписи), revision lists (ревізькі казки), the Rumyantsev Description — ЗАГС books and case files, and the family's own handwritten papers (memoirs, letters, diaries, notes on photographs), from photos, PDFs, FamilySearch, Wikimedia Commons, ДАЧО or ЦДІАК images, and when building an index workbook from them. Trigger on \"прочитай скан\", \"розшифруй запис\", \"транскрибуй\", \"що написано на зображенні\", \"перепиши двір\", \"зроби індекс метрик\", \"прочитай сторінки 120–140\", \"розшифруй рукопис\", \"розшифруй спогади\", \"переведи листи в текст\", or when scan images are attached.\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Transcribing record scans
@@ -21,7 +21,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main
@@ -144,6 +145,9 @@ entries:
 - Doubtful words go on one list with their crops. The family often knows the
   answer at once: relatives' surnames, nicknames, khutirs. A word the person
   settles is no longer doubtful; write who settled it.
+- A date told by a church feast («після Зелених свят») is transcribed as it
+  stands; its day goes into a note: `old_dates.py feast "Зелені свята" 1931`
+  (`metric-index-search/scripts`).
 - A person, date or link found there goes into the ledger with the origin
   «спогад: …» (`evidence-ledger`): «ймовірно» at most, and a good lead for the
   archives.

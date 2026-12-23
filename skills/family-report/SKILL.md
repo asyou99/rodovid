@@ -2,7 +2,7 @@
 name: family-report
 description: "This skill should be used when research results are to be shown to the family: a PDF report with stories, people by generation and documents, a large family tree for printing, and an interactive HTML tree where every link opens its evidence and the scan fragment — all built from the evidence ledger and the transcription workbooks (xlsx). Trigger on \"зроби звіт для родини\", \"родинний звіт\", \"намалюй дерево\", \"велике дерево для друку\", \"книга роду\", \"інтерактивне дерево\", \"покажи дерево\", \"дерево в PDF\", \"родинне видання\", \"family report\", \"print the family tree\", \"family book\".\n"
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
 ---
 
 # Family report
@@ -21,7 +21,8 @@ you start an agent or open the browser:
 - **Browser.** Only a site's normal pages: no cookies, tokens, internal
   endpoints, passwords or CAPTCHAs. Close only the tabs you opened. One agent
   at a time in one browser. A site that does not answer: note it, go on with
-  another source, come back later. A covered window: tell the person.
+  another source, come back later. A covered window: tell the person. A
+  connector (MCP) that the person added is a normal way in too.
 - **Who does what.** Online indexes, scans and checks go to the agents
   (`index-searcher`, `scan-reader`, `evidence-verifier`), each started with the
   model and effort that `scan-transcribe/references/model-choice.md` names. The main
